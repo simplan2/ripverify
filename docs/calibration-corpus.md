@@ -8,7 +8,7 @@ Document the manual calibration procedure for the brickwall detection threshold 
 - **Default BrickwallThreshold:** 0.65 (in `SpectrumAnalysisOptions`)
 - **Default EnergyPercentile:** 50 (was 95; see cutoff detection below)
 - **Action required:** Collect a larger real corpus before publishing
-- **Last review:** 2026-11-14
+- **Last review:** 2026-11-15
 - **Recalibration pending:** yes. Required missing files include more physical CDs with natural mastering rolloff and confirmed lossy transcodes of the same material.
 
 ## Manifest schema
