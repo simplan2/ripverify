@@ -201,6 +201,140 @@ public class FolderScannerTests
     }
 
     [Fact]
+    public async Task ScanDirectoryWithMultipleCues_SelectsCueMatchingExistingAudio()
+    {
+        var folder = Directory.CreateTempSubdirectory("ripverify-scan-");
+        try
+        {
+            var first = Path.Combine(folder.FullName, "01.flac");
+            var second = Path.Combine(folder.FullName, "02.flac");
+            var third = Path.Combine(folder.FullName, "03.flac");
+            await File.WriteAllTextAsync(first, string.Empty);
+            await File.WriteAllTextAsync(second, string.Empty);
+            await File.WriteAllTextAsync(third, string.Empty);
+
+            var wavCue = Path.Combine(folder.FullName, "a.wav.cue");
+            await File.WriteAllTextAsync(
+                wavCue,
+                """
+                FILE "01.wav" WAVE
+                  TRACK 01 AUDIO
+                    INDEX 01 00:00:00
+                FILE "02.wav" WAVE
+                  TRACK 02 AUDIO
+                    INDEX 01 00:00:00
+                FILE "03.wav" WAVE
+                  TRACK 03 AUDIO
+                    INDEX 01 00:00:00
+                """);
+            var flacCue = Path.Combine(folder.FullName, "z.flac.cue");
+            await File.WriteAllTextAsync(
+                flacCue,
+                """
+                FILE "01.flac" WAVE
+                  TRACK 01 AUDIO
+                    INDEX 01 00:00:00
+                FILE "02.flac" WAVE
+                  TRACK 02 AUDIO
+                    INDEX 01 00:00:00
+                FILE "03.flac" WAVE
+                  TRACK 03 AUDIO
+                    INDEX 01 00:00:00
+                """);
+
+            var metadata = new AlbumMetadata
+            {
+                Album = "Test Album",
+                Tracks = new[]
+                {
+                    new TrackMetadata { Number = 1, FilePath = first },
+                    new TrackMetadata { Number = 2, FilePath = second },
+                    new TrackMetadata { Number = 3, FilePath = third }
+                }
+            };
+            var reader = Substitute.For<ICueMetadataReader>();
+            reader.ReadAlbumMetadataAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+                .Returns(metadata);
+
+            var scanner = new FolderScanner(reader);
+            var result = await scanner.ScanAsync(
+                new ScanInput { Paths = new[] { folder.FullName } },
+                CancellationToken.None);
+
+            result.CuePath.Should().Be(flacCue);
+            result.Warnings.Should().Contain("Scanner_MultipleCueSelected");
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
+
+    [Fact]
+    public async Task ScanDirectoryWithMultipleCues_UsesAudioExtensionAsTieBreaker()
+    {
+        var folder = Directory.CreateTempSubdirectory("ripverify-scan-");
+        try
+        {
+            var first = Path.Combine(folder.FullName, "01.flac");
+            var second = Path.Combine(folder.FullName, "02.flac");
+            var third = Path.Combine(folder.FullName, "03.wav");
+            await File.WriteAllTextAsync(first, string.Empty);
+            await File.WriteAllTextAsync(second, string.Empty);
+            await File.WriteAllTextAsync(third, string.Empty);
+
+            var mixedCue = Path.Combine(folder.FullName, "a_mixed.cue");
+            await File.WriteAllTextAsync(
+                mixedCue,
+                """
+                FILE "01.flac" WAVE
+                  TRACK 01 AUDIO
+                    INDEX 01 00:00:00
+                FILE "03.wav" WAVE
+                  TRACK 02 AUDIO
+                    INDEX 01 00:00:00
+                """);
+            var flacCue = Path.Combine(folder.FullName, "z_flac.cue");
+            await File.WriteAllTextAsync(
+                flacCue,
+                """
+                FILE "01.flac" WAVE
+                  TRACK 01 AUDIO
+                    INDEX 01 00:00:00
+                FILE "02.flac" WAVE
+                  TRACK 02 AUDIO
+                    INDEX 01 00:00:00
+                """);
+
+            var metadata = new AlbumMetadata
+            {
+                Album = "Test Album",
+                Tracks = new[]
+                {
+                    new TrackMetadata { Number = 1, FilePath = first },
+                    new TrackMetadata { Number = 2, FilePath = second },
+                    new TrackMetadata { Number = 3, FilePath = third }
+                }
+            };
+            var reader = Substitute.For<ICueMetadataReader>();
+            reader.ReadAlbumMetadataAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+                .Returns(metadata);
+
+            var scanner = new FolderScanner(reader);
+            var result = await scanner.ScanAsync(
+                new ScanInput { Paths = new[] { folder.FullName } },
+                CancellationToken.None);
+
+            result.CuePath.Should().Be(flacCue);
+            result.Warnings.Should().Contain("Scanner_MultipleCueSelected");
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
+    }
+
+    [Fact]
     public async Task ScanDirectoryWithCueAndSingleImage_PopulatesAlbumMetadata()
     {
         var folder = Directory.CreateTempSubdirectory("ripverify-scan-");

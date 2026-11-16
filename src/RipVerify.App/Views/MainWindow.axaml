@@ -15,15 +15,15 @@
     d:DesignHeight="720"
     d:DesignWidth="1100"
     x:DataType="vm:MainWindowViewModel"
-    Background="#11111B"
+    Background="{StaticResource RvBgBrush}"
     mc:Ignorable="d">
     <Grid RowDefinitions="Auto,*">
         <!--  Header  -->
         <Border
             Grid.Row="0"
             Padding="24,14"
-            Background="#181825"
-            BorderBrush="#313244"
+            Background="{StaticResource RvSurfaceBrush}"
+            BorderBrush="{StaticResource RvBorderBrush}"
             BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="*,Auto">
                 <Grid
@@ -121,13 +121,13 @@
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontSize="34"
-                        Foreground="#89B4FA"
+                        Foreground="{StaticResource RvAccentBrush}"
                         Text="↓" />
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontSize="18"
                         FontWeight="SemiBold"
-                        Foreground="#CDD6F4"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
                         Text="{Binding DropZoneTitle}" />
                     <TextBlock
                         HorizontalAlignment="Center"
@@ -137,7 +137,7 @@
                     <TextBlock
                         HorizontalAlignment="Center"
                         FontSize="12"
-                        Foreground="#89B4FA"
+                        Foreground="{StaticResource RvAccentBrush}"
                         Text="{Binding ItemsReceivedText}" />
                 </StackPanel>
             </Border>
@@ -146,11 +146,11 @@
                 Grid.Row="1"
                 Margin="0,12,0,0"
                 Padding="12,10"
-                BorderBrush="#E67E22"
+                BorderBrush="{StaticResource StatusUndeterminedBrush}"
                 Classes="card"
                 IsVisible="{Binding IsDegradedMode}">
                 <TextBlock
-                    Foreground="#E67E22"
+                    Foreground="{StaticResource StatusUndeterminedBrush}"
                     Text="{Binding DegradedModeText}"
                     TextWrapping="Wrap" />
             </Border>
@@ -164,7 +164,7 @@
                     <Border
                         Grid.Row="0"
                         Padding="18,14"
-                        BorderBrush="#313244"
+                        BorderBrush="{StaticResource RvBorderBrush}"
                         BorderThickness="0,0,0,1">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel
@@ -176,17 +176,17 @@
                                     VerticalAlignment="Center"
                                     FontSize="16"
                                     FontWeight="SemiBold"
-                                    Foreground="#CDD6F4"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
                                     Text="{Binding QueueTitle}" />
                                 <Border
                                     Padding="8,2"
-                                    Background="#313244"
+                                    Background="{StaticResource RvBorderBrush}"
                                     CornerRadius="10"
                                     IsVisible="{Binding HasItems}">
                                     <TextBlock
-                                        FontSize="11"
+                                        FontSize="10" VerticalAlignment="Center"
                                         FontWeight="SemiBold"
-                                        Foreground="#BAC2DE"
+                                        Foreground="{StaticResource RvTextSecondaryBrush}"
                                         Text="{Binding Items.Count}" />
                                 </Border>
                             </StackPanel>
@@ -246,7 +246,7 @@
                                                 <TextBlock
                                                     FontSize="15"
                                                     FontWeight="SemiBold"
-                                                    Foreground="#CDD6F4"
+                                                    Foreground="{StaticResource RvTextPrimaryBrush}"
                                                     Text="{Binding DisplayName}"
                                                     TextTrimming="CharacterEllipsis" />
                                                 <Grid HorizontalAlignment="Left">
@@ -259,14 +259,14 @@
                                                         Margin="9,4"
                                                         MaxWidth="240"
                                                         FontSize="12"
-                                                        FontWeight="SemiBold"
+                                                        FontWeight="Normal"
                                                         Foreground="{Binding Result.Status, Converter={StaticResource StatusToBrushConverter}}"
                                                         IsVisible="{Binding HasResult}"
                                                         Text="{Binding ResultStatusText}"
                                                         TextTrimming="CharacterEllipsis" />
                                                     <TextBlock
                                                         FontSize="12"
-                                                        Foreground="#9399B2"
+                                                        Foreground="{StaticResource RvTextMutedBrush}"
                                                         IsVisible="{Binding !HasResult}"
                                                         Text="{Binding StateText}"
                                                         TextTrimming="CharacterEllipsis" />
@@ -274,7 +274,7 @@
                                                 <TextBlock
                                                     Margin="0,2,0,0"
                                                     FontSize="12"
-                                                    Foreground="#FF5C4D"
+                                                    Foreground="{StaticResource RvDangerBrush}"
                                                     IsVisible="{Binding HasError}"
                                                     Text="{Binding ErrorMessage}"
                                                     TextWrapping="Wrap" />
@@ -319,7 +319,7 @@
                     <Border
                         Grid.Row="2"
                         Padding="18,14"
-                        BorderBrush="#313244"
+                        BorderBrush="{StaticResource RvBorderBrush}"
                         BorderThickness="0,1,0,0">
                         <Grid RowDefinitions="Auto,Auto">
                             <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto">
@@ -344,7 +344,7 @@
                                     Margin="18,0,0,0"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="#A6E3A1"
+                                    Foreground="{StaticResource RvSuccessBrush}"
                                     Text="{Binding StatusText}"
                                     TextTrimming="CharacterEllipsis" />
                             </Grid>
@@ -352,8 +352,8 @@
                                 Grid.Row="1"
                                 Height="6"
                                 Margin="0,14,0,0"
-                                Background="#313244"
-                                Foreground="#89B4FA"
+                                Background="{StaticResource RvBorderBrush}"
+                                Foreground="{StaticResource RvAccentBrush}"
                                 IsVisible="{Binding IsBatchRunning}"
                                 Maximum="{Binding BatchTotal}"
                                 Value="{Binding BatchCompleted}" />
@@ -366,7 +366,7 @@
         <!--  Album Detail  -->
         <ContentControl
             Grid.RowSpan="2"
-            Background="#11111B"
+            Background="{StaticResource RvBgBrush}"
             Content="{Binding Detail}"
             IsVisible="{Binding IsDetailVisible}">
             <ContentControl.DataTemplates>

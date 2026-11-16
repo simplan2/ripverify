@@ -46,6 +46,7 @@ public sealed class ReportDocumentBuilder : IReportDocumentBuilder
                     CueWarnings = cueWarnings ?? Array.Empty<string>(),
                     ParserWarnings = result.ParserWarnings,
                     Status = result.Status,
+                    Evidence = result.Evidence,
                     Diagnostics = result.Diagnostics
                 }
             }

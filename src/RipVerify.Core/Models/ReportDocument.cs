@@ -2,7 +2,7 @@
 
 public sealed record ReportDocument
 {
-    public int SchemaVersion { get; init; } = 3;
+    public int SchemaVersion { get; init; } = 5;
     public string App { get; init; } = "RipVerify";
     public string AppVersion { get; init; } = string.Empty;
     public DateTimeOffset VerifiedAt { get; init; }
@@ -29,5 +29,6 @@ public sealed record ReportResultEntry
     public IReadOnlyList<string> CueWarnings { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> ParserWarnings { get; init; } = Array.Empty<string>();
     public VerificationStatus Status { get; init; }
+    public IReadOnlyList<EvidenceItem> Evidence { get; init; } = Array.Empty<EvidenceItem>();
     public IReadOnlyList<string> Diagnostics { get; init; } = Array.Empty<string>();
 }

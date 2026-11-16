@@ -1,22 +1,16 @@
 using System.Buffers.Binary;
-using System.Diagnostics;
-using RipVerify.Core.Services;
 using Serilog;
-using DiagProcess = System.Diagnostics.Process;
-using ProcessStartInfo = System.Diagnostics.ProcessStartInfo;
 
 namespace RipVerify.Infrastructure.Audio;
 
 public sealed class AudioCrc32Reader
 {
     private const int BufferSize = 64 * 1024;
-    private readonly ISettingsService _settingsService;
-    private readonly IFileValidator _fileValidator;
+    private readonly FfmpegPcmReader _ffmpegPcmReader;
 
-    public AudioCrc32Reader(ISettingsService settingsService, IFileValidator fileValidator)
+    public AudioCrc32Reader(FfmpegPcmReader ffmpegPcmReader)
     {
-        _settingsService = settingsService;
-        _fileValidator = fileValidator;
+        _ffmpegPcmReader = ffmpegPcmReader;
     }
 
     public async Task<uint?> ComputeAsync(string audioFilePath, CancellationToken cancellationToken)
@@ -159,92 +153,19 @@ public sealed class AudioCrc32Reader
 
     private async Task<uint?> ComputeWithFfmpegAsync(string audioFilePath, CancellationToken cancellationToken)
     {
-        var ffmpegPath = _fileValidator.FindFfmpeg(_settingsService.Current.FfmpegPath);
-        if (string.IsNullOrWhiteSpace(ffmpegPath))
-        {
-            Log.Warning("FFmpeg is not available; cannot compute audio CRC for {AudioFilePath}", audioFilePath);
-            return null;
-        }
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = ffmpegPath,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-        startInfo.ArgumentList.Add("-v");
-        startInfo.ArgumentList.Add("error");
-        startInfo.ArgumentList.Add("-nostdin");
-        startInfo.ArgumentList.Add("-i");
-        startInfo.ArgumentList.Add(audioFilePath);
-        startInfo.ArgumentList.Add("-map");
-        startInfo.ArgumentList.Add("0:a:0");
-        startInfo.ArgumentList.Add("-f");
-        startInfo.ArgumentList.Add("s16le");
-        startInfo.ArgumentList.Add("-c:a");
-        startInfo.ArgumentList.Add("pcm_s16le");
-        startInfo.ArgumentList.Add("-ar");
-        startInfo.ArgumentList.Add("44100");
-        startInfo.ArgumentList.Add("-ac");
-        startInfo.ArgumentList.Add("2");
-        startInfo.ArgumentList.Add("-");
-
-        using var process = new DiagProcess { StartInfo = startInfo };
-        using var registration = cancellationToken.Register(() =>
-        {
-            try
-            {
-                if (!process.HasExited)
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-            }
-            catch (InvalidOperationException)
-            {
-            }
-        });
-
         try
         {
-            if (!process.Start())
+            var pcm = await _ffmpegPcmReader
+                .ReadStereo44100S16Async(audioFilePath, cancellationToken)
+                .ConfigureAwait(false);
+            if (pcm is null || pcm.Length == 0)
             {
+                Log.Warning("FFmpeg produced no PCM for audio CRC: {AudioFilePath}", audioFilePath);
                 return null;
             }
 
-            var stderrTask = process.StandardError.ReadToEndAsync(cancellationToken);
             var state = Crc32.Begin();
-            var buffer = new byte[BufferSize];
-            var totalRead = 0;
-
-            while (true)
-            {
-                var read = await process.StandardOutput.BaseStream
-                    .ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken)
-                    .ConfigureAwait(false);
-                if (read == 0)
-                {
-                    break;
-                }
-
-                totalRead += read;
-                state = Crc32.Append(state, buffer.AsSpan(0, read));
-            }
-
-            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-            var stderr = await stderrTask.ConfigureAwait(false);
-
-            if (process.ExitCode != 0 || totalRead == 0)
-            {
-                Log.Warning(
-                    "FFmpeg failed to compute audio CRC for {AudioFilePath}. ExitCode={ExitCode} Error={Error}",
-                    audioFilePath,
-                    process.ExitCode,
-                    stderr.Trim());
-                return null;
-            }
-
+            state = Crc32.Append(state, pcm);
             return Crc32.Finish(state);
         }
         catch (OperationCanceledException)

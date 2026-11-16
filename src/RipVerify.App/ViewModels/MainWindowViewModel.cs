@@ -207,6 +207,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             item.ResultStatusText = item.Result is null
                 ? string.Empty
                 : FormatResultStatus(item.Result);
+            item.SetErrors(
+                item.Errors,
+                message => UserMessageLocalizer.Localize(_localizationService, message));
         }
 
         IsDegradedMode = !_fileValidator.IsCueToolsAvailable(_settingsService.Current.CueToolsPath);
@@ -459,7 +462,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
                     itemViewModel.Album = batchItem.Scan?.Album;
                     itemViewModel.CueSheet = batchItem.CueFix?.Cue;
                     itemViewModel.CueWarnings = batchItem.CueFix?.Warnings ?? Array.Empty<string>();
-                    itemViewModel.SetErrors(batchItem.Errors);
+                    itemViewModel.SetErrors(
+                        batchItem.Errors,
+                        message => UserMessageLocalizer.Localize(_localizationService, message));
 
                     if (itemViewModel.IsCancelling &&
                         batchItem.State is BatchItemState.Completed or BatchItemState.Failed or BatchItemState.Cancelled)
@@ -680,10 +685,12 @@ public partial class BatchItemViewModel : ViewModelBase
 
     public IReadOnlyList<string> Errors { get; private set; } = Array.Empty<string>();
 
-    public void SetErrors(IReadOnlyList<string> errors)
+    public void SetErrors(IReadOnlyList<string> errors, Func<string, string>? localize = null)
     {
         Errors = errors ?? Array.Empty<string>();
-        ErrorMessage = string.Join(Environment.NewLine, Errors);
+        ErrorMessage = string.Join(
+            Environment.NewLine,
+            localize is null ? Errors : Errors.Select(localize));
         HasError = Errors.Count > 0;
     }
 

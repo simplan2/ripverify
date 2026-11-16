@@ -1,11 +1,14 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Avalonia;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using RipVerify.App.Styles;
 using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
 using RipVerify.Core.Services;
+using RipVerify.Core.Services.Classification;
 using RipVerify.Infrastructure.Cue;
 using RipVerify.Infrastructure.Reporting;
 using Serilog;
@@ -15,10 +18,13 @@ namespace RipVerify.App.ViewModels;
 public partial class AlbumDetailViewModel : ViewModelBase
 {
     private static readonly string[] SpectrumAudioExtensions = { ".flac", ".wav", ".ape", ".wv" };
-    private static readonly IBrush TrackOkBrush = new SolidColorBrush(Color.Parse("#A6E3A1"));
-    private static readonly IBrush TrackWarningBrush = new SolidColorBrush(Color.Parse("#F9E2AF"));
-    private static readonly IBrush TrackDangerBrush = new SolidColorBrush(Color.Parse("#FF5C4D"));
-    private static readonly IBrush TrackUnknownBrush = new SolidColorBrush(Color.Parse("#8A8F98"));
+    private static IBrush TrackOkBrush => AppBrushes.Success;
+    private static IBrush TrackWarningBrush => AppBrushes.Warning;
+    private static IBrush TrackDangerBrush => AppBrushes.Danger;
+    private static IBrush TrackUnknownBrush => AppBrushes.TrackUnknown;
+    private static readonly Regex SampleDifferenceRegex = new(
+        @"^\s*(?<track>\d+)\s*.*?Differs in (?<samples>\d+) samples?(?:\s*@(?<range>\S+))?",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     private readonly ICueToolsRunner _cueToolsRunner;
     private readonly CueToolsOutputParser _cueToolsParser;
@@ -64,6 +70,18 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _diagnosticsTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _evidenceCardTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _evidenceNote = string.Empty;
+
+    [ObservableProperty]
+    private IReadOnlyList<EvidenceRowViewModel> _evidenceRows = Array.Empty<EvidenceRowViewModel>();
+
+    [ObservableProperty]
+    private bool _hasEvidence;
 
     [ObservableProperty]
     private string _verifyAgainText = string.Empty;
@@ -126,6 +144,27 @@ public partial class AlbumDetailViewModel : ViewModelBase
     private string _parserWarningsTitle = string.Empty;
 
     [ObservableProperty]
+    private IReadOnlyList<SampleDifferenceRowViewModel> _sampleDifferences = Array.Empty<SampleDifferenceRowViewModel>();
+
+    [ObservableProperty]
+    private bool _hasSampleDifferences;
+
+    [ObservableProperty]
+    private string _sampleDifferencesTitle = string.Empty;
+
+    [ObservableProperty]
+    private string _sampleTrackColumnText = string.Empty;
+
+    [ObservableProperty]
+    private string _sampleCountColumnText = string.Empty;
+
+    [ObservableProperty]
+    private string _sampleRangeColumnText = string.Empty;
+
+    [ObservableProperty]
+    private string _sampleSourceColumnText = string.Empty;
+
+    [ObservableProperty]
     private IReadOnlyList<string> _diagnostics = Array.Empty<string>();
 
     [ObservableProperty]
@@ -168,13 +207,46 @@ public partial class AlbumDetailViewModel : ViewModelBase
     private string _spectrumEndLabel = string.Empty;
 
     [ObservableProperty]
-    private Geometry? _spectrumAreaData;
+    private string _spectrumDbAxisText = string.Empty;
 
     [ObservableProperty]
     private Geometry? _spectrumLineData;
 
     [ObservableProperty]
-    private IBrush _spectrumChartBrush = new SolidColorBrush(Color.Parse("#A6E3A1"));
+    private Geometry? _spectrumCdReferenceLine;
+
+    [ObservableProperty]
+    private Geometry? _spectrumStreamingReferenceLine;
+
+    [ObservableProperty]
+    private bool _hasSpectrumCdReference;
+
+    [ObservableProperty]
+    private bool _hasSpectrumStreamingReference;
+
+    [ObservableProperty]
+    private string _spectrumCdReferenceLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _spectrumStreamingReferenceLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _spectrumSummaryText = string.Empty;
+
+    [ObservableProperty]
+    private string _spectrumDisplayText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasSelectedTrack;
+
+    [ObservableProperty]
+    private string _showAlbumSpectrumText = string.Empty;
+
+    [ObservableProperty]
+    private TrackRowViewModel? _selectedTrackRow;
+
+    [ObservableProperty]
+    private IBrush _spectrumChartBrush = AppBrushes.Success;
 
     [ObservableProperty]
     private string _albumPathText = string.Empty;
@@ -229,6 +301,9 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
     [ObservableProperty]
     private IReadOnlyList<string> _cueWarnings = Array.Empty<string>();
+
+    [ObservableProperty]
+    private IReadOnlyList<string> _displayCueWarnings = Array.Empty<string>();
 
     [ObservableProperty]
     private bool _hasCueWarnings;
@@ -338,13 +413,22 @@ public partial class AlbumDetailViewModel : ViewModelBase
         CueWarnings = cueWarnings ?? Array.Empty<string>();
         var enrichOrigin = result.CueOrigin == CueOrigin.Original && cueSheet.Origin != CueOrigin.Original;
         var enrichDbPoweramp = !HasDbPowerampEvidence(result.DbPoweramp) && HasDbPowerampEvidence(album.DbPoweramp);
-        Result = enrichOrigin || enrichDbPoweramp
-            ? result with
+        if (enrichOrigin || enrichDbPoweramp)
+        {
+            var enriched = result with
             {
                 CueOrigin = enrichOrigin ? cueSheet.Origin : result.CueOrigin,
                 DbPoweramp = enrichDbPoweramp ? album.DbPoweramp : result.DbPoweramp
-            }
-            : result;
+            };
+            Result = enriched with
+            {
+                Evidence = EvidenceBuilder.Build(enriched, enriched.Spectrum, enriched.Origin)
+            };
+        }
+        else
+        {
+            Result = result;
+        }
     }
 
     private static bool HasDbPowerampEvidence(DbPowerampEvidence evidence)
@@ -355,12 +439,33 @@ public partial class AlbumDetailViewModel : ViewModelBase
                evidence.Tracks.Count > 0;
     }
 
-    partial void OnResultChanged(VerificationResult? value) => UpdateResultTexts();
+    partial void OnResultChanged(VerificationResult? value)
+    {
+        _selectedTrackRow = null;
+        OnPropertyChanged(nameof(SelectedTrackRow));
+        UpdateResultTexts();
+    }
 
-    partial void OnAlbumChanged(AlbumMetadata? value) => UpdateResultTexts();
+    partial void OnAlbumChanged(AlbumMetadata? value)
+    {
+        _selectedTrackRow = null;
+        OnPropertyChanged(nameof(SelectedTrackRow));
+        UpdateResultTexts();
+    }
 
-    partial void OnCueWarningsChanged(IReadOnlyList<string> value) =>
-        HasCueWarnings = value.Count > 0;
+    partial void OnCueWarningsChanged(IReadOnlyList<string> value) => UpdateCueWarningsDisplay();
+
+    partial void OnSelectedTrackRowChanged(TrackRowViewModel? value)
+    {
+        OnPropertyChanged(nameof(HasSelectedTrack));
+        UpdateSpectrumChart();
+    }
+
+    [RelayCommand]
+    private void ShowAlbumSpectrum()
+    {
+        SelectedTrackRow = null;
+    }
 
     private void UpdateStrings()
     {
@@ -369,6 +474,8 @@ public partial class AlbumDetailViewModel : ViewModelBase
         OriginCardTitle = _localizationService.GetString("AlbumDetail_OriginCard");
         TracksCardTitle = _localizationService.GetString("AlbumDetail_TracksCard");
         DiagnosticsTitle = _localizationService.GetString("AlbumDetail_Diagnostics");
+        EvidenceCardTitle = _localizationService.GetString("AlbumDetail_EvidenceCard");
+        EvidenceNote = _localizationService.GetString("AlbumDetail_EvidenceNote");
         FakeLosslessLabelText = _localizationService.GetString("AlbumDetail_FakeLossless");
         MasteringFilterText = _localizationService.GetString("AlbumDetail_MasteringFilter");
         VerifyAgainText = _localizationService.GetString("AlbumDetail_VerifyAgain");
@@ -386,9 +493,18 @@ public partial class AlbumDetailViewModel : ViewModelBase
         TrackStatusColumnText = _localizationService.GetString("AlbumDetail_ColumnStatus");
         SpectrumStartLabel = _localizationService.GetString("Spectrum_AxisStart");
         SpectrumEndLabel = _localizationService.GetString("Spectrum_AxisEnd");
+        SpectrumDbAxisText = _localizationService.GetString("Spectrum_DbAxis");
+        SpectrumCdReferenceLabel = _localizationService.GetString("Spectrum_CdReference");
+        SpectrumStreamingReferenceLabel = _localizationService.GetString("Spectrum_StreamingReference");
+        ShowAlbumSpectrumText = _localizationService.GetString("AlbumDetail_ShowAlbumSpectrum");
         SpectrumChartTitle = _localizationService.GetString("AlbumDetail_SpectrumCard");
         OriginMetadataNote = _localizationService.GetString("AlbumDetail_OriginMetadataNote");
         ParserWarningsTitle = _localizationService.GetString("AlbumDetail_ParserWarnings");
+        SampleDifferencesTitle = _localizationService.GetString("AlbumDetail_SampleDifferences");
+        SampleTrackColumnText = _localizationService.GetString("AlbumDetail_SampleTrack");
+        SampleCountColumnText = _localizationService.GetString("AlbumDetail_SampleCount");
+        SampleRangeColumnText = _localizationService.GetString("AlbumDetail_SampleRange");
+        SampleSourceColumnText = _localizationService.GetString("AlbumDetail_SampleSource");
     }
 
     private void UpdateResultTexts()
@@ -397,10 +513,8 @@ public partial class AlbumDetailViewModel : ViewModelBase
         var origin = Result?.Origin ?? OriginSignals.Empty;
         var trackCount = Album?.Tracks.Count ?? 0;
 
-        StatusText = Result is null ? string.Empty : _localizationService.GetString($"Status_{Result.Status}");
-        StatusDescriptionText = Result is null
-            ? string.Empty
-            : _localizationService.GetString($"Status_{Result.Status}_Description");
+        StatusText = Result is null ? string.Empty : ResolveStatusText(Result);
+        StatusDescriptionText = Result is null ? string.Empty : ResolveStatusDescription(Result);
         StatusIconText = Result?.Status switch
         {
             VerificationStatus.VerifiedCdRip => "✓",
@@ -451,14 +565,24 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
         ParserWarnings = Result?.ParserWarnings ?? Array.Empty<string>();
         HasParserWarnings = ParserWarnings.Count > 0;
+        SampleDifferences = ParserWarnings
+            .Select(BuildSampleDifference)
+            .OfType<SampleDifferenceRowViewModel>()
+            .ToList();
+        HasSampleDifferences = SampleDifferences.Count > 0;
         CriticalParserWarnings = ParserWarnings
-            .Where(IsCriticalParserWarning)
+            .Where(warning => IsCriticalParserWarning(warning) && !IsSampleDifference(warning))
             .ToList();
         HasCriticalParserWarnings = CriticalParserWarnings.Count > 0;
         Diagnostics = (Result?.Diagnostics ?? Array.Empty<string>())
             .Select(LocalizeDiagnostic)
             .ToList();
         HasDiagnostics = Diagnostics.Count > 0;
+
+        EvidenceRows = (Result?.Evidence ?? Array.Empty<EvidenceItem>())
+            .Select(BuildEvidenceRow)
+            .ToList();
+        HasEvidence = EvidenceRows.Count > 0;
 
         IsSpectrumAvailable = Result is not null && spectrum.BandEnergyDb.Count > 0 && spectrum.NyquistCutoffHz > 0;
         if (IsSpectrumAvailable)
@@ -467,29 +591,47 @@ public partial class AlbumDetailViewModel : ViewModelBase
                 CultureInfo.CurrentCulture,
                 _localizationService.GetString("AlbumDetail_NyquistCutoff"),
                 spectrum.NyquistCutoffHz / 1000.0);
-            IsSpectrumSuspected = spectrum.IsBrickwallSuspected;
+            var hasBrickwallShape = spectrum.Shape == SpectralShape.Brickwall ||
+                                    spectrum.Tracks.Any(track => track.Shape == SpectralShape.Brickwall);
+            IsSpectrumSuspected = !spectrum.MasteringFilterDetected &&
+                (hasBrickwallShape ||
+                 (spectrum.IsBrickwallSuspected &&
+                  (spectrum.WallSlopeDbPerKHz >= SpectrumThresholds.BrickwallWallSlopeDbPerKHz ||
+                   spectrum.NyquistCutoffHz < SpectrumThresholds.FakeLosslessCutoffHz)));
             IsMasteringFilterDetected = spectrum.MasteringFilterDetected;
-            IsSpectrumClean = !spectrum.IsBrickwallSuspected && !spectrum.MasteringFilterDetected;
+            IsSpectrumClean = !IsMasteringFilterDetected &&
+                Result?.Status is (VerificationStatus.VerifiedCdRip or
+                    VerificationStatus.VerifiedWithWarnings or
+                    VerificationStatus.AuthenticRipWithLog);
             SpectrumVerdictText = _localizationService.GetString(IsSpectrumSuspected
                 ? "AlbumDetail_PossibleLossy"
                 : "AlbumDetail_NotDetected");
+            SpectrumSummaryText = BuildSpectrumSummary(Result, spectrum);
             BandBars = BuildBandBars(spectrum.BandEnergyDb);
-            (SpectrumAreaData, SpectrumLineData) = BuildSpectrumGeometry(
-                spectrum.BandEnergyDb,
-                spectrum.BandEdgesHz);
-            SpectrumChartBrush = new SolidColorBrush(Color.Parse(
-                IsSpectrumSuspected ? "#FF5C4D" : "#A6E3A1"));
+            SpectrumChartBrush = Result is null
+                ? AppBrushes.Success
+                : AppBrushes.ForStatus(Result.Status);
+            UpdateSpectrumChart();
         }
         else
         {
             NyquistCutoffText = Result is null ? string.Empty : _localizationService.GetString("AlbumDetail_SpectrumUnavailable");
+            SpectrumEndLabel = string.Empty;
             IsSpectrumSuspected = false;
             IsMasteringFilterDetected = false;
             IsSpectrumClean = false;
             SpectrumVerdictText = string.Empty;
+            SpectrumSummaryText = Result is null
+                ? string.Empty
+                : _localizationService.GetString("AlbumDetail_SpectrumUnavailable");
+            SpectrumDisplayText = string.Empty;
+            HasSelectedTrack = false;
             BandBars = Array.Empty<BandBarViewModel>();
-            SpectrumAreaData = null;
             SpectrumLineData = null;
+            SpectrumCdReferenceLine = null;
+            SpectrumStreamingReferenceLine = null;
+            HasSpectrumCdReference = false;
+            HasSpectrumStreamingReference = false;
         }
 
         var evidenceKey = origin.StreamingConfidence >= 0.8
@@ -549,13 +691,16 @@ public partial class AlbumDetailViewModel : ViewModelBase
                 worstTrack)
             : string.Empty;
 
-        HasCueWarnings = CueWarnings.Count > 0;
+        UpdateCueWarningsDisplay();
 
         var log = Result?.Log ?? RipLogVerification.Empty;
         HasLog = log.HasLog;
         LogWarnings = log.Warnings;
         HasLogWarnings = LogWarnings.Count > 0;
         LogStatusText = BuildLogStatusText(log);
+
+        var selectedFilePath = SelectedTrackRow?.FilePath;
+        var selectedTrackNumber = SelectedTrackRow?.Number ?? 0;
 
         var trackAnalysisByPath = (Result?.Spectrum.Tracks ?? Array.Empty<SpectrumTrackAnalysis>())
             .Where(item => !string.IsNullOrWhiteSpace(item.FilePath))
@@ -568,6 +713,18 @@ public partial class AlbumDetailViewModel : ViewModelBase
             .ToList();
         HasTracks = TrackRows.Count > 0;
 
+        if (!string.IsNullOrWhiteSpace(selectedFilePath) || selectedTrackNumber > 0)
+        {
+            var reselected = TrackRows.FirstOrDefault(row =>
+                                 !string.IsNullOrWhiteSpace(selectedFilePath) &&
+                                 string.Equals(row.FilePath, selectedFilePath, StringComparison.OrdinalIgnoreCase))
+                             ?? TrackRows.FirstOrDefault(row => row.Number == selectedTrackNumber);
+            if (!ReferenceEquals(reselected, SelectedTrackRow))
+            {
+                SelectedTrackRow = reselected;
+            }
+        }
+
         var metadataMissing = Album is null ||
                               Album.Tracks.Count == 0 ||
                               string.IsNullOrWhiteSpace(Album.Album);
@@ -578,6 +735,228 @@ public partial class AlbumDetailViewModel : ViewModelBase
             : metadataFallback
                 ? _localizationService.GetString("AlbumDetail_MetadataFallback")
                 : string.Empty;
+    }
+
+    private string ResolveStatusText(VerificationResult result)
+    {
+        if (result.Status == VerificationStatus.LikelyStreaming)
+        {
+            if (IsHiResSpectrum(result.Spectrum))
+            {
+                return _localizationService.GetString("Status_LikelyStreaming_HiRes");
+            }
+
+            if (IsMasterLimitedSpectrum(result.Spectrum, result.Origin))
+            {
+                return _localizationService.GetString("Status_LikelyStreaming_MasterLimited");
+            }
+        }
+
+        if (result.Status == VerificationStatus.UndeterminedLossless &&
+            IsMasterLimitedSpectrum(result.Spectrum, result.Origin))
+        {
+            return _localizationService.GetString("Status_UndeterminedLossless_MasterLimited");
+        }
+
+        return _localizationService.GetString($"Status_{result.Status}");
+    }
+
+    private string ResolveStatusDescription(VerificationResult result)
+    {
+        if (result.Status == VerificationStatus.LikelyStreaming)
+        {
+            if (IsHiResSpectrum(result.Spectrum))
+            {
+                return _localizationService.GetString("Status_LikelyStreaming_HiRes_Description");
+            }
+
+            if (IsMasterLimitedSpectrum(result.Spectrum, result.Origin))
+            {
+                return _localizationService.GetString("Status_LikelyStreaming_MasterLimited_Description");
+            }
+        }
+
+        if (result.Status == VerificationStatus.UndeterminedLossless &&
+            IsMasterLimitedSpectrum(result.Spectrum, result.Origin))
+        {
+            return _localizationService.GetString("Status_UndeterminedLossless_MasterLimited_Description");
+        }
+
+        return _localizationService.GetString($"Status_{result.Status}_Description");
+    }
+
+    private string BuildSpectrumSummary(VerificationResult? result, SpectrumAnalysis spectrum)
+    {
+        if (result is null)
+        {
+            return string.Empty;
+        }
+
+        var cutoffKhz = spectrum.NyquistCutoffHz / 1000.0;
+        return result.Status switch
+        {
+            VerificationStatus.FakeLossless => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_FakeLossless"),
+                cutoffKhz),
+            VerificationStatus.LikelyStreaming when IsHiResSpectrum(spectrum) => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_HiRes"),
+                cutoffKhz,
+                ResolveNyquistLimit(spectrum) / 1000.0,
+                spectrum.BitsPerSample),
+            VerificationStatus.LikelyStreaming when IsMasterLimitedSpectrum(spectrum, result.Origin) => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_MasterLimited"),
+                cutoffKhz),
+            VerificationStatus.LikelyStreaming => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_Streaming"),
+                cutoffKhz),
+            VerificationStatus.UndeterminedLossless when IsMasterLimitedSpectrum(spectrum, result.Origin) => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_MasterLimited"),
+                cutoffKhz),
+            VerificationStatus.UndeterminedLossless => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_Ambiguous"),
+                cutoffKhz),
+            _ => string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("AlbumDetail_SpectrumSummary_Clean"),
+                cutoffKhz)
+        };
+    }
+
+    private static bool IsHiResSpectrum(SpectrumAnalysis spectrum)
+        => spectrum.SampleRateHz > 44100 || spectrum.BitsPerSample > 16;
+
+    private static bool IsMasterLimitedSpectrum(SpectrumAnalysis spectrum, OriginSignals origin)
+    {
+        if (spectrum.NyquistCutoffHz < SpectrumThresholds.PlatformIsrcExtendedCutoffMinHz ||
+            spectrum.NyquistCutoffHz > SpectrumThresholds.StreamingCutoffMaxHz)
+        {
+            return false;
+        }
+
+        var shapes = spectrum.Tracks
+            .Select(track => track.Shape)
+            .Where(shape => shape.HasValue)
+            .Select(shape => shape!.Value)
+            .ToList();
+        if (shapes.Count == 0 && spectrum.Shape.HasValue)
+        {
+            shapes.Add(spectrum.Shape.Value);
+        }
+
+        if (shapes.Count > 0)
+        {
+            var limited = shapes.Count(shape =>
+                shape is SpectralShape.MasterLimited or SpectralShape.NaturalRolloff);
+            if (limited * 2 > shapes.Count)
+            {
+                return true;
+            }
+        }
+
+        return spectrum.IsBlockySpectrum ||
+               origin.HasPlatformIsrc ||
+               !string.IsNullOrWhiteSpace(origin.PlatformIsrcExample);
+    }
+
+    private string FormatAxisEnd(double nyquistLimitHz)
+    {
+        var khz = nyquistLimitHz / 1000.0;
+        var roundedKhz = Math.Abs(khz - Math.Round(khz)) <= 0.06
+            ? Math.Round(khz)
+            : Math.Round(khz, 1);
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            _localizationService.GetString("Spectrum_AxisEndFormat"),
+            roundedKhz);
+    }
+
+    private void UpdateSpectrumChart()
+    {
+        var spectrum = Result?.Spectrum ?? SpectrumAnalysis.Empty;
+        if (!IsSpectrumAvailable || spectrum.BandEnergyDb.Count == 0)
+        {
+            SpectrumDisplayText = string.Empty;
+            HasSelectedTrack = false;
+            SpectrumLineData = null;
+            SpectrumCdReferenceLine = null;
+            SpectrumStreamingReferenceLine = null;
+            HasSpectrumCdReference = false;
+            HasSpectrumStreamingReference = false;
+            return;
+        }
+
+        var selected = SelectedTrackRow;
+        SpectrumTrackAnalysis? track = null;
+        if (selected is not null)
+        {
+            track = spectrum.Tracks.FirstOrDefault(item =>
+                !string.IsNullOrWhiteSpace(selected.FilePath) &&
+                string.Equals(item.FilePath, selected.FilePath, StringComparison.OrdinalIgnoreCase));
+            if (track is null && selected.Number > 0 && selected.Number <= spectrum.Tracks.Count)
+            {
+                track = spectrum.Tracks[selected.Number - 1];
+            }
+        }
+
+        var hasTrackData = track is not null && track.BandEnergyDb.Count > 0;
+        var values = hasTrackData ? track!.BandEnergyDb : spectrum.BandEnergyDb;
+        var edges = hasTrackData && track!.BandEdgesHz.Count > 0
+            ? track.BandEdgesHz
+            : spectrum.BandEdgesHz;
+        var nyquistLimitHz = hasTrackData && track!.NyquistLimitHz > 0
+            ? track.NyquistLimitHz
+            : ResolveNyquistLimit(spectrum);
+
+        SpectrumLineData = BuildSpectrumLine(values, edges, nyquistLimitHz);
+        SpectrumEndLabel = FormatAxisEnd(nyquistLimitHz);
+        SpectrumCdReferenceLine = BuildReferenceLine(22050.0, nyquistLimitHz);
+        SpectrumStreamingReferenceLine = BuildReferenceLine(16000.0, nyquistLimitHz);
+        HasSpectrumCdReference = nyquistLimitHz >= 22050.0;
+        HasSpectrumStreamingReference = nyquistLimitHz >= 16000.0;
+        HasSelectedTrack = hasTrackData;
+        SpectrumDisplayText = hasTrackData && selected is not null
+            ? string.Format(
+                CultureInfo.CurrentCulture,
+                _localizationService.GetString("Spectrum_ShowingTrackFormat"),
+                selected.NumberText,
+                selected.Title)
+            : _localizationService.GetString("Spectrum_ShowingAlbum");
+    }
+
+    private static double ResolveNyquistLimit(SpectrumAnalysis spectrum)
+    {
+        if (spectrum.NyquistLimitHz > 0)
+        {
+            return spectrum.NyquistLimitHz;
+        }
+
+        if (spectrum.SampleRateHz > 0)
+        {
+            return spectrum.SampleRateHz / 2.0;
+        }
+
+        return 22050.0;
+    }
+
+    private static LineGeometry? BuildReferenceLine(double frequencyHz, double nyquistLimitHz)
+    {
+        if (frequencyHz <= 20.0 || frequencyHz > nyquistLimitHz)
+        {
+            return null;
+        }
+
+        var x = Math.Log10(frequencyHz / 20.0) / Math.Log10(nyquistLimitHz / 20.0) * 100.0;
+        return new LineGeometry
+        {
+            StartPoint = new Point(x, 0),
+            EndPoint = new Point(x, 100)
+        };
     }
 
     private static string FormatDuration(TimeSpan duration)
@@ -612,13 +991,14 @@ public partial class AlbumDetailViewModel : ViewModelBase
             .ToArray();
     }
 
-    private static (Geometry? Area, Geometry? Line) BuildSpectrumGeometry(
+    private static PathGeometry? BuildSpectrumLine(
         IReadOnlyList<double> values,
-        IReadOnlyList<double> edges)
+        IReadOnlyList<double> edges,
+        double nyquistLimitHz)
     {
         if (values.Count == 0)
         {
-            return (null, null);
+            return null;
         }
 
         var min = values.Min();
@@ -629,13 +1009,14 @@ public partial class AlbumDetailViewModel : ViewModelBase
             range = 1;
         }
 
+        var axisMax = nyquistLimitHz > 20.0 ? nyquistLimitHz : 22050.0;
         var points = new List<Point>();
         if (edges.Count >= values.Count && edges.Count > 0)
         {
             for (var index = 0; index < values.Count; index++)
             {
-                var frequency = Math.Clamp(edges[index], 20.0, 22050.0);
-                var x = Math.Log10(frequency / 20.0) / Math.Log10(22050.0 / 20.0) * 100.0;
+                var frequency = Math.Clamp(edges[index], 20.0, axisMax);
+                var x = Math.Log10(frequency / 20.0) / Math.Log10(axisMax / 20.0) * 100.0;
                 var y = 4.0 + (1.0 - ((values[index] - min) / range)) * 92.0;
                 if (index == 0)
                 {
@@ -677,24 +1058,7 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
         var line = new PathGeometry();
         line.Figures!.Add(lineFigure);
-
-        var areaFigure = new PathFigure
-        {
-            StartPoint = points[0],
-            IsClosed = true
-        };
-        for (var index = 1; index < points.Count; index++)
-        {
-            areaFigure.Segments!.Add(new LineSegment { Point = points[index] });
-        }
-
-        areaFigure.Segments!.Add(new LineSegment { Point = new Point(100.0, 100.0) });
-        areaFigure.Segments.Add(new LineSegment { Point = new Point(0.0, 100.0) });
-
-        var area = new PathGeometry();
-        area.Figures!.Add(areaFigure);
-
-        return (area, line);
+        return line;
     }
 
     private TrackRowViewModel BuildTrackRow(
@@ -753,7 +1117,26 @@ public partial class AlbumDetailViewModel : ViewModelBase
                     analysis.NyquistCutoffHz / 1000.0)
                 : "--",
             status,
-            statusBrush);
+            statusBrush,
+            track.FilePath ?? string.Empty);
+    }
+
+    private EvidenceRowViewModel BuildEvidenceRow(EvidenceItem evidence)
+    {
+        var label = _localizationService.GetString(evidence.Code);
+        var text = string.IsNullOrWhiteSpace(evidence.Detail)
+            ? label
+            : label.Contains("{0}", StringComparison.Ordinal)
+                ? string.Format(CultureInfo.CurrentCulture, label, evidence.Detail)
+                : string.Concat(label, ": ", evidence.Detail);
+        var brush = evidence.Direction switch
+        {
+            EvidenceDirection.SupportsLossless => AppBrushes.Success,
+            EvidenceDirection.SuggestsLossy => AppBrushes.Danger,
+            _ => AppBrushes.Muted
+        };
+        var strength = _localizationService.GetString($"EvidenceStrength_{evidence.Strength}");
+        return new EvidenceRowViewModel(text, strength, brush);
     }
 
     private string BuildLogStatusText(RipLogVerification log)
@@ -806,6 +1189,41 @@ public partial class AlbumDetailViewModel : ViewModelBase
                warning.Contains("inaccurate", StringComparison.OrdinalIgnoreCase) ||
                warning.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
                warning.Contains("error", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsSampleDifference(string warning)
+        => SampleDifferenceRegex.IsMatch(warning);
+
+    private static SampleDifferenceRowViewModel? BuildSampleDifference(string warning)
+    {
+        var match = SampleDifferenceRegex.Match(warning);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var track = int.Parse(match.Groups["track"].Value, CultureInfo.InvariantCulture);
+        var samples = int.Parse(match.Groups["samples"].Value, CultureInfo.InvariantCulture);
+        var range = match.Groups["range"].Success ? match.Groups["range"].Value : string.Empty;
+        var source = warning.Contains("| (", StringComparison.Ordinal)
+            ? "CTDB"
+            : warning.Contains('[', StringComparison.Ordinal)
+                ? "AccurateRip"
+                : "CUETools";
+
+        return new SampleDifferenceRowViewModel(
+            track.ToString("00", CultureInfo.InvariantCulture),
+            samples.ToString("N0", CultureInfo.CurrentCulture),
+            range,
+            source);
+    }
+
+    private void UpdateCueWarningsDisplay()
+    {
+        DisplayCueWarnings = CueWarnings
+            .Select(warning => UserMessageLocalizer.Localize(_localizationService, warning))
+            .ToList();
+        HasCueWarnings = CueWarnings.Count > 0;
     }
 
     private string LocalizeDiagnostic(string diagnostic)
@@ -1228,5 +1646,17 @@ public sealed record TrackRowViewModel(
     string WarningText,
     string SpectrumText = "",
     string StatusText = "",
-    IBrush? StatusBrush = null);
+    IBrush? StatusBrush = null,
+    string FilePath = "");
+
+public sealed record SampleDifferenceRowViewModel(
+    string TrackText,
+    string SampleCountText,
+    string RangeText,
+    string SourceText);
+
+public sealed record EvidenceRowViewModel(
+    string Text,
+    string StrengthText,
+    IBrush Brush);
 

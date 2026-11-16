@@ -29,7 +29,7 @@
     </Style>
 
     <Style Selector="Border.queueRow">
-        <Setter Property="Background" Value="#181825" />
+        <Setter Property="Background" Value="{StaticResource RvSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="10" />
@@ -37,13 +37,13 @@
     </Style>
 
     <Style Selector="Border.dropzone">
-        <Setter Property="Background" Value="#1A1A2A" />
+        <Setter Property="Background" Value="{StaticResource RvSurfaceAltBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="2" />
         <Setter Property="CornerRadius" Value="16" />
     </Style>
     <Style Selector="Border.dropzone:pointerover">
-        <Setter Property="Background" Value="#202033" />
+        <Setter Property="Background" Value="{StaticResource RvSurfaceHoverBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
     </Style>
 
@@ -65,13 +65,13 @@
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{StaticResource RvControlHoverBrush}" />
-        <Setter Property="BorderBrush" Value="#585B70" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvControlPressedBrush}" />
     </Style>
     <Style Selector="Button:pressed /template/ ContentPresenter">
         <Setter Property="Background" Value="{StaticResource RvControlPressedBrush}" />
     </Style>
     <Style Selector="Button:disabled /template/ ContentPresenter">
-        <Setter Property="Background" Value="#1E1E2E" />
+        <Setter Property="Background" Value="{StaticResource RvCardBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
     </Style>
 
@@ -98,7 +98,7 @@
         <Setter Property="Foreground" Value="{StaticResource RvAccentDisabledTextBrush}" />
     </Style>
     <Style Selector="Button.accent:disabled /template/ ContentPresenter">
-        <Setter Property="Background" Value="#2A2A3C" />
+        <Setter Property="Background" Value="{StaticResource RvAccentDisabledSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
         <Setter Property="Foreground" Value="{StaticResource RvAccentDisabledTextBrush}" />
     </Style>
@@ -117,11 +117,11 @@
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
     </Style>
     <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#242438" />
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
     <Style Selector="Button.nav:pressed /template/ ContentPresenter">
-        <Setter Property="Background" Value="#2B2B40" />
+        <Setter Property="Background" Value="{StaticResource RvSelectionPressedBrush}" />
     </Style>
 
     <Style Selector="Button.queueAction">
@@ -138,7 +138,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
     </Style>
     <Style Selector="Button.queueAction:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#242438" />
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
 
@@ -157,7 +157,7 @@
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
     <Style Selector="Button.iconDanger:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#3A2028" />
+        <Setter Property="Background" Value="{StaticResource RvDangerSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvDangerBrush}" />
     </Style>
     <Style Selector="Button.iconDanger:disabled /template/ ContentPresenter">
@@ -170,11 +170,11 @@
         <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
     </Style>
     <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
-        <Setter Property="Background" Value="#1E1E2E" />
+        <Setter Property="Background" Value="{StaticResource RvCardBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvAccentHoverBrush}" />
     </Style>
     <Style Selector="Button.secondary:pressed /template/ ContentPresenter">
-        <Setter Property="Background" Value="#252538" />
+        <Setter Property="Background" Value="{StaticResource RvCardHoverBrush}" />
     </Style>
 
     <Style Selector="Button.ghost /template/ ContentPresenter">
@@ -209,14 +209,14 @@
     </Style>
     <Style Selector="ListBoxItem:selected Border.batchCard">
         <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
-        <Setter Property="Background" Value="#242438" />
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
     </Style>
     <Style Selector="ListBoxItem:pointerover Border.queueRow">
         <Setter Property="Background" Value="{StaticResource RvCardHoverBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
     <Style Selector="ListBoxItem:selected Border.queueRow">
-        <Setter Property="Background" Value="#242438" />
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
     </Style>
 
@@ -263,7 +263,7 @@
 
     <!--  Estado: Pasar el mouse por encima (Pointerover)  -->
     <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
-        <Setter Property="Background" Value="#151522" />
+        <Setter Property="Background" Value="{StaticResource RvInputHoverBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
 
@@ -307,7 +307,7 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ComboBox:pointerover /template/ Border#VisualLayer">
-    <Setter Property="Background" Value="#151522" />
+    <Setter Property="Background" Value="{StaticResource RvInputHoverBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
   </Style>
   <Style Selector="ComboBox:focus /template/ Border#VisualLayer">

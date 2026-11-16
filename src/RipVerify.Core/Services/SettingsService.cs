@@ -44,7 +44,6 @@ public class SettingsService : ISettingsService
         return new AppSettings
         {
             CueToolsPath = string.Empty,
-            FfmpegPath = string.Empty,
             DriveOffset = 0,
             DefaultLanguage = culture == "es" ? "es" : "en",
             LogLevel = "Information",

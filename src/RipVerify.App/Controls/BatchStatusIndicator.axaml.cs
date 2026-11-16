@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 using Avalonia.Threading;
+using RipVerify.App.Styles;
 using RipVerify.Core.Models;
 using Path = Avalonia.Controls.Shapes.Path;
 
@@ -10,10 +11,10 @@ namespace RipVerify.App.Controls;
 
 public partial class BatchStatusIndicator : UserControl
 {
-    private static readonly IBrush AccentBrush = new SolidColorBrush(Color.Parse("#89B4FA"));
-    private static readonly IBrush DangerBrush = new SolidColorBrush(Color.Parse("#FF5C4D"));
-    private static readonly IBrush MutedBrush = new SolidColorBrush(Color.Parse("#414561"));
-    private static readonly IBrush VerifiedBrush = new SolidColorBrush(Color.Parse("#2ECC71"));
+    private static IBrush AccentBrush => AppBrushes.Accent;
+    private static IBrush DangerBrush => AppBrushes.Danger;
+    private static IBrush MutedBrush => AppBrushes.Muted;
+    private static IBrush VerifiedBrush => AppBrushes.Verified;
 
     public static readonly StyledProperty<BatchItemState> StateProperty =
         AvaloniaProperty.Register<BatchStatusIndicator, BatchItemState>(

@@ -16,16 +16,16 @@ Record for each item: pass/fail, observed behavior, and a screenshot or log path
    - Accept the license, keep the default directory, complete setup.
    - Expected: setup finishes without errors; files exist under
      `%PROGRAMFILES%\RipVerify`, including `RipVerify.exe` and
-     `ffmpeg\ffmpeg.exe`.
+     the FFmpeg native libraries under `ffmpeg\`.
 2. **Launch from install directory**
    - Run `%PROGRAMFILES%\RipVerify\RipVerify.exe` directly.
    - Expected: the app opens without missing-DLL errors and shows the dashboard
      (or the first-run wizard on a fresh profile).
-3. **Automatic FFmpeg detection without `ffmpegPath`**
-   - Ensure `settings.json` has no `ffmpegPath` and no `ffmpeg` is on `PATH`.
-   - Expected: spectrum analysis works using the bundled
-     `%PROGRAMFILES%\RipVerify\ffmpeg\ffmpeg.exe`; no "FFmpeg not found" warning
-     appears in the log.
+3. **Bundled FFmpeg native libraries**
+   - Ensure no `ffmpeg.exe` exists on `PATH`.
+   - Expected: spectrum analysis works using the bundled libraries under
+     `%PROGRAMFILES%\RipVerify\ffmpeg\`; no missing-FFmpeg warning appears in
+     the log.
 4. **Start Menu and Desktop shortcuts**
    - Check the Start Menu entry and, if the desktop task was selected, the
      Desktop shortcut.

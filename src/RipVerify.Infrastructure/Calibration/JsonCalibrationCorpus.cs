@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
 using Serilog;
@@ -8,8 +9,17 @@ namespace RipVerify.Infrastructure.Calibration;
 public sealed class JsonCalibrationCorpus : ICalibrationCorpus
 {
     private readonly string _manifestPath;
-    private static readonly JsonSerializerOptions JsonReadOptions = new() { PropertyNameCaseInsensitive = true };
-    private static readonly JsonSerializerOptions JsonWriteOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions JsonReadOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    private static readonly JsonSerializerOptions JsonWriteOptions = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
 
     public JsonCalibrationCorpus(string? manifestPath = null)
     {
@@ -68,6 +78,12 @@ public sealed class JsonCalibrationCorpus : ICalibrationCorpus
                     ObservedNyquistCutoffHz = entry.ObservedNyquistCutoffHz,
                     ObservedRolloffSlopeDbPerKHz = entry.ObservedRolloffSlopeDbPerKHz,
                     ObservedSpectralFlatness = entry.ObservedSpectralFlatness,
+                    ObservedShape = entry.ObservedShape,
+                    ObservedWallSlopeDbPerKHz = entry.ObservedWallSlopeDbPerKHz,
+                    ObservedTransitionWidthHz = entry.ObservedTransitionWidthHz,
+                    ObservedCutoffIqrHz = entry.ObservedCutoffIqrHz,
+                    ObservedCutoffPercentileSpread = entry.ObservedCutoffPercentileSpread,
+                    ObservedAboveCutoffLevelDb = entry.ObservedAboveCutoffLevelDb,
                     Notes = entry.Notes ?? string.Empty,
                     TaggedAt = entry.TaggedAt
                 });
@@ -105,6 +121,12 @@ public sealed class JsonCalibrationCorpus : ICalibrationCorpus
                     ObservedNyquistCutoffHz = e.ObservedNyquistCutoffHz,
                     ObservedRolloffSlopeDbPerKHz = e.ObservedRolloffSlopeDbPerKHz,
                     ObservedSpectralFlatness = e.ObservedSpectralFlatness,
+                    ObservedShape = e.ObservedShape,
+                    ObservedWallSlopeDbPerKHz = e.ObservedWallSlopeDbPerKHz,
+                    ObservedTransitionWidthHz = e.ObservedTransitionWidthHz,
+                    ObservedCutoffIqrHz = e.ObservedCutoffIqrHz,
+                    ObservedCutoffPercentileSpread = e.ObservedCutoffPercentileSpread,
+                    ObservedAboveCutoffLevelDb = e.ObservedAboveCutoffLevelDb,
                     Notes = e.Notes,
                     TaggedAt = e.TaggedAt
                 }).ToList(),
@@ -136,6 +158,12 @@ public sealed class JsonCalibrationCorpus : ICalibrationCorpus
         public double ObservedNyquistCutoffHz { get; set; }
         public double ObservedRolloffSlopeDbPerKHz { get; set; }
         public double ObservedSpectralFlatness { get; set; }
+        public SpectralShape? ObservedShape { get; set; }
+        public double ObservedWallSlopeDbPerKHz { get; set; }
+        public double? ObservedTransitionWidthHz { get; set; }
+        public double? ObservedCutoffIqrHz { get; set; }
+        public double? ObservedCutoffPercentileSpread { get; set; }
+        public double? ObservedAboveCutoffLevelDb { get; set; }
         public string? Notes { get; set; }
         public DateTimeOffset TaggedAt { get; set; }
     }

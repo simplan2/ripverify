@@ -13,13 +13,15 @@ public sealed class BrickwallCalibrator
 
     /// <summary>
     /// Computes the threshold that maximizes F1 while requiring zero false positives.
-    /// Entries tagged "unknown" are excluded from the calculation. "cd-natural-rolloff"
-    /// is treated as a non-transcode, exactly like "cd" and "vinyl".
+    /// Entries tagged "unknown" or with a full-spectrum shape are excluded from the
+    /// calculation. "cd-natural-rolloff" is treated as a non-transcode, exactly like
+    /// "cd" and "vinyl".
     /// </summary>
     public static CalibrationResult CalibrateWithMetrics(CalibrationCorpus corpus)
     {
         var entries = corpus.Entries
             .Where(entry => !string.Equals(entry.ExpectedOrigin, CalibrationEntry.UnknownOrigin, StringComparison.OrdinalIgnoreCase))
+            .Where(entry => entry.ObservedShape != SpectralShape.FullSpectrum)
             .ToList();
 
         if (entries.Count < 10)

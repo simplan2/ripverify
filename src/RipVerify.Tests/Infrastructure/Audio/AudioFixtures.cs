@@ -1,116 +1,157 @@
-using System.Diagnostics;
+using System.Numerics;
+using System.Text;
+using FftSharp;
 
 namespace RipVerify.Tests.Infrastructure.Audio;
 
 internal static class AudioFixtures
 {
-    private const string NoiseSource =
-        "anoisesrc=color=white:amplitude=0.5:duration=10:sample_rate=44100";
-
-    private static readonly Lazy<string?> Ffmpeg = new(FindFfmpeg, LazyThreadSafetyMode.ExecutionAndPublication);
-
-    public static string? FfmpegPath => Ffmpeg.Value;
+    private const int DurationSeconds = 10;
+    private const int ChunkSize = 65536;
 
     public static string CreateGradualRolloff(string directory)
-        => Create(directory, "gradual-rolloff-15khz.flac", "lowpass=f=15000:poles=2,lowpass=f=15000:poles=2");
+        => Create(directory, "gradual-rolloff-15khz.wav", 44100, lowpassHz: 14000, lowpassOrder: 10);
 
     public static string CreateMp3LikeBrickwall(string directory)
-        => Create(
-            directory,
-            "mp3-like-brickwall-16khz.flac",
-            "afftfilt=real='if(lt(b\\,1486)\\,re\\,0)':imag='if(lt(b\\,1486)\\,im\\,0)'");
+        => Create(directory, "mp3-like-brickwall-16khz.wav", 44100, brickwallHz: 16000);
 
     public static string CreateMasteringFilter(string directory)
-        => Create(
-            directory,
-            "mastering-filter-19700hz.flac",
-            "afftfilt=real='if(lt(b\\,1830)\\,re\\,0)':imag='if(lt(b\\,1830)\\,im\\,0)'");
+        => Create(directory, "mastering-filter-19700hz.wav", 44100, brickwallHz: 19700);
 
     public static string CreateFullSpectrum(string directory)
-        => Create(directory, "full-spectrum-22khz.flac", null);
+        => Create(directory, "full-spectrum-22khz.wav", 44100);
 
-    private static string Create(string directory, string fileName, string? audioFilter)
+    public static string CreateHiResFullSpectrum(string directory)
+        => Create(directory, "full-spectrum-48khz.wav", 96000);
+
+    private static string Create(
+        string directory,
+        string fileName,
+        int sampleRate,
+        double? brickwallHz = null,
+        double? lowpassHz = null,
+        int lowpassOrder = 2)
     {
-        var ffmpeg = FfmpegPath ?? throw new InvalidOperationException(
-            "FFmpeg was not found. Expected build/ffmpeg/ffmpeg.exe in the repository.");
-
         var outputPath = Path.Combine(directory, fileName);
         if (File.Exists(outputPath))
         {
             return outputPath;
         }
 
-        var arguments = new List<string>
-        {
-            "-y",
-            "-hide_banner",
-            "-loglevel",
-            "error",
-            "-f",
-            "lavfi",
-            "-i",
-            NoiseSource
-        };
-
-        if (!string.IsNullOrWhiteSpace(audioFilter))
-        {
-            arguments.Add("-af");
-            arguments.Add(audioFilter);
-        }
-
-        arguments.AddRange(new[] { "-ac", "1", "-c:a", "flac", outputPath });
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = ffmpeg,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true
-        };
-
-        foreach (var argument in arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        using var process = Process.Start(startInfo)
-            ?? throw new InvalidOperationException("Could not start FFmpeg to generate test fixtures.");
-        var stderr = process.StandardError.ReadToEnd();
-        process.WaitForExit();
-
-        if (process.ExitCode != 0)
-        {
-            throw new InvalidOperationException(
-                $"FFmpeg failed generating {fileName} (exit {process.ExitCode}): {stderr}");
-        }
-
+        var samples = GenerateNoise(sampleRate, brickwallHz, lowpassHz, lowpassOrder);
+        WriteWave(outputPath, samples, sampleRate);
         return outputPath;
     }
 
-    private static string? FindFfmpeg()
+    private static short[] GenerateNoise(
+        int sampleRate,
+        double? brickwallHz,
+        double? lowpassHz,
+        int lowpassOrder)
     {
-        var environmentPath = Environment.GetEnvironmentVariable("RIPVERIFY_FFMPEG");
-        if (!string.IsNullOrWhiteSpace(environmentPath) && File.Exists(environmentPath))
-        {
-            return environmentPath;
-        }
+        var totalSamples = sampleRate * DurationSeconds;
+        var samples = new short[totalSamples];
+        var random = new Random(SeedFor(sampleRate, brickwallHz, lowpassHz));
+        var offset = 0;
 
-        foreach (var root in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+        while (offset < totalSamples)
         {
-            var directory = new DirectoryInfo(root);
-            while (directory is not null)
+            var spectrum = new Complex[ChunkSize];
+            var half = ChunkSize / 2;
+
+            for (var bin = 0; bin <= half; bin++)
             {
-                var candidate = Path.Combine(directory.FullName, "build", "ffmpeg", "ffmpeg.exe");
-                if (File.Exists(candidate))
+                var frequency = bin * sampleRate / (double)ChunkSize;
+                var amplitude = 1.0;
+
+                if (brickwallHz.HasValue && frequency > brickwallHz.Value)
                 {
-                    return candidate;
+                    amplitude = 0;
                 }
 
-                directory = directory.Parent;
+                if (lowpassHz.HasValue)
+                {
+                    amplitude /= Math.Sqrt(
+                        1 + Math.Pow(frequency / lowpassHz.Value, 2 * lowpassOrder));
+                }
+
+                if (bin == 0 || bin == half)
+                {
+                    spectrum[bin] = new Complex(amplitude * NextSigned(random), 0);
+                }
+                else
+                {
+                    var phase = random.NextDouble() * 2 * Math.PI;
+                    spectrum[bin] = new Complex(
+                        amplitude * Math.Cos(phase),
+                        amplitude * Math.Sin(phase));
+                    spectrum[ChunkSize - bin] = Complex.Conjugate(spectrum[bin]);
+                }
             }
+
+            FFT.Inverse(spectrum);
+
+            var peak = 0.0;
+            for (var index = 0; index < ChunkSize; index++)
+            {
+                peak = Math.Max(peak, Math.Abs(spectrum[index].Real));
+            }
+
+            var scale = peak > 0 ? 0.5 / peak : 0;
+            var count = Math.Min(ChunkSize, totalSamples - offset);
+            for (var index = 0; index < count; index++)
+            {
+                samples[offset + index] = (short)Math.Clamp(
+                    spectrum[index].Real * scale * short.MaxValue,
+                    short.MinValue,
+                    short.MaxValue);
+            }
+
+            offset += count;
         }
 
-        return null;
+        return samples;
+    }
+
+    private static double NextSigned(Random random) => (random.NextDouble() * 2) - 1;
+
+    private static int SeedFor(int sampleRate, double? brickwallHz, double? lowpassHz)
+    {
+        var seed = sampleRate;
+        if (brickwallHz.HasValue)
+        {
+            seed = unchecked((seed * 397) ^ (int)Math.Round(brickwallHz.Value));
+        }
+
+        if (lowpassHz.HasValue)
+        {
+            seed = unchecked((seed * 397) ^ (int)Math.Round(lowpassHz.Value));
+        }
+
+        return seed;
+    }
+
+    private static void WriteWave(string path, short[] samples, int sampleRate)
+    {
+        var dataLength = samples.Length * sizeof(short);
+        var data = new byte[dataLength];
+        Buffer.BlockCopy(samples, 0, data, 0, dataLength);
+
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
+        using var writer = new BinaryWriter(stream, Encoding.ASCII, leaveOpen: false);
+        writer.Write("RIFF"u8.ToArray());
+        writer.Write(36 + dataLength);
+        writer.Write("WAVE"u8.ToArray());
+        writer.Write("fmt "u8.ToArray());
+        writer.Write(16);
+        writer.Write((short)1);
+        writer.Write((short)1);
+        writer.Write(sampleRate);
+        writer.Write(sampleRate * sizeof(short));
+        writer.Write((short)sizeof(short));
+        writer.Write((short)16);
+        writer.Write("data"u8.ToArray());
+        writer.Write(dataLength);
+        writer.Write(data);
     }
 }

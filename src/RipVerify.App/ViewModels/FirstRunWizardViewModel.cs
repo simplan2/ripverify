@@ -42,12 +42,6 @@ public partial class FirstRunWizardViewModel : ViewModelBase
     private bool _continueDegraded;
 
     [ObservableProperty]
-    private string _ffmpegInfoText = string.Empty;
-
-    [ObservableProperty]
-    private bool _ffmpegFound;
-
-    [ObservableProperty]
     private string _languageText = string.Empty;
 
     [ObservableProperty]
@@ -88,7 +82,6 @@ public partial class FirstRunWizardViewModel : ViewModelBase
     {
         var settings = _settingsService.Current;
         CueToolsFound = _fileValidator.IsCueToolsAvailable(settings.CueToolsPath);
-        FfmpegFound = _fileValidator.IsFfmpegAvailable(settings.FfmpegPath);
     }
 
     private void UpdateStrings()
@@ -100,7 +93,6 @@ public partial class FirstRunWizardViewModel : ViewModelBase
         DownloadCueToolsText = _localizationService.GetString("FirstRunDownloadCueTools");
         AcceptTermsText = _localizationService.GetString("FirstRunAcceptTerms");
         ContinueDegradedText = _localizationService.GetString("FirstRunContinueDegraded");
-        FfmpegInfoText = _localizationService.GetString("FirstRunFfmpegInfo");
         LanguageText = _localizationService.GetString("FirstRunLanguage");
         EnglishText = _localizationService.GetString("CommonEnglish");
         SpanishText = _localizationService.GetString("CommonSpanish");
@@ -135,7 +127,6 @@ public partial class FirstRunWizardViewModel : ViewModelBase
         var settings = new AppSettings
         {
             CueToolsPath = _settingsService.Current.CueToolsPath,
-            FfmpegPath = _settingsService.Current.FfmpegPath,
             DriveOffset = _settingsService.Current.DriveOffset,
             DefaultLanguage = SelectedLanguage == "es" ? "es" : "en",
             LogLevel = _settingsService.Current.LogLevel,

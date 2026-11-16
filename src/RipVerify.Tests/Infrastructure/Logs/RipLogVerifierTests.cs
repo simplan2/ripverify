@@ -83,10 +83,7 @@ public class RipLogVerifierTests
 
     private static RipLogVerifier CreateVerifier()
     {
-        var settings = Substitute.For<ISettingsService>();
-        settings.Current.Returns(new AppSettings());
-        var validator = Substitute.For<IFileValidator>();
-        return new RipLogVerifier(new AudioCrc32Reader(settings, validator));
+        return new RipLogVerifier(new AudioCrc32Reader(new FfmpegPcmReader()));
     }
 
     private static AlbumMetadata AlbumWithTrack(string path)

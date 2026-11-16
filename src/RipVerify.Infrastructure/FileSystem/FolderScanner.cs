@@ -1,3 +1,4 @@
+using System.Text;
 using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
 using RipVerify.Infrastructure.Audio;
@@ -7,6 +8,7 @@ namespace RipVerify.Infrastructure.FileSystem;
 public sealed class FolderScanner : IFolderScanner
 {
     private static readonly string[] AudioExtensions = { ".flac", ".wav", ".ape", ".wv" };
+    private static readonly string[] LineSplitArray = { "\r\n", "\n", "\r" };
 
     private readonly ICueMetadataReader _metadataReader;
     private readonly ICueSanitizer? _cueSanitizer;
@@ -21,7 +23,7 @@ public sealed class FolderScanner : IFolderScanner
     {
         if (input.Paths.Count == 0)
         {
-            return new ScanResult { Kind = ScanInputKind.Unknown, Errors = new[] { "No paths provided" } };
+            return new ScanResult { Kind = ScanInputKind.Unknown, Errors = new[] { "Scanner_NoPathsProvided" } };
         }
 
         var directories = input.Paths.Where(p => Directory.Exists(p)).ToList();
@@ -50,7 +52,9 @@ public sealed class FolderScanner : IFolderScanner
 
     private async Task<ScanResult> ScanDirectoryAsync(string directory, CancellationToken cancellationToken)
     {
-        var cueFiles = Directory.GetFiles(directory, "*.cue", SearchOption.TopDirectoryOnly);
+        var cueFiles = Directory.GetFiles(directory, "*.cue", SearchOption.TopDirectoryOnly)
+            .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
         var audioFiles = Directory.GetFiles(directory, "*.*", SearchOption.TopDirectoryOnly)
             .Where(IsAudioFile)
             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
@@ -59,10 +63,19 @@ public sealed class FolderScanner : IFolderScanner
             .Where(f => f.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".img", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
+        var warnings = new List<string>();
+        if (cueFiles.Length > 1)
+        {
+            warnings.Add("Scanner_MultipleCueSelected");
+        }
+
         if (cueFiles.Length == 0 && audioFiles.Count == 0 && imageFiles.Count == 0)
         {
-            return new ScanResult { Kind = ScanInputKind.Unknown, AlbumFolder = directory, Warnings = new[] { "Scanner_NoAudioFound" } };
+            warnings.Add("Scanner_NoAudioFound");
+            return new ScanResult { Kind = ScanInputKind.Unknown, AlbumFolder = directory, Warnings = warnings };
         }
+
+        var selectedCuePath = (await SelectCueAsync(cueFiles, audioFiles, cancellationToken)).Path;
 
         var metadata = audioFiles.Count > 0
             ? await _metadataReader.ReadAlbumMetadataAsync(audioFiles, cancellationToken)
@@ -71,21 +84,21 @@ public sealed class FolderScanner : IFolderScanner
         {
             metadata = ValidateTrackIntegrity(metadata);
 
-            if (cueFiles.Length > 0 && _cueSanitizer is not null)
+            if (selectedCuePath is not null && _cueSanitizer is not null)
             {
-                var cue = await _cueSanitizer.SanitizeAsync(cueFiles[0], cancellationToken);
+                var cue = await _cueSanitizer.SanitizeAsync(selectedCuePath, cancellationToken);
                 metadata = MergeCueMetadata(metadata, cue);
             }
         }
 
         if (cueFiles.Length > 0 && audioFiles.Count == 1)
         {
-            return new ScanResult { Kind = ScanInputKind.SingleImageWithCue, AlbumFolder = directory, CuePath = cueFiles[0], AudioFilePaths = audioFiles, Album = metadata };
+            return new ScanResult { Kind = ScanInputKind.SingleImageWithCue, AlbumFolder = directory, CuePath = selectedCuePath, AudioFilePaths = audioFiles, Album = metadata, Warnings = warnings };
         }
 
         if (cueFiles.Length > 0 && audioFiles.Count > 1)
         {
-            return new ScanResult { Kind = ScanInputKind.AlbumFolder, AlbumFolder = directory, CuePath = cueFiles[0], AudioFilePaths = audioFiles, Album = metadata };
+            return new ScanResult { Kind = ScanInputKind.AlbumFolder, AlbumFolder = directory, CuePath = selectedCuePath, AudioFilePaths = audioFiles, Album = metadata, Warnings = warnings };
         }
 
         if (cueFiles.Length == 0 && audioFiles.Count > 1)
@@ -103,7 +116,157 @@ public sealed class FolderScanner : IFolderScanner
             return new ScanResult { Kind = ScanInputKind.SingleImageWithoutCue, AlbumFolder = directory };
         }
 
-        return new ScanResult { Kind = ScanInputKind.Unknown, AlbumFolder = directory };
+        return new ScanResult { Kind = ScanInputKind.Unknown, AlbumFolder = directory, Warnings = warnings };
+    }
+
+    private static async Task<CueSelection> SelectCueAsync(
+        string[] cueFiles,
+        IReadOnlyList<string> audioFiles,
+        CancellationToken cancellationToken)
+    {
+        if (cueFiles.Length == 0)
+        {
+            return new CueSelection(null);
+        }
+
+        var audioPaths = new HashSet<string>(
+            audioFiles.Select(Path.GetFullPath),
+            StringComparer.OrdinalIgnoreCase);
+        var preferredExtension = GetPreferredAudioExtension(audioFiles);
+        CueCandidate? best = null;
+
+        foreach (var cuePath in cueFiles)
+        {
+            var references = await ReadCueFileReferencesAsync(cuePath, cancellationToken);
+            var matchedFiles = references
+                .Select(reference => ResolveCueReference(cuePath, reference))
+                .Where(path => path is not null && audioPaths.Contains(path))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var candidate = new CueCandidate(
+                cuePath,
+                matchedFiles.Count,
+                preferredExtension is null
+                    ? 0
+                    : matchedFiles.Count(path => string.Equals(
+                        Path.GetExtension(path),
+                        preferredExtension,
+                        StringComparison.OrdinalIgnoreCase)));
+
+            if (best is null || candidate.IsBetterThan(best))
+            {
+                best = candidate;
+            }
+        }
+
+        return new CueSelection(best!.Path);
+    }
+
+    private static async Task<IReadOnlyList<string>> ReadCueFileReferencesAsync(
+        string cuePath,
+        CancellationToken cancellationToken)
+    {
+        string content;
+        try
+        {
+            content = await ReadCueTextAsync(cuePath, cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Array.Empty<string>();
+        }
+
+        var references = new List<string>();
+        foreach (var line in content.Split(LineSplitArray, StringSplitOptions.None))
+        {
+            var trimmed = line.TrimStart();
+            if (!trimmed.StartsWith("FILE", StringComparison.OrdinalIgnoreCase) ||
+                (trimmed.Length > 4 && !char.IsWhiteSpace(trimmed[4])))
+            {
+                continue;
+            }
+
+            var start = trimmed.IndexOf('"');
+            var end = trimmed.LastIndexOf('"');
+            if (start < 0 || end <= start)
+            {
+                continue;
+            }
+
+            var reference = trimmed.Substring(start + 1, end - start - 1)
+                .Replace("\\\"", "\"", StringComparison.Ordinal);
+            if (!string.IsNullOrWhiteSpace(reference))
+            {
+                references.Add(reference);
+            }
+        }
+
+        return references;
+    }
+
+    private static async Task<string> ReadCueTextAsync(string cuePath, CancellationToken cancellationToken)
+    {
+        var bytes = await File.ReadAllBytesAsync(cuePath, cancellationToken);
+        var hadBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+        if (hadBom)
+        {
+            return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+        }
+
+        var content = Encoding.UTF8.GetString(bytes);
+        if (!content.Contains('\uFFFD', StringComparison.Ordinal))
+        {
+            return content;
+        }
+
+        return Encoding.GetEncoding(1252).GetString(bytes);
+    }
+
+    private static string? ResolveCueReference(string cuePath, string reference)
+    {
+        try
+        {
+            var directory = Path.GetDirectoryName(cuePath) ?? string.Empty;
+            return Path.GetFullPath(Path.IsPathRooted(reference)
+                ? reference
+                : Path.Combine(directory, reference));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
+
+    private static string? GetPreferredAudioExtension(IReadOnlyList<string> audioFiles)
+    {
+        return audioFiles
+            .Select(Path.GetExtension)
+            .Where(extension => !string.IsNullOrWhiteSpace(extension))
+            .GroupBy(extension => extension, StringComparer.OrdinalIgnoreCase)
+            .OrderByDescending(group => group.Count())
+            .ThenBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.Key)
+            .FirstOrDefault();
+    }
+
+    private sealed record CueSelection(string? Path);
+
+    private sealed record CueCandidate(string Path, int MatchedFiles, int PreferredExtensionMatches)
+    {
+        public bool IsBetterThan(CueCandidate other)
+        {
+            if (MatchedFiles != other.MatchedFiles)
+            {
+                return MatchedFiles > other.MatchedFiles;
+            }
+
+            if (PreferredExtensionMatches != other.PreferredExtensionMatches)
+            {
+                return PreferredExtensionMatches > other.PreferredExtensionMatches;
+            }
+
+            return string.Compare(Path, other.Path, StringComparison.OrdinalIgnoreCase) < 0;
+        }
     }
 
     private static bool IsAudioFile(string path)

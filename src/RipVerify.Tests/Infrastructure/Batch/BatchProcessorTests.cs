@@ -141,7 +141,7 @@ public class BatchProcessorTests
         final.Completed.Should().Be(2);
         var failedItem = final.Items.First(i => i.InputPath == "/fail");
         failedItem.State.Should().Be(BatchItemState.Failed);
-        failedItem.Errors.Should().Contain("No albums found");
+        failedItem.Errors.Should().Contain("Batch_NoAlbumsFound");
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class BatchProcessorTests
 
         var item = reported.Last().Items.Single();
         item.State.Should().Be(BatchItemState.Failed);
-        item.Errors.Should().Contain("The CUE sheet has no tracks to verify.");
+        item.Errors.Should().Contain("CueTools_VerificationFailed");
     }
 
     [Fact]

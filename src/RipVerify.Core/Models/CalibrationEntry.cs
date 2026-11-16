@@ -37,6 +37,12 @@ public sealed record CalibrationEntry
     public double ObservedNyquistCutoffHz { get; init; }
     public double ObservedRolloffSlopeDbPerKHz { get; init; }
     public double ObservedSpectralFlatness { get; init; }
+    public SpectralShape? ObservedShape { get; init; }
+    public double ObservedWallSlopeDbPerKHz { get; init; }
+    public double? ObservedTransitionWidthHz { get; init; }
+    public double? ObservedCutoffIqrHz { get; init; }
+    public double? ObservedCutoffPercentileSpread { get; init; }
+    public double? ObservedAboveCutoffLevelDb { get; init; }
     public string Notes { get; init; } = string.Empty;
     public DateTimeOffset TaggedAt { get; init; }
 }

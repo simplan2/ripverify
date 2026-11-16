@@ -15,16 +15,12 @@ public partial class SettingsViewModel : ViewModelBase
 {
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localizationService;
-    private readonly IFileValidator _fileValidator;
 
     [ObservableProperty]
     private string _title = string.Empty;
 
     [ObservableProperty]
     private string _cueToolsPath = string.Empty;
-
-    [ObservableProperty]
-    private string _ffmpegPath = string.Empty;
 
     [ObservableProperty]
     private int _driveOffset;
@@ -48,9 +44,6 @@ public partial class SettingsViewModel : ViewModelBase
     private string _cueToolsPathLabel = string.Empty;
 
     [ObservableProperty]
-    private string _ffmpegPathLabel = string.Empty;
-
-    [ObservableProperty]
     private string _driveOffsetLabel = string.Empty;
 
     [ObservableProperty]
@@ -61,6 +54,12 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _musicBrainzUserAgentLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _browseText = string.Empty;
+
+    [ObservableProperty]
+    private string _cueToolsPathPlaceholder = string.Empty;
 
     [ObservableProperty]
     private string _saveText = string.Empty;
@@ -95,11 +94,10 @@ public partial class SettingsViewModel : ViewModelBase
         }
     }
 
-    public SettingsViewModel(ISettingsService settingsService, ILocalizationService localizationService, IFileValidator fileValidator)
+    public SettingsViewModel(ISettingsService settingsService, ILocalizationService localizationService)
     {
         _settingsService = settingsService;
         _localizationService = localizationService;
-        _fileValidator = fileValidator;
 
         Load();
         UpdateStrings();
@@ -110,7 +108,6 @@ public partial class SettingsViewModel : ViewModelBase
     {
         var s = _settingsService.Current;
         CueToolsPath = s.CueToolsPath;
-        FfmpegPath = s.FfmpegPath;
         DriveOffset = s.DriveOffset;
         DefaultLanguage = s.DefaultLanguage;
         LogLevel = s.LogLevel;
@@ -121,11 +118,12 @@ public partial class SettingsViewModel : ViewModelBase
     {
         Title = _localizationService.GetString("SettingsTitle");
         CueToolsPathLabel = _localizationService.GetString("SettingsCueToolsPath");
-        FfmpegPathLabel = _localizationService.GetString("SettingsFfmpegPath");
         DriveOffsetLabel = _localizationService.GetString("SettingsDriveOffset");
         LanguageLabel = _localizationService.GetString("SettingsLanguage");
         LogLevelLabel = _localizationService.GetString("SettingsLogLevel");
         MusicBrainzUserAgentLabel = _localizationService.GetString("SettingsMusicBrainzUserAgent");
+        BrowseText = _localizationService.GetString("SettingsBrowse");
+        CueToolsPathPlaceholder = _localizationService.GetString("SettingsCueToolsPlaceholder");
         SaveText = _localizationService.GetString("SettingsSave");
         CancelText = _localizationService.GetString("SettingsCancel");
         EnglishText = _localizationService.GetString("CommonEnglish");
@@ -151,7 +149,6 @@ public partial class SettingsViewModel : ViewModelBase
         var settings = new AppSettings
         {
             CueToolsPath = CueToolsPath?.Trim() ?? string.Empty,
-            FfmpegPath = FfmpegPath?.Trim() ?? string.Empty,
             DriveOffset = DriveOffset,
             DefaultLanguage = DefaultLanguage,
             LogLevel = LogLevel,
@@ -183,13 +180,6 @@ public partial class SettingsViewModel : ViewModelBase
     {
         var path = await PromptUserForExecutableAsync();
         if (path is not null) CueToolsPath = path;
-    }
-
-    [RelayCommand]
-    private async Task SetFfmpegPath()
-    {
-        var path = await PromptUserForExecutableAsync();
-        if (path is not null) FfmpegPath = path;
     }
 
     //[RelayCommand]

@@ -33,6 +33,9 @@ seams.
    `LikelyStreaming`, `UndeterminedLossless`, `FakeLossless`, `Unprocessable`.
    Conflicting AccurateRip/CTDB evidence, or an accurate dBpoweramp file tag
    contradicted by a live database, produces `VerifiedWithWarnings`.
+   `EvidenceBuilder` records each observed signal (container, database, log,
+   metadata, spectrum shape/cutoff/wall/consensus) so the UI and reports can
+   explain the verdict without changing it.
 8. `BatchProcessor` runs items sequentially, reporting `IProgress<BatchProgress>`,
    and writes the JSON sidecar per item; failures are logged and isolated.
 9. `AlbumDetailViewModel` can re-verify a single item and export Markdown.
@@ -41,22 +44,28 @@ seams.
 
 - Sidecar files next to the album: `ripverify-report.json` and, on demand,
   `ripverify-report.md`.
-- `schemaVersion` is `3`; writers reject other versions with a warning.
+- `schemaVersion` is `5`; writers reject other versions with a warning.
 - Each result records `cueOrigin`, `dbPoweramp` evidence, `parserWarnings`,
-  and the existing verification evidence.
+  the existing verification evidence, and a transparent `evidence` list. Each
+  evidence item has a `kind`, `strength`, `direction`, localization `code`, and
+  optional technical `detail`; the list explains the verdict without replacing it.
 - JSON is camelCase, indented, omits nulls and serializes enums as strings.
 - Timestamps are ISO 8601 UTC.
 - Markdown can be forced to English regardless of UI language.
 
-## FFmpeg detection order
+## FFmpeg native library resolution
 
-1. `AppSettings.ffmpegPath`, if the file exists.
-2. `<application directory>\ffmpeg\ffmpeg.exe` (bundled).
-3. `%PROGRAMFILES%\RipVerify\ffmpeg\ffmpeg.exe` (installed copy).
-4. `ffmpeg.exe` on `PATH`.
+FFmpeg is linked in-process through FFmpeg.AutoGen; no external `ffmpeg.exe`
+is required. The native library root is resolved in this order:
 
-Absence is logged as a warning and disables spectrum analysis; verification
-continues with reduced confidence.
+1. `RIPVERIFY_FFMPEG_ROOT` environment variable, if it contains the libraries.
+2. `<application directory>\ffmpeg` (bundled or installed copy).
+3. Walk upward from the application directory looking for `ffmpeg` or
+   `build\ffmpeg` (development layout).
+
+Required libraries: `avcodec-63.dll`, `avformat-63.dll`, `avutil-61.dll`, and
+`swresample-7.dll`. Absence is logged as a warning and disables spectrum
+analysis; verification continues with reduced confidence.
 
 ## Accessibility and WCAG contrast
 

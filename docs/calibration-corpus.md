@@ -4,11 +4,12 @@
 Document the manual calibration procedure for the brickwall detection threshold used by `FftSpectrumAnalyzer`, including the per-track aggregation and the explicit `BrickwallScore` formula.
 
 ## Status
-- **State:** Provisional (no real corpus collected yet)
+- **State:** Provisional, with real validation cases (Salserin, José José, Alex Bueno, Luno James, Zar)
 - **Default BrickwallThreshold:** 0.65 (in `SpectrumAnalysisOptions`)
-- **Action required:** Calibrate with real corpus before publishing
-- **Last review:** 2026-11-02
-- **Recalibration pending:** yes. Required missing files include physical CDs with natural mastering rolloff (for example **Salsa Kids - Serie Millennium 21, Disc 1**) and confirmed lossy transcodes of the same material.
+- **Default EnergyPercentile:** 50 (was 95; see cutoff detection below)
+- **Action required:** Collect a larger real corpus before publishing
+- **Last review:** 2026-11-14
+- **Recalibration pending:** yes. Required missing files include more physical CDs with natural mastering rolloff and confirmed lossy transcodes of the same material.
 
 ## Manifest schema
 Location: `tools/calibration-corpus/manifest.json`
@@ -31,6 +32,12 @@ Location: `tools/calibration-corpus/manifest.json`
       "ObservedNyquistCutoffHz": 22050,
       "ObservedRolloffSlopeDbPerKHz": 0.4,
       "ObservedSpectralFlatness": 0.2,
+      "ObservedShape": "FullSpectrum",
+      "ObservedWallSlopeDbPerKHz": 6.0,
+      "ObservedTransitionWidthHz": null,
+      "ObservedCutoffIqrHz": 1200.0,
+      "ObservedCutoffPercentileSpread": 1800.0,
+      "ObservedAboveCutoffLevelDb": null,
       "Notes": "Verified with AccurateRip",
       "TaggedAt": "2026-10-30T00:00:00Z"
     }
@@ -67,8 +74,8 @@ The album remains `VerifiedCdRip` because `isBrickwallSuspected` is false and CT
 
 ### Tagging procedure
 1. Decode each candidate file and run `FftSpectrumAnalyzer.AnalyzeAlbumAsync` (or `AnalyzeAsync` for a single track).
-2. Record `nyquistCutoffHz`, `brickwallScore`, `rolloffSlopeDbPerKHz` and `spectralFlatness` (for multi-track albums, record the worst track values).
-3. Assign `ExpectedOrigin` using the table above. When a physical CD shows a gradual rolloff without a vertical wall, use `cd-natural-rolloff`.
+2. Record `nyquistCutoffHz`, `brickwallScore`, `rolloffSlopeDbPerKHz`, `spectralFlatness`, `shape`, `wallSlopeDbPerKHz`, `transitionWidthHz`, `cutoffIqrHz`, `cutoffPercentileSpread` and `aboveCutoffLevelDb` (for multi-track albums, record the worst track values).
+3. Assign `ExpectedOrigin` using the table above. When a physical CD shows a gradual rolloff without a vertical wall, use `cd-natural-rolloff`. A full-spectrum entry must use `ObservedShape: "FullSpectrum"` so it is excluded from rolloff/shape calibration.
 4. Run the calibration tests. `BrickwallCalibrator.CalibrateWithMetrics` returns `FalsePositivesCount`, `FalseNegativesCount` and `F1Score`; a threshold is accepted only when `FalsePositivesCount == 0`.
 5. Update `SpectrumAnalysisOptions.BrickwallThreshold` only with an accepted threshold and document the date here.
 
@@ -90,12 +97,31 @@ Interpretation:
 - A natural mastering rolloff has a 5-15 dB drop, a gradual slope and non-flat post-cutoff energy, producing a score below 0.40.
 - The weights and the three-component structure must not change during calibration; only the provisional threshold (0.65) is expected to change.
 
-Cutoff detection runs in two steps:
-1. The passband reference is measured as the mean power between 6 and 12 kHz.
-2. The onset is the first frequency above 8 kHz where the energy 1 kHz below the candidate is still within 10 dB of the passband and the mean energy 200 Hz-2 kHz above it has dropped at least 6 dB. This avoids picking a narrow notch or the steepest point near Nyquist.
-3. The onset is refined to the steepest transition point only when the local rolloff exceeds 20 dB/kHz (a true lossy-codec wall). Otherwise the onset is kept, which is the correct behavior for a gradual mastering rolloff. If no onset is found, the material is treated as full spectrum: cutoff = Nyquist and score = 0.
+Cutoff detection uses a peak-relative threshold instead of an absolute noise floor:
+1. Build the per-bin `EnergyPercentile` spectrum (default 50) and smooth it with a 300 Hz moving average. The median was chosen because the 95th percentile is dominated by transient frames and masks a real high-frequency wall, as observed in the José José MP3 corpus.
+2. Measure the music peak from 1 kHz up to Nyquist-500 Hz.
+3. Find the onset as the first sustained 500 Hz drop to peak-10 dB after 8 kHz.
+4. Find the steepest wall using a 500 Hz-before/500 Hz-after window, gated by the 6-12 kHz passband reference minus 50 dB.
+5. If the wall slope is at least 12 dB/kHz, refine the cutoff to the first bin below peak-35 dB within 500 Hz of the wall; otherwise keep the onset. This ignores a low noise cloud above a real 15-16 kHz cutoff while preserving gradual mastering rolloffs. If neither onset nor wall is found, the material is treated as full spectrum: cutoff = Nyquist and score = 0.
 
 The energy drop compares the 1 kHz-200 Hz band before the cutoff with the 1 kHz-2 kHz band after it, and flatness is measured from 2 kHz after the cutoff up to Nyquist-200 Hz. The reported `RolloffSlopeDbPerKHz` is measured over 3 kHz on each side of the knee: a narrow "steepest local slope" overstates gentle 1990s mastering rolloffs, while the wide-window average still saturates for a near-vertical lossy-codec wall.
+
+## Spectral shape classification
+`SpectrumAnalysis.Shape` and `SpectrumTrackAnalysis.Shape` are nullable; `null` means legacy or unavailable data.
+
+- `FullSpectrum`: no knee, or the cutoff is within 500 Hz of Nyquist.
+- `Brickwall`: steep wall (>= 24 dB/kHz) and above-cutoff level <= -35 dB, with the cutoff at least 1 kHz below Nyquist. Transition width and blockiness are not required: a codec wall can show a wide f6-to-f30 transition when the source rolls off before the cutoff. A high-cutoff wall also qualifies when cutoff >= 20 kHz, wall slope >= 13 dB/kHz and above-cutoff level <= -35 dB.
+- `NaturalRolloff`: wide transition (>= 1500 Hz), above-cutoff level > -30 dB, or unstable cutoff (IQR or 95th-minus-50th spread >= 500 Hz), evaluated only after the Brickwall test.
+- `MasterLimited`: remaining limited spectra that do not meet the natural-rolloff criteria.
+
+Album shape is the majority shape across tracks when more than 50% agree.
+
+Classifier consequences:
+- More than 50% `Brickwall` tracks without database/log evidence and without a detected mastering filter -> `FakeLossless`.
+- Any cutoff below 15 kHz with a suspected wall -> `FakeLossless`, even with database/log evidence, unless the album has platform ISRC and no Brickwall consensus.
+- More than 50% `MasterLimited`/`NaturalRolloff` tracks without platform evidence -> `UndeterminedLossless` (orange), displayed as “Lossless de Origen Desconocido (Máster Limitado / Rolloff Natural)”.
+- Platform ISRC plus limited consensus is `LikelyStreaming` (yellow) down to 14 kHz, but ISRC does not protect an album when most tracks show a codec Brickwall.
+- The high-cutoff guard applies only when the cutoff is both above 19.5 kHz and within 2.5 kHz of Nyquist. A 48 kHz source with a 19.9 kHz codec wall is therefore not hidden as a 44.1 kHz mastering filter.
 
 ## Per-track aggregation
 `ISpectrumAnalyzer.AnalyzeAlbumAsync` analyzes every track and aggregates the worst case:
@@ -106,6 +132,20 @@ The energy drop compares the 1 kHz-200 Hz band before the cutoff with the 1 kHz-
 - `IsBrickwallSuspected` = true when any track is suspected.
 - `WorstTrackFilePath` = path of the track with the lowest cutoff, so the reported Nyquist value can always be traced back to a specific track; `null` for a single-track analysis or `SpectrumAnalysis.Empty`.
 - A corrupt or unreadable track is logged and skipped; the remaining tracks are still analyzed. If all tracks fail, the result is `SpectrumAnalysis.Empty` with a warning.
+
+## Current validation cases (2026-11-15)
+
+| Corpus | Expected | Observed |
+|--------|----------|----------|
+| Salserin - Orquesta Salserin [1993-WAV] | Orange (`UndeterminedLossless`) | 10/11 tracks `NaturalRolloff`, cutoff 17.0–17.2 kHz, no ISRC |
+| José José - El Príncipe de la Canción, CD1 (MP3) | Red (`FakeLossless`) | `01` and `03` both `Brickwall` at 20.5 kHz; track 12 has a 9.97 kHz wall |
+| José José - El Príncipe de la Canción, CD1 (WAV) | Red (`FakeLossless`) | Track 12 cutoff 9.6 kHz with a vertical wall; track 03 high-cutoff wall |
+| Alex Bueno - Los Años Dorados | Red (`FakeLossless`) | 12/12 `Brickwall` (wall 34.7–63.0 dB/kHz), platform ISRC; track 11 cutoff 14.4 kHz |
+| Luno James - Chapter33 | Red (`FakeLossless`) | 5/5 `Brickwall` (wall 34.5–78.7 dB/kHz), platform ISRC; cutoff 17.4–18.2 kHz |
+| Zar - Por Favor (1997), WAV | Red (`FakeLossless`) | 3/4 tracks `Brickwall`; track 01 cutoff 15.7 kHz, wall 28.7 dB/kHz |
+| Zar - Por Favor (1997), MP3 | Red (`FakeLossless`) | 4/4 tracks `Brickwall`; 48 kHz tracks at 19.9 kHz are not treated as mastering filters |
+
+The MP3 decoder is required for the José José case. The bundled FFmpeg build must include `mp3` demuxer, `mp3`/`mp3float` decoders and the `mpegaudio` parser.
 
 ## Procedure (real corpus)
 1. Collect ~20 files: >=5 verified CDs (AccurateRip), >=5 `cd-natural-rolloff`, >=5 Qobuz/Tidal, >=5 known transcodes, >=5 vinyl/analog.

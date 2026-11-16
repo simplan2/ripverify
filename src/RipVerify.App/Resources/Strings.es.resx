@@ -180,6 +180,15 @@
   <data name="Status_LikelyStreaming" xml:space="preserve">
     <value>Lossless de Streaming</value>
   </data>
+  <data name="Status_LikelyStreaming_HiRes" xml:space="preserve">
+    <value>Lossless de Plataforma (Hi-Res 24-bit)</value>
+  </data>
+  <data name="Status_LikelyStreaming_MasterLimited" xml:space="preserve">
+    <value>Lossless de Plataforma (Máster Limitado)</value>
+  </data>
+  <data name="Status_UndeterminedLossless_MasterLimited" xml:space="preserve">
+    <value>Lossless de Origen Desconocido (Máster Limitado / Rolloff Natural)</value>
+  </data>
   <data name="Status_UndeterminedLossless" xml:space="preserve">
     <value>Lossless de Origen Desconocido</value>
   </data>
@@ -200,6 +209,15 @@
   </data>
   <data name="Status_LikelyStreaming_Description" xml:space="preserve">
     <value>El audio parece proceder de una plataforma de streaming.</value>
+  </data>
+  <data name="Status_LikelyStreaming_HiRes_Description" xml:space="preserve">
+    <value>Lossless Hi-Res sin coincidencia en bases de datos de CD. Es coherente con un máster de plataforma de 24 bits.</value>
+  </data>
+  <data name="Status_LikelyStreaming_MasterLimited_Description" xml:space="preserve">
+    <value>Lossless con máster limitado en agudos, metadatos de plataforma o espectro escalonado. No es un CD, pero tampoco un MP3 reconvertido.</value>
+  </data>
+  <data name="Status_UndeterminedLossless_MasterLimited_Description" xml:space="preserve">
+    <value>Lossless con máster limitado o rolloff natural en agudos, sin metadatos de plataforma. No es un CD, pero tampoco un MP3 reconvertido.</value>
   </data>
   <data name="Status_UndeterminedLossless_Description" xml:space="preserve">
     <value>No se pudo determinar el origen exacto del audio.</value>
@@ -239,9 +257,6 @@
   </data>
   <data name="FirstRunContinueDegraded" xml:space="preserve">
     <value>Continuar en modo degradado (solo análisis de espectro)</value>
-  </data>
-  <data name="FirstRunFfmpegInfo" xml:space="preserve">
-    <value>FFmpeg se utiliza para el análisis de espectro.</value>
   </data>
   <data name="FirstRunLanguage" xml:space="preserve">
     <value>Idioma</value>
@@ -303,9 +318,6 @@
   <data name="SettingsCueToolsPath" xml:space="preserve">
     <value>Ruta de la consola de CUETools</value>
   </data>
-  <data name="SettingsFfmpegPath" xml:space="preserve">
-    <value>Ruta de FFmpeg</value>
-  </data>
   <data name="SettingsDriveOffset" xml:space="preserve">
     <value>Offset de la unidad</value>
   </data>
@@ -320,6 +332,12 @@
   </data>
   <data name="SettingsInvalidUserAgent" xml:space="preserve">
     <value>El user agent de MusicBrainz no puede contener los caracteres &lt; o &gt;.</value>
+  </data>
+  <data name="SettingsBrowse" xml:space="preserve">
+    <value>Examinar...</value>
+  </data>
+  <data name="SettingsCueToolsPlaceholder" xml:space="preserve">
+    <value>Seleccionar ejecutable de CUETools.ARCUE.exe</value>
   </data>
   <data name="SettingsSave" xml:space="preserve">
     <value>Guardar</value>
@@ -453,6 +471,24 @@
   <data name="Spectrum_AxisEnd" xml:space="preserve">
     <value>22 kHz</value>
   </data>
+  <data name="Spectrum_AxisEndFormat" xml:space="preserve">
+    <value>{0:0.#} kHz</value>
+  </data>
+  <data name="Spectrum_DbAxis" xml:space="preserve">
+    <value>dB</value>
+  </data>
+  <data name="Spectrum_ShowingAlbum" xml:space="preserve">
+    <value>Mostrando: Promedio del álbum</value>
+  </data>
+  <data name="Spectrum_ShowingTrackFormat" xml:space="preserve">
+    <value>Mostrando: Pista {0} - {1}</value>
+  </data>
+  <data name="Spectrum_CdReference" xml:space="preserve">
+    <value>22 kHz CD</value>
+  </data>
+  <data name="Spectrum_StreamingReference" xml:space="preserve">
+    <value>16 kHz streaming/MP3</value>
+  </data>
   <data name="AlbumDetail_NyquistCutoff" xml:space="preserve">
     <value>Frecuencia máxima: {0:F1} kHz (corte natural de masterización)</value>
   </data>
@@ -470,6 +506,27 @@
   </data>
   <data name="AlbumDetail_MasteringFilter" xml:space="preserve">
     <value>Corte de filtro de masterización (no es MP3).</value>
+  </data>
+  <data name="AlbumDetail_ShowAlbumSpectrum" xml:space="preserve">
+    <value>Ver álbum completo</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_Clean" xml:space="preserve">
+    <value>El espectro llega hasta {0:F1} kHz; no se observa un corte de códec.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_FakeLossless" xml:space="preserve">
+    <value>El audio corta en {0:F1} kHz. Es un patrón típico de una reconversión con pérdida.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_MasterLimited" xml:space="preserve">
+    <value>El audio corta alrededor de los {0:F1} kHz. Patrón habitual en másters de streaming o música IA; no es un CD, pero tampoco un MP3 reconvertido.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_HiRes" xml:space="preserve">
+    <value>Audio Hi-Res: llega hasta {0:F1} kHz con un Nyquist de {1:F1} kHz y {2} bits. No coincide con un CD físico.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_Streaming" xml:space="preserve">
+    <value>El audio corta en {0:F1} kHz y las señales de origen apuntan a una plataforma de streaming.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_Ambiguous" xml:space="preserve">
+    <value>El audio corta en {0:F1} kHz, pero no hay señales suficientes para confirmar si es un máster limitado o una reconversión.</value>
   </data>
   <data name="AlbumDetail_AlbumPath" xml:space="preserve">
     <value>Carpeta: {0}</value>
@@ -708,12 +765,6 @@
   <data name="Report_Footer" xml:space="preserve">
     <value>Generado por RipVerify {0}</value>
   </data>
-  <data name="Ffmpeg_Detected" xml:space="preserve">
-    <value>FFmpeg detectado en {0}</value>
-  </data>
-  <data name="Ffmpeg_NotFound" xml:space="preserve">
-    <value>No se ha encontrado FFmpeg. El análisis de espectro no estará disponible.</value>
-  </data>
   <data name="Shortcut_Open" xml:space="preserve">
     <value>Abrir (Ctrl+O)</value>
   </data>
@@ -770,5 +821,218 @@
   </data>
   <data name="ExecutableFiles" xml:space="preserve">
     <value>Archivos ejecutables</value>
+  </data>
+  <data name="Scanner_NoPathsProvided" xml:space="preserve">
+    <value>No se proporcionaron rutas.</value>
+  </data>
+  <data name="Scanner_NoAudioFound" xml:space="preserve">
+    <value>No se encontraron archivos de audio en la carpeta.</value>
+  </data>
+  <data name="Scanner_MultipleAlbumsInLooseFiles" xml:space="preserve">
+    <value>Los archivos sueltos parecen pertenecer a más de un álbum.</value>
+  </data>
+  <data name="Scanner_SingleTrackLooseFile" xml:space="preserve">
+    <value>Solo se encontró un archivo de audio; la detección del álbum puede estar incompleta.</value>
+  </data>
+  <data name="Scanner_MultipleCueSelected" xml:space="preserve">
+    <value>Se encontraron múltiples CUEs. Se seleccionó el que mejor coincide con los archivos de audio.</value>
+  </data>
+  <data name="CueFixer_SingleImageNoToc" xml:space="preserve">
+    <value>No hay datos de CUE ni de TOC disponibles para este álbum de imagen única.</value>
+  </data>
+  <data name="CueFixer_NoCueAndNoAlbum" xml:space="preserve">
+    <value>No hay hoja CUE ni metadatos del álbum disponibles para esta carpeta.</value>
+  </data>
+  <data name="CueFixer_GenerationFailed" xml:space="preserve">
+    <value>No se pudo generar el CUE: faltan las duraciones de las pistas o no son válidas.</value>
+  </data>
+  <data name="CueFixer_NoCueAndNoAlbumError" xml:space="preserve">
+    <value>No hay hoja CUE ni metadatos del álbum disponibles para esta carpeta.</value>
+  </data>
+  <data name="CueFixer_UnusualStructure" xml:space="preserve">
+    <value>Estructura de CUE inusual. El audio puede ser válido, pero el archivo podría ser problemático en otros reproductores.</value>
+  </data>
+  <data name="CueFixer_GeneratedFromToc" xml:space="preserve">
+    <value>El CUE se generó a partir del TOC.</value>
+  </data>
+  <data name="CueFixer_GeneratedFromDurations" xml:space="preserve">
+    <value>El CUE se generó a partir de las duraciones de las pistas.</value>
+  </data>
+  <data name="Batch_NoAlbumsFound" xml:space="preserve">
+    <value>No se encontraron álbumes.</value>
+  </data>
+  <data name="Batch_CuePreparationFailed" xml:space="preserve">
+    <value>No se pudo reparar ni generar el CUE.</value>
+  </data>
+  <data name="CueTools_VerifierNotFound" xml:space="preserve">
+    <value>No se encontró el verificador CUETools en la ruta configurada: {0}</value>
+  </data>
+  <data name="CueTools_NoTracks" xml:space="preserve">
+    <value>La hoja CUE no tiene pistas para verificar.</value>
+  </data>
+  <data name="CueTools_CuePathMissing" xml:space="preserve">
+    <value>Falta la ruta de origen del CUE.</value>
+  </data>
+  <data name="CueTools_ExitCode" xml:space="preserve">
+    <value>CUETools terminó con el código {0}.</value>
+  </data>
+  <data name="Process_ExecutablePathEmpty" xml:space="preserve">
+    <value>La ruta del ejecutable está vacía.</value>
+  </data>
+  <data name="Process_ExecutableNotFound" xml:space="preserve">
+    <value>No se encontró el ejecutable: {0}</value>
+  </data>
+  <data name="Process_StartFailed" xml:space="preserve">
+    <value>No se pudo iniciar el proceso.</value>
+  </data>
+  <data name="CueTools_VerificationFailed" xml:space="preserve">
+    <value>La verificación con CUETools falló. Revisa el registro para más detalles.</value>
+  </data>
+  <data name="Batch_UnexpectedError" xml:space="preserve">
+    <value>Error inesperado durante la verificación. Revisa el registro para más detalles.</value>
+  </data>
+  <data name="AlbumDetail_SampleDifferences" xml:space="preserve">
+    <value>Diferencias de samples</value>
+  </data>
+  <data name="AlbumDetail_SampleTrack" xml:space="preserve">
+    <value>Pista</value>
+  </data>
+  <data name="AlbumDetail_SampleCount" xml:space="preserve">
+    <value>Muestras</value>
+  </data>
+  <data name="AlbumDetail_SampleRange" xml:space="preserve">
+    <value>Rango</value>
+  </data>
+  <data name="AlbumDetail_SampleSource" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="AlbumDetail_EvidenceCard" xml:space="preserve">
+    <value>Evidencia</value>
+  </data>
+  <data name="AlbumDetail_EvidenceNote" xml:space="preserve">
+    <value>Cada elemento es una señal observada por RipVerify. El veredicto final las pondera en conjunto; ninguna señal decide por sí sola.</value>
+  </data>
+  <data name="Report_EvidenceSection" xml:space="preserve">
+    <value>Evidencia</value>
+  </data>
+  <data name="Report_EvidenceItem" xml:space="preserve">
+    <value>Evidencia</value>
+  </data>
+  <data name="Report_EvidenceStrength" xml:space="preserve">
+    <value>Fuerza</value>
+  </data>
+  <data name="Evidence_Container" xml:space="preserve">
+    <value>Contenedor lossless ({0})</value>
+  </data>
+  <data name="Evidence_PcmFormat" xml:space="preserve">
+    <value>Audio PCM ({0})</value>
+  </data>
+  <data name="Evidence_DatabaseUnavailable" xml:space="preserve">
+    <value>AccurateRip/CTDB no disponible</value>
+  </data>
+  <data name="Evidence_AccurateRipVerified" xml:space="preserve">
+    <value>AccurateRip verificado (confianza {0})</value>
+  </data>
+  <data name="Evidence_AccurateRipNotFound" xml:space="preserve">
+    <value>AccurateRip: álbum no encontrado</value>
+  </data>
+  <data name="Evidence_AccurateRipInaccurate" xml:space="preserve">
+    <value>AccurateRip: discrepancia</value>
+  </data>
+  <data name="Evidence_CtdbVerified" xml:space="preserve">
+    <value>CTDB verificado ({0})</value>
+  </data>
+  <data name="Evidence_CtdbNotFound" xml:space="preserve">
+    <value>CTDB: álbum no encontrado</value>
+  </data>
+  <data name="Evidence_CtdbInaccurate" xml:space="preserve">
+    <value>CTDB: discrepancia</value>
+  </data>
+  <data name="Evidence_DbPowerampAccurate" xml:space="preserve">
+    <value>El tag de dBpoweramp indica rip exacto</value>
+  </data>
+  <data name="Evidence_DbPowerampResult" xml:space="preserve">
+    <value>dBpoweramp: {0}</value>
+  </data>
+  <data name="Evidence_LogVerified" xml:space="preserve">
+    <value>CRC del log de rip verificado ({0} pistas)</value>
+  </data>
+  <data name="Evidence_LogMismatch" xml:space="preserve">
+    <value>Discrepancia en el log de rip en {0} pista(s)</value>
+  </data>
+  <data name="Evidence_LogNoCrc" xml:space="preserve">
+    <value>Log de rip sin comparación de CRC</value>
+  </data>
+  <data name="Evidence_LogVirtualDrive" xml:space="preserve">
+    <value>El log de rip proviene de una unidad virtual</value>
+  </data>
+  <data name="Evidence_CueOriginOriginal" xml:space="preserve">
+    <value>El archivo CUE es original</value>
+  </data>
+  <data name="Evidence_CueOriginGenerated" xml:space="preserve">
+    <value>El CUE fue generado desde {0}</value>
+  </data>
+  <data name="Evidence_IsrcPlatform" xml:space="preserve">
+    <value>ISRC de plataforma detectado ({0})</value>
+  </data>
+  <data name="Evidence_Distributor" xml:space="preserve">
+    <value>Distribuidor digital: {0}</value>
+  </data>
+  <data name="Evidence_StreamingTags" xml:space="preserve">
+    <value>Etiquetas propias de streaming</value>
+  </data>
+  <data name="Evidence_StreamingConfidence" xml:space="preserve">
+    <value>Confianza de metadatos de streaming {0}</value>
+  </data>
+  <data name="Evidence_SpectrumUnavailable" xml:space="preserve">
+    <value>Espectro no disponible</value>
+  </data>
+  <data name="Evidence_CutoffBelow15" xml:space="preserve">
+    <value>Corte de audio en {0} kHz (por debajo de 15 kHz)</value>
+  </data>
+  <data name="Evidence_CutoffLimited" xml:space="preserve">
+    <value>Corte de audio en {0} kHz (extremo alto limitado)</value>
+  </data>
+  <data name="Evidence_CutoffFull" xml:space="preserve">
+    <value>El audio llega a {0} kHz</value>
+  </data>
+  <data name="Evidence_SpectrumBrickwall" xml:space="preserve">
+    <value>Forma de muro de códec detectada</value>
+  </data>
+  <data name="Evidence_SpectrumMasterLimited" xml:space="preserve">
+    <value>Rolloff de masterización limitado en altos</value>
+  </data>
+  <data name="Evidence_SpectrumNaturalRolloff" xml:space="preserve">
+    <value>Rolloff natural en altos</value>
+  </data>
+  <data name="Evidence_SpectrumFull" xml:space="preserve">
+    <value>Forma lossless de espectro completo</value>
+  </data>
+  <data name="Evidence_SpectrumBrickwallSuspected" xml:space="preserve">
+    <value>Muro sospechado sin clasificación de forma</value>
+  </data>
+  <data name="Evidence_SpectrumWall" xml:space="preserve">
+    <value>Muro espectral pronunciado ({0} dB/kHz)</value>
+  </data>
+  <data name="Evidence_SpectrumConsensusBrickwall" xml:space="preserve">
+    <value>Consenso de muro en {0} pistas</value>
+  </data>
+  <data name="Evidence_SpectrumConsensusLimited" xml:space="preserve">
+    <value>Consenso de rolloff limitado en {0} pistas</value>
+  </data>
+  <data name="Evidence_SpectrumBlocky" xml:space="preserve">
+    <value>Espectro escalonado (blocky)</value>
+  </data>
+  <data name="EvidenceStrength_Strong" xml:space="preserve">
+    <value>Fuerte</value>
+  </data>
+  <data name="EvidenceStrength_Moderate" xml:space="preserve">
+    <value>Moderada</value>
+  </data>
+  <data name="EvidenceStrength_Weak" xml:space="preserve">
+    <value>Débil</value>
+  </data>
+  <data name="EvidenceStrength_Contextual" xml:space="preserve">
+    <value>Contextual</value>
   </data>
 </root>

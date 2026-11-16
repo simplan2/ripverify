@@ -7,12 +7,38 @@ internal static class CueFileNaming
 {
     public const string RepairedSuffix = " [RipVerify Repaired]";
     public const string GeneratedSuffix = " [RipVerify Generated]";
+    private const string FallbackFileName = "album";
+    private static readonly char[] InvalidFileNameChars = Path.GetInvalidFileNameChars();
 
     public static string WithSuffix(string cuePath, string suffix)
     {
         var directory = Path.GetDirectoryName(cuePath) ?? string.Empty;
         var fileName = Path.GetFileNameWithoutExtension(cuePath);
         return Path.Combine(directory, fileName + suffix + ".cue");
+    }
+
+    public static string BuildGeneratedPath(string directory, string? albumTitle, string? fallbackFileName)
+    {
+        var candidate = string.IsNullOrWhiteSpace(albumTitle) ? fallbackFileName : albumTitle;
+        var sanitized = SanitizeFileName(candidate);
+        return Path.Combine(directory, sanitized + GeneratedSuffix + ".cue");
+    }
+
+    private static string SanitizeFileName(string? name)
+    {
+        if (string.IsNullOrEmpty(name))
+        {
+            return FallbackFileName;
+        }
+
+        var builder = new StringBuilder(name.Length);
+        foreach (var ch in name)
+        {
+            builder.Append(Array.IndexOf(InvalidFileNameChars, ch) >= 0 ? '_' : ch);
+        }
+
+        var sanitized = builder.ToString().TrimEnd(' ', '.');
+        return string.IsNullOrWhiteSpace(sanitized) ? FallbackFileName : sanitized;
     }
 }
 

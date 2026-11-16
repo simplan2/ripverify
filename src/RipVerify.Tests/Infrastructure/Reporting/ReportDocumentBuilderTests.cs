@@ -32,6 +32,16 @@ public class ReportDocumentBuilderTests
             DriveOffset = 6,
             CtdbParityAvailable = true,
             Status = VerificationStatus.VerifiedWithWarnings,
+            Evidence = new[]
+            {
+                new EvidenceItem
+                {
+                    Kind = EvidenceKind.SpectrumShape,
+                    Strength = EvidenceStrength.Strong,
+                    Direction = EvidenceDirection.SupportsLossless,
+                    Code = "Evidence_SpectrumFull"
+                }
+            },
             Diagnostics = new[] { "all checks passed" },
             ParserWarnings = new[] { "2 | (42/173) Differs in 58 samples" },
             Log = new RipLogVerification
@@ -68,6 +78,7 @@ public class ReportDocumentBuilderTests
         entry.DriveOffset.Should().Be(6);
         entry.CtdbParityAvailable.Should().BeTrue();
         entry.Status.Should().Be(VerificationStatus.VerifiedWithWarnings);
+        entry.Evidence.Should().ContainSingle().Which.Code.Should().Be("Evidence_SpectrumFull");
         entry.Diagnostics.Should().ContainSingle().Which.Should().Be("all checks passed");
         entry.Log.Should().NotBeNull();
         entry.Log!.LogPath.Should().Be(@"C:\music\album.log");

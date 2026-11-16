@@ -19,6 +19,8 @@ public sealed class BatchProcessor : IBatchProcessor
     private readonly IReportDocumentBuilder _reportBuilder;
     private readonly IReportWriter _reportWriter;
     private readonly IRipLogVerifier? _ripLogVerifier;
+    private static readonly string[] CueToolsVerificationFailed = new[] { "CueTools_VerificationFailed" };
+    private static readonly string[] UnexpectedError = new[] { "Batch_UnexpectedError" };
 
     public BatchProcessor(
         IFolderScanner folderScanner,
@@ -140,7 +142,7 @@ public sealed class BatchProcessor : IBatchProcessor
                 {
                     IReadOnlyList<string> scanErrors = scanResult.Errors.Count > 0
                         ? scanResult.Errors
-                        : new[] { "No albums found" };
+                        : new[] { "Batch_NoAlbumsFound" };
                     Log.Warning("Scan failed for {InputPath}: {Errors}", current.InputPath, string.Join(" | ", scanErrors));
                     current = current with { State = BatchItemState.Failed, Errors = scanErrors, CompletedAt = DateTimeOffset.UtcNow };
                     items[i] = current;
@@ -161,7 +163,7 @@ public sealed class BatchProcessor : IBatchProcessor
                 {
                     IReadOnlyList<string> cueErrors = cueFixResult.Errors.Count > 0
                         ? cueFixResult.Errors
-                        : new[] { "Failed to fix or generate CUE" };
+                        : new[] { "Batch_CuePreparationFailed" };
                     Log.Warning("CUE preparation failed for {InputPath}: {Errors}", current.InputPath, string.Join(" | ", cueErrors));
                     current = current with { State = BatchItemState.Failed, Errors = cueErrors, CompletedAt = DateTimeOffset.UtcNow };
                     items[i] = current;
@@ -192,7 +194,7 @@ public sealed class BatchProcessor : IBatchProcessor
                     current = current with
                     {
                         State = BatchItemState.Failed,
-                        Errors = new[] { detail },
+                        Errors = CueToolsVerificationFailed,
                         CompletedAt = DateTimeOffset.UtcNow
                     };
                     items[i] = current;
@@ -371,7 +373,7 @@ public sealed class BatchProcessor : IBatchProcessor
                 current = current with
                 {
                     State = BatchItemState.Failed,
-                    Errors = new[] { $"{ex.GetType().Name}: {ex.Message}" },
+                    Errors = UnexpectedError,
                     CompletedAt = DateTimeOffset.UtcNow
                 };
                 items[i] = current;

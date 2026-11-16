@@ -5,29 +5,27 @@
         x:DataType="vm:FirstRunWizardViewModel"
         Title="{Binding Title}"
         Width="700" Height="500"
-        Background="#1E1E2E">
+        Background="{StaticResource RvCardBrush}">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="20" Foreground="#89B4FA"/>
+        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="20" Foreground="{StaticResource RvAccentBrush}"/>
         <Carousel Grid.Row="1" SelectedIndex="{Binding CurrentStep}">
             <StackPanel Spacing="10">
-                <TextBlock Text="{Binding WelcomeText}" Foreground="#CDD6F4" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding WelcomeText}" Foreground="{StaticResource RvTextPrimaryBrush}" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Spacing="10">
-                <TextBlock Text="{Binding DependenciesText}" FontSize="16" Foreground="#CDD6F4"/>
-                <TextBlock Text="{Binding CueToolsNotFoundText}" Foreground="#F9E2AF" IsVisible="{Binding !CueToolsFound}"/>
-                <TextBlock Text="{Binding DownloadCueToolsText}" Foreground="#89B4FA" IsVisible="{Binding !CueToolsFound}"/>
+                <TextBlock Text="{Binding DependenciesText}" FontSize="16" Foreground="{StaticResource RvTextPrimaryBrush}"/>
+                <TextBlock Text="{Binding CueToolsNotFoundText}" Foreground="{StaticResource RvWarningBrush}" IsVisible="{Binding !CueToolsFound}"/>
+                <TextBlock Text="{Binding DownloadCueToolsText}" Foreground="{StaticResource RvAccentBrush}" IsVisible="{Binding !CueToolsFound}"/>
                 <CheckBox Content="{Binding AcceptTermsText}" IsChecked="{Binding AcceptTerms}" IsVisible="{Binding !CueToolsFound}"/>
                 <CheckBox Content="{Binding ContinueDegradedText}" IsChecked="{Binding ContinueDegraded}" IsVisible="{Binding !CueToolsFound}"/>
-                <TextBlock Text="{Binding FfmpegInfoText}" Foreground="#CDD6F4"/>
-                <TextBlock Text="{Binding FfmpegFound}" Foreground="#A6E3A1"/>
             </StackPanel>
             <StackPanel Spacing="10">
-                <TextBlock Text="{Binding LanguageText}" Foreground="#CDD6F4"/>
+                <TextBlock Text="{Binding LanguageText}" Foreground="{StaticResource RvTextPrimaryBrush}"/>
                 <ComboBox SelectedItem="{Binding SelectedLanguage}">
                     <ComboBoxItem Content="{Binding EnglishText}" Tag="en"/>
                     <ComboBoxItem Content="{Binding SpanishText}" Tag="es"/>

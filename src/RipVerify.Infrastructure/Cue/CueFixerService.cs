@@ -16,11 +16,10 @@ public sealed class CueFixerService : ICueFixerService
     private static readonly string[] SingleImageNoToc = new[] { "CueFixer_SingleImageNoToc" };
     private static readonly string[] NoCueAndNoAlbum = new[] { "CueFixer_NoCueAndNoAlbum" };
     private static readonly string[] GenerationFailed =
-        new[] { "CUE generation failed: track durations are missing or invalid." };
+        new[] { "CueFixer_GenerationFailed" };
     private static readonly string[] NoCueAndNoAlbumError =
-        new[] { "No CUE sheet and no album metadata available for this folder." };
-    private const string UnusualCueStructureWarning =
-        "Estructura de CUE inusual. El audio puede ser válido, pero el archivo podría ser problemático en otros reproductores.";
+        new[] { "CueFixer_NoCueAndNoAlbumError" };
+    private const string UnusualCueStructureWarning = "CueFixer_UnusualStructure";
 
     public CueFixerService(
         IFolderScanner folderScanner,
@@ -86,8 +85,10 @@ public sealed class CueFixerService : ICueFixerService
                 albumFolder = Path.GetDirectoryName(scan.LooseFilePaths[0]) ?? string.Empty;
             }
 
-            var cueName = string.IsNullOrWhiteSpace(scan.Album.Album) ? Path.GetFileName(albumFolder) : scan.Album.Album;
-            var cueFilePath = Path.Combine(albumFolder, cueName + CueFileNaming.GeneratedSuffix + ".cue");
+            var cueFilePath = CueFileNaming.BuildGeneratedPath(
+                albumFolder,
+                scan.Album.Album,
+                Path.GetFileName(albumFolder));
             var content = CueProvenance.BuildHeader(generated.Origin) + BuildCueContent(scan.Album, generated);
             var utf8 = new UTF8Encoding(false);
             await File.WriteAllTextAsync(cueFilePath, content, utf8, cancellationToken);

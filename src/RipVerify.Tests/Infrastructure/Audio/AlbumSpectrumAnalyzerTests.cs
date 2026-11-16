@@ -20,18 +20,16 @@ public sealed class AlbumSpectrumAnalyzerTests : IDisposable
     {
         _directory = Directory.CreateTempSubdirectory("ripverify-album-spectrum-").FullName;
 
-        var settings = Substitute.For<ISettingsService>();
-        settings.Current.Returns(new AppSettings { FfmpegPath = AudioFixtures.FfmpegPath ?? string.Empty });
-        var reader = new FfmpegPcmReader(settings, new FileValidator(NullLogger<FileValidator>.Instance));
+        var reader = new FfmpegPcmReader();
         _analyzer = new FftSpectrumAnalyzer(reader);
     }
 
     [Fact]
     public async Task AlbumWithOneGradualTrack_ReportsWorstTrackAndMinimumNyquist()
     {
-        var firstFull = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var gradual = Copy(AudioFixtures.CreateGradualRolloff(_directory), "track-02.flac");
-        var secondFull = Copy(firstFull, "track-03.flac");
+        var firstFull = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var gradual = Copy(AudioFixtures.CreateGradualRolloff(_directory), "track-02.wav");
+        var secondFull = Copy(firstFull, "track-03.wav");
         var album = Album(("1", firstFull), ("2", gradual), ("3", secondFull));
 
         var result = await _analyzer.AnalyzeAlbumAsync(album, Options, CancellationToken.None);
@@ -41,13 +39,15 @@ public sealed class AlbumSpectrumAnalyzerTests : IDisposable
         result.BrickwallScore.Should().BeLessThan(0.40);
         result.IsBrickwallSuspected.Should().BeFalse();
         result.WorstTrackFilePath.Should().Be(gradual);
+        result.Tracks.Should().OnlyContain(track =>
+            track.BandEnergyDb.Count > 0 && track.BandEdgesHz.Count > 0);
     }
 
     [Fact]
     public async Task AlbumWithOneBrickwallTrack_ReportsWorstTrack()
     {
-        var full = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var brickwall = Copy(AudioFixtures.CreateMp3LikeBrickwall(_directory), "track-02.flac");
+        var full = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var brickwall = Copy(AudioFixtures.CreateMp3LikeBrickwall(_directory), "track-02.wav");
         var album = Album(("1", full), ("2", brickwall));
 
         var result = await _analyzer.AnalyzeAlbumAsync(album, Options, CancellationToken.None);
@@ -61,8 +61,8 @@ public sealed class AlbumSpectrumAnalyzerTests : IDisposable
     [Fact]
     public async Task AlbumWithMasteringFilterTrack_DoesNotReportBrickwallButMarksFilter()
     {
-        var full = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var masteringFilter = Copy(AudioFixtures.CreateMasteringFilter(_directory), "track-02.flac");
+        var full = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var masteringFilter = Copy(AudioFixtures.CreateMasteringFilter(_directory), "track-02.wav");
         var album = Album(("1", full), ("2", masteringFilter));
 
         var result = await _analyzer.AnalyzeAlbumAsync(album, Options, CancellationToken.None);
@@ -91,8 +91,8 @@ public sealed class AlbumSpectrumAnalyzerTests : IDisposable
     [Fact]
     public async Task AlbumWithCorruptTrack_StillAnalyzesRemainingTracks()
     {
-        var full = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var corrupt = Path.Combine(_directory, "track-02.flac");
+        var full = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var corrupt = Path.Combine(_directory, "track-02.wav");
         await File.WriteAllTextAsync(corrupt, "not a flac file");
         var album = Album(("1", full), ("2", corrupt));
 
@@ -105,9 +105,9 @@ public sealed class AlbumSpectrumAnalyzerTests : IDisposable
     [Fact]
     public async Task AlbumSkipsIncompleteTrackForAggregateSpectrum()
     {
-        var firstFull = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var incompleteBrickwall = Copy(AudioFixtures.CreateMp3LikeBrickwall(_directory), "track-02.flac");
-        var secondFull = Copy(firstFull, "track-03.flac");
+        var firstFull = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var incompleteBrickwall = Copy(AudioFixtures.CreateMp3LikeBrickwall(_directory), "track-02.wav");
+        var secondFull = Copy(firstFull, "track-03.wav");
         var album = Album(("1", firstFull), ("2", incompleteBrickwall), ("3", secondFull));
         album = album with
         {
@@ -129,8 +129,8 @@ public sealed class AlbumSpectrumAnalyzerTests : IDisposable
     [Fact]
     public async Task AlbumWithOnlyCorruptTracks_ReturnsEmpty()
     {
-        var first = Path.Combine(_directory, "track-01.flac");
-        var second = Path.Combine(_directory, "track-02.flac");
+        var first = Path.Combine(_directory, "track-01.wav");
+        var second = Path.Combine(_directory, "track-02.wav");
         await File.WriteAllTextAsync(first, "not a flac file");
         await File.WriteAllTextAsync(second, "also not a flac file");
         var album = Album(("1", first), ("2", second));

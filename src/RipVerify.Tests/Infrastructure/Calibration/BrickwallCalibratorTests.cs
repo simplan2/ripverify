@@ -100,6 +100,32 @@ public sealed class BrickwallCalibratorTests
     }
 
     [Fact]
+    public void CalibrateWithMetrics_ExcludesFullSpectrumEntries()
+    {
+        var entries = new List<CalibrationEntry>();
+        for (var i = 0; i < 5; i++)
+        {
+            entries.Add(Entry(CalibrationEntry.CdOrigin, 0.20, SpectralShape.FullSpectrum));
+        }
+
+        for (var i = 0; i < 5; i++)
+        {
+            entries.Add(Entry(CalibrationEntry.CdNaturalRolloffOrigin, 0.30));
+        }
+
+        for (var i = 0; i < 5; i++)
+        {
+            entries.Add(Entry(CalibrationEntry.TranscodeOrigin, 0.90, SpectralShape.Brickwall));
+        }
+
+        var result = BrickwallCalibrator.CalibrateWithMetrics(new CalibrationCorpus { Entries = entries });
+
+        result.IsAccepted.Should().BeTrue();
+        result.TrueNegativesCount.Should().Be(5);
+        result.FalsePositivesCount.Should().Be(0);
+    }
+
+    [Fact]
     public void CalibrateWithMetrics_ReturnsNoThresholdForSmallCorpus()
     {
         var corpus = Corpus(
@@ -133,7 +159,7 @@ public sealed class BrickwallCalibratorTests
         threshold!.Value.Should().BeGreaterThan(0.50).And.BeLessThanOrEqualTo(0.80);
     }
 
-    private static CalibrationEntry Entry(string origin, double score)
+    private static CalibrationEntry Entry(string origin, double score, SpectralShape? shape = null)
         => new()
         {
             FilePath = $"audio/{origin}-{score:F2}.flac",
@@ -142,6 +168,7 @@ public sealed class BrickwallCalibratorTests
             ObservedNyquistCutoffHz = 22050,
             ObservedRolloffSlopeDbPerKHz = 0.5,
             ObservedSpectralFlatness = 0.2,
+            ObservedShape = shape,
             TaggedAt = DateTimeOffset.UtcNow
         };
 

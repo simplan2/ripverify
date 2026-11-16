@@ -1,4 +1,4 @@
-﻿namespace RipVerify.Core.Models;
+namespace RipVerify.Core.Models;
 
 public sealed class AppSettings
 {
@@ -13,7 +13,6 @@ public sealed class AppSettings
     }
 
     public string CueToolsPath { get; set; } = string.Empty;
-    public string FfmpegPath { get; set; } = string.Empty;
     public int DriveOffset { get; set; }
     public string DefaultLanguage { get; set; } = "en";
     public string LogLevel { get; set; } = "Information";

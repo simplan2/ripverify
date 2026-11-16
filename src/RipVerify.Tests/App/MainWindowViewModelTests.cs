@@ -11,6 +11,23 @@ using RipVerify.Infrastructure.Cue;
 
 public class MainWindowViewModelTests
 {
+    private static readonly string[] MissingAlbumsError = { "Batch_NoAlbumsFound" };
+
+    [Fact]
+    public void BatchItemLocalizesKnownErrors()
+    {
+        var localization = new LocalizationService();
+        localization.SetLanguage("es");
+        var item = new BatchItemViewModel();
+
+        item.SetErrors(
+            MissingAlbumsError,
+            message => UserMessageLocalizer.Localize(localization, message));
+
+        item.ErrorMessage.Should().Be("No se encontraron álbumes.");
+        item.HasError.Should().BeTrue();
+    }
+
     [Fact]
     public void AddDroppedPathsAddsFolderItem()
     {

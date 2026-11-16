@@ -11,7 +11,7 @@ public sealed class ReportWriter : IReportWriter
 {
     public const string JsonFileName = "ripverify-report.json";
     public const string MarkdownFileName = "ripverify-report.md";
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 5;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {

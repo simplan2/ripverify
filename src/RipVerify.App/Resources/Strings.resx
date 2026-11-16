@@ -180,6 +180,15 @@
   <data name="Status_LikelyStreaming" xml:space="preserve">
     <value>Streaming Lossless</value>
   </data>
+  <data name="Status_LikelyStreaming_HiRes" xml:space="preserve">
+    <value>Platform Lossless (Hi-Res 24-bit)</value>
+  </data>
+  <data name="Status_LikelyStreaming_MasterLimited" xml:space="preserve">
+    <value>Platform Lossless (Master Limited)</value>
+  </data>
+  <data name="Status_UndeterminedLossless_MasterLimited" xml:space="preserve">
+    <value>Unknown-Source Lossless (Master Limited / Natural Rolloff)</value>
+  </data>
   <data name="Status_UndeterminedLossless" xml:space="preserve">
     <value>Unknown-Source Lossless</value>
   </data>
@@ -200,6 +209,15 @@
   </data>
   <data name="Status_LikelyStreaming_Description" xml:space="preserve">
     <value>The audio appears to come from a streaming platform.</value>
+  </data>
+  <data name="Status_LikelyStreaming_HiRes_Description" xml:space="preserve">
+    <value>Hi-Res lossless without a CD database match. This is consistent with a platform 24-bit master.</value>
+  </data>
+  <data name="Status_LikelyStreaming_MasterLimited_Description" xml:space="preserve">
+    <value>Lossless with a limited high-frequency master, platform metadata, or stepped spectrum. It is not a CD, but it is not a simple MP3 transcode either.</value>
+  </data>
+  <data name="Status_UndeterminedLossless_MasterLimited_Description" xml:space="preserve">
+    <value>Lossless with a limited or naturally rolled-off high-frequency master, without platform metadata. It is not a CD, but it is not a simple MP3 transcode either.</value>
   </data>
   <data name="Status_UndeterminedLossless_Description" xml:space="preserve">
     <value>The exact source of the audio could not be determined.</value>
@@ -239,9 +257,6 @@
   </data>
   <data name="FirstRunContinueDegraded" xml:space="preserve">
     <value>Continue in degraded mode (spectrum analysis only)</value>
-  </data>
-  <data name="FirstRunFfmpegInfo" xml:space="preserve">
-    <value>FFmpeg is used for spectrum analysis.</value>
   </data>
   <data name="FirstRunLanguage" xml:space="preserve">
     <value>Language</value>
@@ -303,9 +318,6 @@
   <data name="SettingsCueToolsPath" xml:space="preserve">
     <value>CUETools console path</value>
   </data>
-  <data name="SettingsFfmpegPath" xml:space="preserve">
-    <value>FFmpeg path</value>
-  </data>
   <data name="SettingsDriveOffset" xml:space="preserve">
     <value>Drive offset</value>
   </data>
@@ -320,6 +332,12 @@
   </data>
   <data name="SettingsInvalidUserAgent" xml:space="preserve">
     <value>MusicBrainz user agent cannot contain the characters &lt; or &gt;.</value>
+  </data>
+  <data name="SettingsBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="SettingsCueToolsPlaceholder" xml:space="preserve">
+    <value>Select CUETools.ARCUE.exe executable</value>
   </data>
   <data name="SettingsSave" xml:space="preserve">
     <value>Save</value>
@@ -453,6 +471,24 @@
   <data name="Spectrum_AxisEnd" xml:space="preserve">
     <value>22 kHz</value>
   </data>
+  <data name="Spectrum_AxisEndFormat" xml:space="preserve">
+    <value>{0:0.#} kHz</value>
+  </data>
+  <data name="Spectrum_DbAxis" xml:space="preserve">
+    <value>dB</value>
+  </data>
+  <data name="Spectrum_ShowingAlbum" xml:space="preserve">
+    <value>Showing: Album average</value>
+  </data>
+  <data name="Spectrum_ShowingTrackFormat" xml:space="preserve">
+    <value>Showing: Track {0} - {1}</value>
+  </data>
+  <data name="Spectrum_CdReference" xml:space="preserve">
+    <value>22 kHz CD</value>
+  </data>
+  <data name="Spectrum_StreamingReference" xml:space="preserve">
+    <value>16 kHz streaming/MP3</value>
+  </data>
   <data name="AlbumDetail_NyquistCutoff" xml:space="preserve">
     <value>Maximum frequency: {0:F1} kHz (natural mastering cutoff)</value>
   </data>
@@ -470,6 +506,27 @@
   </data>
   <data name="AlbumDetail_MasteringFilter" xml:space="preserve">
     <value>Mastering filter cutoff (not MP3).</value>
+  </data>
+  <data name="AlbumDetail_ShowAlbumSpectrum" xml:space="preserve">
+    <value>Show full album</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_Clean" xml:space="preserve">
+    <value>The spectrum reaches {0:F1} kHz; no codec cutoff is visible.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_FakeLossless" xml:space="preserve">
+    <value>The audio cuts off at {0:F1} kHz. This is a typical lossy-transcode pattern.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_MasterLimited" xml:space="preserve">
+    <value>The audio cuts off around {0:F1} kHz. This is common in streaming masters or AI music; it is not a CD, but it is not a converted MP3 either.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_HiRes" xml:space="preserve">
+    <value>Hi-Res audio reaches {0:F1} kHz with a {1:F1} kHz Nyquist limit and {2} bits. It does not match a physical CD.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_Streaming" xml:space="preserve">
+    <value>The audio cuts off at {0:F1} kHz and the source signals point to a streaming platform.</value>
+  </data>
+  <data name="AlbumDetail_SpectrumSummary_Ambiguous" xml:space="preserve">
+    <value>The audio cuts off at {0:F1} kHz, but there is not enough evidence to confirm whether it is a limited master or a transcode.</value>
   </data>
   <data name="AlbumDetail_AlbumPath" xml:space="preserve">
     <value>Folder: {0}</value>
@@ -708,12 +765,6 @@
   <data name="Report_Footer" xml:space="preserve">
     <value>Generated by RipVerify {0}</value>
   </data>
-  <data name="Ffmpeg_Detected" xml:space="preserve">
-    <value>FFmpeg detected at {0}</value>
-  </data>
-  <data name="Ffmpeg_NotFound" xml:space="preserve">
-    <value>FFmpeg not found. Spectrum analysis will be unavailable.</value>
-  </data>
   <data name="Shortcut_Open" xml:space="preserve">
     <value>Open (Ctrl+O)</value>
   </data>
@@ -770,5 +821,218 @@
   </data>
   <data name="ExecutableFiles" xml:space="preserve">
     <value>Executable files</value>
+  </data>
+  <data name="Scanner_NoPathsProvided" xml:space="preserve">
+    <value>No paths were provided.</value>
+  </data>
+  <data name="Scanner_NoAudioFound" xml:space="preserve">
+    <value>No audio files were found in the folder.</value>
+  </data>
+  <data name="Scanner_MultipleAlbumsInLooseFiles" xml:space="preserve">
+    <value>The dropped files appear to belong to more than one album.</value>
+  </data>
+  <data name="Scanner_SingleTrackLooseFile" xml:space="preserve">
+    <value>Only a single audio file was found; album detection may be incomplete.</value>
+  </data>
+  <data name="Scanner_MultipleCueSelected" xml:space="preserve">
+    <value>Multiple CUE files were found. The one that best matches the audio files was selected.</value>
+  </data>
+  <data name="CueFixer_SingleImageNoToc" xml:space="preserve">
+    <value>No CUE or TOC data is available for this single-image album.</value>
+  </data>
+  <data name="CueFixer_NoCueAndNoAlbum" xml:space="preserve">
+    <value>No CUE sheet or album metadata is available for this folder.</value>
+  </data>
+  <data name="CueFixer_GenerationFailed" xml:space="preserve">
+    <value>CUE generation failed: track durations are missing or invalid.</value>
+  </data>
+  <data name="CueFixer_NoCueAndNoAlbumError" xml:space="preserve">
+    <value>No CUE sheet and no album metadata available for this folder.</value>
+  </data>
+  <data name="CueFixer_UnusualStructure" xml:space="preserve">
+    <value>Unusual CUE structure. The audio may be valid, but the file could be problematic in other players.</value>
+  </data>
+  <data name="CueFixer_GeneratedFromToc" xml:space="preserve">
+    <value>The CUE was generated from the TOC.</value>
+  </data>
+  <data name="CueFixer_GeneratedFromDurations" xml:space="preserve">
+    <value>The CUE was generated from track durations.</value>
+  </data>
+  <data name="Batch_NoAlbumsFound" xml:space="preserve">
+    <value>No albums were found.</value>
+  </data>
+  <data name="Batch_CuePreparationFailed" xml:space="preserve">
+    <value>Failed to fix or generate the CUE.</value>
+  </data>
+  <data name="CueTools_VerifierNotFound" xml:space="preserve">
+    <value>CUETools verifier not found at the configured path: {0}</value>
+  </data>
+  <data name="CueTools_NoTracks" xml:space="preserve">
+    <value>The CUE sheet has no tracks to verify.</value>
+  </data>
+  <data name="CueTools_CuePathMissing" xml:space="preserve">
+    <value>The CUE source path is missing.</value>
+  </data>
+  <data name="CueTools_ExitCode" xml:space="preserve">
+    <value>CUETools exited with code {0}.</value>
+  </data>
+  <data name="Process_ExecutablePathEmpty" xml:space="preserve">
+    <value>The executable path is empty.</value>
+  </data>
+  <data name="Process_ExecutableNotFound" xml:space="preserve">
+    <value>Executable not found: {0}</value>
+  </data>
+  <data name="Process_StartFailed" xml:space="preserve">
+    <value>Failed to start the process.</value>
+  </data>
+  <data name="CueTools_VerificationFailed" xml:space="preserve">
+    <value>CUETools verification failed. Check the log for details.</value>
+  </data>
+  <data name="Batch_UnexpectedError" xml:space="preserve">
+    <value>Unexpected error during verification. Check the log for details.</value>
+  </data>
+  <data name="AlbumDetail_SampleDifferences" xml:space="preserve">
+    <value>Sample differences</value>
+  </data>
+  <data name="AlbumDetail_SampleTrack" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="AlbumDetail_SampleCount" xml:space="preserve">
+    <value>Samples</value>
+  </data>
+  <data name="AlbumDetail_SampleRange" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="AlbumDetail_SampleSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="AlbumDetail_EvidenceCard" xml:space="preserve">
+    <value>Evidence</value>
+  </data>
+  <data name="AlbumDetail_EvidenceNote" xml:space="preserve">
+    <value>Each item is a signal observed by RipVerify. The final verdict weighs them together; no single signal decides on its own.</value>
+  </data>
+  <data name="Report_EvidenceSection" xml:space="preserve">
+    <value>Evidence</value>
+  </data>
+  <data name="Report_EvidenceItem" xml:space="preserve">
+    <value>Evidence</value>
+  </data>
+  <data name="Report_EvidenceStrength" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="Evidence_Container" xml:space="preserve">
+    <value>Lossless container ({0})</value>
+  </data>
+  <data name="Evidence_PcmFormat" xml:space="preserve">
+    <value>PCM audio ({0})</value>
+  </data>
+  <data name="Evidence_DatabaseUnavailable" xml:space="preserve">
+    <value>AccurateRip/CTDB not available</value>
+  </data>
+  <data name="Evidence_AccurateRipVerified" xml:space="preserve">
+    <value>AccurateRip verified (confidence {0})</value>
+  </data>
+  <data name="Evidence_AccurateRipNotFound" xml:space="preserve">
+    <value>AccurateRip: album not found</value>
+  </data>
+  <data name="Evidence_AccurateRipInaccurate" xml:space="preserve">
+    <value>AccurateRip: mismatch</value>
+  </data>
+  <data name="Evidence_CtdbVerified" xml:space="preserve">
+    <value>CTDB verified ({0})</value>
+  </data>
+  <data name="Evidence_CtdbNotFound" xml:space="preserve">
+    <value>CTDB: album not found</value>
+  </data>
+  <data name="Evidence_CtdbInaccurate" xml:space="preserve">
+    <value>CTDB: mismatch</value>
+  </data>
+  <data name="Evidence_DbPowerampAccurate" xml:space="preserve">
+    <value>dBpoweramp tag reports an accurate rip</value>
+  </data>
+  <data name="Evidence_DbPowerampResult" xml:space="preserve">
+    <value>dBpoweramp: {0}</value>
+  </data>
+  <data name="Evidence_LogVerified" xml:space="preserve">
+    <value>Rip log CRC verified ({0} tracks)</value>
+  </data>
+  <data name="Evidence_LogMismatch" xml:space="preserve">
+    <value>Rip log mismatch in {0} track(s)</value>
+  </data>
+  <data name="Evidence_LogNoCrc" xml:space="preserve">
+    <value>Rip log without CRC comparison</value>
+  </data>
+  <data name="Evidence_LogVirtualDrive" xml:space="preserve">
+    <value>Rip log came from a virtual drive</value>
+  </data>
+  <data name="Evidence_CueOriginOriginal" xml:space="preserve">
+    <value>CUE file is original</value>
+  </data>
+  <data name="Evidence_CueOriginGenerated" xml:space="preserve">
+    <value>CUE was generated from {0}</value>
+  </data>
+  <data name="Evidence_IsrcPlatform" xml:space="preserve">
+    <value>Platform ISRC detected ({0})</value>
+  </data>
+  <data name="Evidence_Distributor" xml:space="preserve">
+    <value>Digital distributor: {0}</value>
+  </data>
+  <data name="Evidence_StreamingTags" xml:space="preserve">
+    <value>Streaming-only metadata tags</value>
+  </data>
+  <data name="Evidence_StreamingConfidence" xml:space="preserve">
+    <value>Streaming metadata confidence {0}</value>
+  </data>
+  <data name="Evidence_SpectrumUnavailable" xml:space="preserve">
+    <value>Spectrum not available</value>
+  </data>
+  <data name="Evidence_CutoffBelow15" xml:space="preserve">
+    <value>Audio cutoff at {0} kHz (below 15 kHz)</value>
+  </data>
+  <data name="Evidence_CutoffLimited" xml:space="preserve">
+    <value>Audio cutoff at {0} kHz (limited high end)</value>
+  </data>
+  <data name="Evidence_CutoffFull" xml:space="preserve">
+    <value>Audio reaches {0} kHz</value>
+  </data>
+  <data name="Evidence_SpectrumBrickwall" xml:space="preserve">
+    <value>Codec brickwall shape detected</value>
+  </data>
+  <data name="Evidence_SpectrumMasterLimited" xml:space="preserve">
+    <value>Master-limited high-frequency rolloff</value>
+  </data>
+  <data name="Evidence_SpectrumNaturalRolloff" xml:space="preserve">
+    <value>Natural high-frequency rolloff</value>
+  </data>
+  <data name="Evidence_SpectrumFull" xml:space="preserve">
+    <value>Full-spectrum lossless shape</value>
+  </data>
+  <data name="Evidence_SpectrumBrickwallSuspected" xml:space="preserve">
+    <value>Brickwall suspected without a shape classification</value>
+  </data>
+  <data name="Evidence_SpectrumWall" xml:space="preserve">
+    <value>Steep spectral wall ({0} dB/kHz)</value>
+  </data>
+  <data name="Evidence_SpectrumConsensusBrickwall" xml:space="preserve">
+    <value>Brickwall consensus in {0} tracks</value>
+  </data>
+  <data name="Evidence_SpectrumConsensusLimited" xml:space="preserve">
+    <value>Limited/rolloff consensus in {0} tracks</value>
+  </data>
+  <data name="Evidence_SpectrumBlocky" xml:space="preserve">
+    <value>Blocky (stepped) spectrum</value>
+  </data>
+  <data name="EvidenceStrength_Strong" xml:space="preserve">
+    <value>Strong</value>
+  </data>
+  <data name="EvidenceStrength_Moderate" xml:space="preserve">
+    <value>Moderate</value>
+  </data>
+  <data name="EvidenceStrength_Weak" xml:space="preserve">
+    <value>Weak</value>
+  </data>
+  <data name="EvidenceStrength_Contextual" xml:space="preserve">
+    <value>Contextual</value>
   </data>
 </root>

@@ -53,6 +53,18 @@ public class ReportWriterTests
                 .GetString()
                 .Should()
                 .Be("Estructura de CUE inusual.");
+            root.GetProperty("results")[0]
+                .GetProperty("evidence")[0]
+                .GetProperty("code")
+                .GetString()
+                .Should()
+                .Be("Evidence_SpectrumFull");
+            root.GetProperty("results")[0]
+                .GetProperty("evidence")[0]
+                .GetProperty("direction")
+                .GetString()
+                .Should()
+                .Be("SupportsLossless");
         }
         finally
         {
@@ -80,6 +92,7 @@ public class ReportWriterTests
             english.Should().Contain("Disc structure");
             english.Should().Contain("dBPoweramp tag");
             english.Should().Contain("Differs in 58 samples");
+            english.Should().Contain("Full-spectrum lossless shape");
 
             await writer.WriteMarkdownAsync(folder.FullName, document, forceEnglish: false, CancellationToken.None);
             var spanish = await File.ReadAllTextAsync(Path.Combine(folder.FullName, ReportWriter.MarkdownFileName));
@@ -90,6 +103,7 @@ public class ReportWriterTests
             spanish.Should().Contain("Estructura del Disco");
             spanish.Should().Contain("Tag dBPoweramp");
             spanish.Should().Contain("Differs in 58 samples");
+            spanish.Should().Contain("Forma lossless de espectro completo");
         }
         finally
         {
@@ -168,6 +182,16 @@ public class ReportWriterTests
                     Status = VerificationStatus.VerifiedWithWarnings,
                     CueWarnings = new[] { "Estructura de CUE inusual." },
                     ParserWarnings = new[] { "2 | (42/173) Differs in 58 samples" },
+                    Evidence = new[]
+                    {
+                        new EvidenceItem
+                        {
+                            Kind = EvidenceKind.SpectrumShape,
+                            Strength = EvidenceStrength.Strong,
+                            Direction = EvidenceDirection.SupportsLossless,
+                            Code = "Evidence_SpectrumFull"
+                        }
+                    },
                     Log = new RipLogVerification
                     {
                         LogPath = Path.Combine(albumPath, "album.log"),

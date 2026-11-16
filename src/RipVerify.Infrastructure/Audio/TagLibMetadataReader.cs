@@ -87,6 +87,8 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                     Title = MetadataFallback.ResolveTrackTitle(taggedTitle, filePath),
                     Isrc = isrc,
                     Duration = file.Properties.Duration,
+                    SampleRateHz = file.Properties.AudioSampleRate,
+                    BitsPerSample = file.Properties.BitsPerSample,
                     FilePath = filePath
                 });
             }
@@ -189,3 +191,4 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                result.Contains("Inaccurate", StringComparison.OrdinalIgnoreCase);
     }
 }
+

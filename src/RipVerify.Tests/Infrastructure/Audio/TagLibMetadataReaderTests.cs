@@ -32,8 +32,8 @@ public sealed class TagLibMetadataReaderTests : IDisposable
     [Fact]
     public async Task OneInaccurateFileInvalidatesTheAlbumTagEvidence()
     {
-        var first = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var second = Copy(first, "track-02.flac");
+        var first = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var second = Copy(first, "track-02.wav");
         SetTags(first, "00142e60-00bd0bfe-950acb0c", "Accurate (confidence 12)");
         SetTags(second, "00142e60-00bd0bfe-950acb0c", "Inaccurate (confidence 2)");
 
@@ -48,8 +48,8 @@ public sealed class TagLibMetadataReaderTests : IDisposable
     [Fact]
     public async Task FilesWithoutDatabaseEntryDoNotBlockOtherFiles()
     {
-        var first = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.flac");
-        var second = Copy(first, "track-02.flac");
+        var first = Copy(AudioFixtures.CreateFullSpectrum(_directory), "track-01.wav");
+        var second = Copy(first, "track-02.wav");
         SetTags(first, "00142e60-00bd0bfe-950acb0c", "Accurate (confidence 12)");
         SetTags(second, null, "Not in database");
 
@@ -61,18 +61,24 @@ public sealed class TagLibMetadataReaderTests : IDisposable
     private static void SetTags(string path, string? discId, string? result)
     {
         using var file = TagLib.File.Create(path);
-        var tag = (TagLib.Ogg.XiphComment)file.GetTag(TagLib.TagTypes.Xiph, true);
+        var tag = (TagLib.Id3v2.Tag)file.GetTag(TagLib.TagTypes.Id3v2, true);
         if (!string.IsNullOrWhiteSpace(discId))
         {
-            tag.SetField("ACCURATERIPDISCID", new[] { discId });
+            SetUserText(tag, "ACCURATERIPDISCID", discId);
         }
 
         if (!string.IsNullOrWhiteSpace(result))
         {
-            tag.SetField("ACCURATERIPRESULT", new[] { result });
+            SetUserText(tag, "ACCURATERIPRESULT", result);
         }
 
         file.Save();
+    }
+
+    private static void SetUserText(TagLib.Id3v2.Tag tag, string key, string value)
+    {
+        var frame = TagLib.Id3v2.UserTextInformationFrame.Get(tag, key, true);
+        frame.Text = new[] { value };
     }
 
     private static string Copy(string source, string fileName)

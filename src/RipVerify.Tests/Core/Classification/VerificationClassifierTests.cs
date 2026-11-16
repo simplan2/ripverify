@@ -57,7 +57,7 @@ public class VerificationClassifierTests
     }
 
     [Fact]
-    public void CA3_T3_NotFound_Plus_SpectrumOK_Plus_OriginStreaming_LikelyStreaming()
+    public void CA3_T3_NotFound_Plus_SpectrumOK_Plus_OriginStreamingConfidenceOnly_UndeterminedLossless()
     {
         var partial = PartialResult(AccurateRipStatus.NotFound, 0);
         var spectrum = SpectrumAnalysis.Empty with { BandEnergyDb = new List<double> { -10, -20 } };
@@ -65,7 +65,7 @@ public class VerificationClassifierTests
 
         var result = _classifier.Classify(partial, spectrum, origin);
 
-        result.Status.Should().Be(VerificationStatus.LikelyStreaming);
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
         result.StatusIsPreliminary.Should().BeFalse();
     }
 
@@ -83,7 +83,7 @@ public class VerificationClassifierTests
     }
 
     [Fact]
-    public void CA3_T5_Inaccurate_Plus_SpectrumOK_Plus_OriginStreaming_LikelyStreaming()
+    public void CA3_T5_Inaccurate_Plus_SpectrumOK_Plus_OriginStreamingConfidenceOnly_UndeterminedLossless()
     {
         var partial = PartialResult(AccurateRipStatus.Inaccurate, 0);
         var spectrum = SpectrumAnalysis.Empty with { BandEnergyDb = new List<double> { -10, -20 } };
@@ -91,7 +91,7 @@ public class VerificationClassifierTests
 
         var result = _classifier.Classify(partial, spectrum, origin);
 
-        result.Status.Should().Be(VerificationStatus.LikelyStreaming);
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
         result.StatusIsPreliminary.Should().BeFalse();
     }
 
@@ -109,7 +109,7 @@ public class VerificationClassifierTests
     }
 
     [Fact]
-    public void CA3_T7_AccuratelyRipped_Plus_SpectrumBrickwall_FakeLossless()
+    public void CA3_T7_AccuratelyRipped_Plus_SpectrumBrickwall_VerifiedWithWarnings()
     {
         var partial = PartialResult(AccurateRipStatus.AccuratelyRipped, 42);
         var spectrum = SpectrumAnalysis.Empty with { IsBrickwallSuspected = true, BrickwallScore = 0.9, NyquistCutoffHz = 16000 };
@@ -117,8 +117,9 @@ public class VerificationClassifierTests
 
         var result = _classifier.Classify(partial, spectrum, origin);
 
-        result.Status.Should().Be(VerificationStatus.FakeLossless); // brickwall mandates over AR
+        result.Status.Should().Be(VerificationStatus.VerifiedWithWarnings);
         result.StatusIsPreliminary.Should().BeFalse();
+        result.Diagnostics.Should().Contain(d => d.Contains("spectrum is limited"));
     }
 
     [Fact]
@@ -155,6 +156,300 @@ public class VerificationClassifierTests
         var origin = OriginSignals.Empty;
 
         var result = _classifier.Classify(partial, spectrum, origin);
+
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
+    }
+
+    [Fact]
+    public void HiResWithoutDatabase_IsLikelyStreaming()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            SampleRateHz = 96000,
+            BitsPerSample = 24,
+            NyquistLimitHz = 48000,
+            NyquistCutoffHz = 40000
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.LikelyStreaming);
+        result.Diagnostics.Should().Contain(d => d.Contains("hi-res"));
+    }
+
+    [Fact]
+    public void MasterLimitedWithIsrc_IsLikelyStreaming()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 16000,
+            SampleRateHz = 44100,
+            BitsPerSample = 16
+        };
+        var origin = OriginSignals.Empty with { HasPlatformIsrc = true };
+
+        var result = _classifier.Classify(partial, spectrum, origin);
+
+        result.Status.Should().Be(VerificationStatus.LikelyStreaming);
+        result.Diagnostics.Should().Contain(d => d.Contains("master-limited"));
+    }
+
+    [Fact]
+    public void PlatformIsrcLowCutoffWithNaturalRolloffConsensus_IsLikelyStreaming()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 14406,
+            SampleRateHz = 44100,
+            BitsPerSample = 16,
+            IsBrickwallSuspected = true,
+            Shape = SpectralShape.NaturalRolloff,
+            Tracks = new[]
+            {
+                new SpectrumTrackAnalysis { Shape = SpectralShape.NaturalRolloff },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.NaturalRolloff },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.NaturalRolloff }
+            }
+        };
+        var origin = OriginSignals.Empty with { HasPlatformIsrc = true };
+
+        var result = _classifier.Classify(partial, spectrum, origin);
+
+        result.Status.Should().Be(VerificationStatus.LikelyStreaming);
+    }
+
+    [Fact]
+    public void PlatformIsrcLowCutoffWithBrickwallConsensus_IsFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 14406,
+            SampleRateHz = 44100,
+            BitsPerSample = 16,
+            IsBrickwallSuspected = true,
+            Shape = SpectralShape.Brickwall,
+            Tracks = new[]
+            {
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall }
+            }
+        };
+        var origin = OriginSignals.Empty with { HasPlatformIsrc = true };
+
+        var result = _classifier.Classify(partial, spectrum, origin);
+
+        result.Status.Should().Be(VerificationStatus.FakeLossless);
+    }
+
+    [Fact]
+    public void BrickwallConsensusAt48kHzHighCutoff_IsFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 19922,
+            NyquistLimitHz = 24000,
+            SampleRateHz = 48000,
+            BitsPerSample = 16,
+            IsBrickwallSuspected = true,
+            MasteringFilterDetected = false,
+            Shape = SpectralShape.Brickwall,
+            Tracks = new[]
+            {
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall }
+            }
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.FakeLossless);
+        result.Diagnostics.Should().Contain(d => d.Contains("brickwall consensus"));
+    }
+
+    [Fact]
+    public void MasteringFilterWithBrickwallShape_DoesNotBecomeFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 19700,
+            NyquistLimitHz = 22050,
+            SampleRateHz = 44100,
+            BitsPerSample = 16,
+            IsBrickwallSuspected = true,
+            MasteringFilterDetected = true,
+            Shape = SpectralShape.Brickwall,
+            Tracks = new[]
+            {
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { Shape = SpectralShape.Brickwall }
+            }
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
+        result.Diagnostics.Should().Contain("Classifier_HighCutoffMasteringFilter");
+    }
+
+    [Fact]
+    public void MasterLimitedWithoutIsrcButStepped_IsUndeterminedLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 17000,
+            SampleRateHz = 44100,
+            BitsPerSample = 16,
+            IsBlockySpectrum = true
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
+    }
+
+    [Fact]
+    public void CutoffBelow15Khz_IsFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 14000,
+            IsBrickwallSuspected = true,
+            IsBlockySpectrum = true
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.FakeLossless);
+        result.Diagnostics.Should().Contain(d => d.Contains("below 15 kHz"));
+    }
+
+    [Fact]
+    public void CutoffBelow15KhzWithoutWall_IsNotFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 14000,
+            IsBrickwallSuspected = false,
+            IsBlockySpectrum = false
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
+        result.Diagnostics.Should().NotContain(d => d.Contains("FakeLossless"));
+    }
+
+    [Fact]
+    public void Flat19To20KhzWithoutSteps_IsNotFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 19200,
+            IsBrickwallSuspected = true,
+            IsBlockySpectrum = false
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
+        result.Diagnostics.Should().NotContain(d => d.Contains("flat 19-20 kHz"));
+    }
+
+    [Fact]
+    public void LogCrcMatch_Flat19To20WithoutSteps_AuthenticRipWithLog()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0) with
+        {
+            Log = VerifiedLog(isVirtual: false)
+        };
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 19200,
+            IsBrickwallSuspected = true,
+            IsBlockySpectrum = false
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.AuthenticRipWithLog);
+    }
+
+    [Fact]
+    public void LogCrcMatch_GradualCutoffBelow15Khz_AuthenticRipWithLog()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0) with
+        {
+            Log = VerifiedLog(isVirtual: false)
+        };
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 14000,
+            IsBrickwallSuspected = false,
+            IsBlockySpectrum = false
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.AuthenticRipWithLog);
+    }
+
+    [Fact]
+    public void CutoffAbove19500Hz_NeverBecomesFakeLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 19700,
+            IsBrickwallSuspected = true,
+            IsBlockySpectrum = false
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().NotBe(VerificationStatus.FakeLossless);
+        result.Diagnostics.Should().Contain(d => d.Contains("above 19.5 kHz"));
+    }
+
+    [Fact]
+    public void Ambiguous16KhzWithoutIsrc_IsUndeterminedLossless()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            BandEnergyDb = new List<double> { -10, -20 },
+            NyquistCutoffHz = 16500,
+            SampleRateHz = 44100,
+            BitsPerSample = 16,
+            IsBlockySpectrum = false
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
 
         result.Status.Should().Be(VerificationStatus.UndeterminedLossless);
     }
@@ -241,7 +536,7 @@ public class VerificationClassifierTests
             BandEnergyDb = new List<double> { -10, -20 },
             IsBrickwallSuspected = true,
             BrickwallScore = 0.9,
-            NyquistCutoffHz = 16000
+            NyquistCutoffHz = 14000
         };
 
         var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
@@ -381,7 +676,7 @@ public class VerificationClassifierTests
     }
 
     [Fact]
-    public void DbPowerampAccurate_ButBrickwall_FakeLossless()
+    public void DbPowerampAccurate_ButLimitedSpectrum_VerifiedWithWarnings()
     {
         var partial = PartialResult(AccurateRipStatus.NotFound, 0) with
         {
@@ -398,7 +693,7 @@ public class VerificationClassifierTests
 
         var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
 
-        result.Status.Should().Be(VerificationStatus.FakeLossless);
+        result.Status.Should().Be(VerificationStatus.VerifiedWithWarnings);
     }
 
     private static DbPowerampEvidence DbAccurate()
@@ -485,6 +780,72 @@ public class VerificationClassifierTests
         result.CtdbParityAvailable.Should().Be(partial.CtdbParityAvailable);
         result.Status.Should().NotBe(partial.Status);
         result.StatusIsPreliminary.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Classify_PopulatesTransparentEvidenceWithoutChangingStatusLogic()
+    {
+        var partial = PartialResult(AccurateRipStatus.NotFound, 0);
+        var spectrum = new SpectrumAnalysis
+        {
+            NyquistCutoffHz = 16000,
+            NyquistLimitHz = 22050,
+            SampleRateHz = 44100,
+            BitsPerSample = 16,
+            IsBrickwallSuspected = true,
+            WallSlopeDbPerKHz = 30.0,
+            Shape = SpectralShape.Brickwall,
+            BandEnergyDb = new[] { -10.0, -20.0, -30.0 },
+            Tracks = new[]
+            {
+                new SpectrumTrackAnalysis { FilePath = @"C:\music\01.flac", Shape = SpectralShape.Brickwall },
+                new SpectrumTrackAnalysis { FilePath = @"C:\music\02.flac", Shape = SpectralShape.Brickwall }
+            }
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.FakeLossless);
+        result.Evidence.Should().Contain(item =>
+            item.Kind == EvidenceKind.SpectrumCutoff &&
+            item.Code == "Evidence_CutoffLimited" &&
+            item.Direction == EvidenceDirection.SuggestsLossy);
+        result.Evidence.Should().Contain(item =>
+            item.Kind == EvidenceKind.SpectrumShape &&
+            item.Code == "Evidence_SpectrumBrickwall");
+        result.Evidence.Should().Contain(item =>
+            item.Kind == EvidenceKind.SpectrumConsensus &&
+            item.Code == "Evidence_SpectrumConsensusBrickwall" &&
+            item.Detail == "2/2");
+        result.Evidence.Should().Contain(item =>
+            item.Kind == EvidenceKind.Container &&
+            item.Code == "Evidence_Container" &&
+            item.Detail == "FLAC");
+    }
+
+    [Fact]
+    public void Classify_AddsDatabaseEvidenceForVerifiedRip()
+    {
+        var partial = PartialResult(AccurateRipStatus.AccuratelyRipped, 42);
+        var spectrum = SpectrumAnalysis.Empty with
+        {
+            NyquistCutoffHz = 22050,
+            BandEnergyDb = new[] { -10.0, -20.0 },
+            Shape = SpectralShape.FullSpectrum
+        };
+
+        var result = _classifier.Classify(partial, spectrum, OriginSignals.Empty);
+
+        result.Status.Should().Be(VerificationStatus.VerifiedCdRip);
+        result.Evidence.Should().Contain(item =>
+            item.Kind == EvidenceKind.AccurateRip &&
+            item.Code == "Evidence_AccurateRipVerified" &&
+            item.Detail == "42" &&
+            item.Direction == EvidenceDirection.SupportsLossless);
+        result.Evidence.Should().Contain(item =>
+            item.Kind == EvidenceKind.SpectrumShape &&
+            item.Code == "Evidence_SpectrumFull" &&
+            item.Direction == EvidenceDirection.SupportsLossless);
     }
 
     [Fact]

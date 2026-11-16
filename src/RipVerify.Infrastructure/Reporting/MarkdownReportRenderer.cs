@@ -109,6 +109,27 @@ public sealed class MarkdownReportRenderer
         }
         builder.AppendLine();
 
+        builder.Append("## ").AppendLine(T("Report_EvidenceSection", language));
+        builder.AppendLine();
+        if (entry.Evidence.Count == 0)
+        {
+            builder.AppendLine(T("Report_None", language));
+        }
+        else
+        {
+            builder.Append("| ").Append(T("Report_EvidenceItem", language)).Append(" | ")
+                .Append(T("Report_EvidenceStrength", language)).AppendLine(" |");
+            builder.AppendLine("| --- | --- |");
+            foreach (var evidence in entry.Evidence)
+            {
+                AppendRow(
+                    builder,
+                    Escape(FormatEvidence(evidence, language)),
+                    Escape(T($"EvidenceStrength_{evidence.Strength}", language)));
+            }
+        }
+        builder.AppendLine();
+
         if (entry.Log.HasLog)
         {
             var logResult = entry.Log.ComparedTracks == 0
@@ -154,7 +175,7 @@ public sealed class MarkdownReportRenderer
             builder.AppendLine();
             foreach (var warning in warnings)
             {
-                builder.Append("- ").AppendLine(Escape(warning));
+                builder.Append("- ").AppendLine(Escape(UserMessageLocalizer.Localize(_localization, warning, language)));
             }
             builder.AppendLine();
         }
@@ -207,6 +228,19 @@ public sealed class MarkdownReportRenderer
     private string CueOriginLabel(CueOrigin origin, string language)
     {
         return T($"CueOrigin_{origin}", language);
+    }
+
+    private string FormatEvidence(EvidenceItem evidence, string language)
+    {
+        var label = T(evidence.Code, language);
+        if (string.IsNullOrWhiteSpace(evidence.Detail))
+        {
+            return label;
+        }
+
+        return label.Contains("{0}", StringComparison.Ordinal)
+            ? string.Format(CultureInfo.InvariantCulture, label, evidence.Detail)
+            : string.Concat(label, ": ", evidence.Detail);
     }
 
     private string LocalizeDiagnostic(string diagnostic, string language)

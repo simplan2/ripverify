@@ -18,6 +18,7 @@ public sealed record VerificationResult
     public OriginSignals Origin { get; init; } = OriginSignals.Empty;
     public RipLogVerification Log { get; init; } = RipLogVerification.Empty;
     public VerificationStatus Status { get; init; }
+    public IReadOnlyList<EvidenceItem> Evidence { get; init; } = Array.Empty<EvidenceItem>();
     public IReadOnlyList<string> Diagnostics { get; init; } = Array.Empty<string>();
     public DateTimeOffset VerifiedAt { get; init; }
     public bool StatusIsPreliminary { get; init; }

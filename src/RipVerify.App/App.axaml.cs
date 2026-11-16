@@ -60,15 +60,12 @@ public partial class App : Application
 
         Task.Run(() => settingsService.LoadAsync()).GetAwaiter().GetResult();
         localizationService.SetLanguage(settingsService.Current.DefaultLanguage);
-        EnsureFfmpegPath(ServiceProvider, settingsService);
 
         var settings = settingsService.Current;
         Log.Information(
-            "Settings loaded. CueToolsPath={CueToolsPath} (exists={CueToolsExists}) FfmpegPath={FfmpegPath} (exists={FfmpegExists})",
+            "Settings loaded. CueToolsPath={CueToolsPath} (exists={CueToolsExists})",
             settings.CueToolsPath,
-            File.Exists(settings.CueToolsPath),
-            settings.FfmpegPath,
-            File.Exists(settings.FfmpegPath));
+            File.Exists(settings.CueToolsPath));
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -127,32 +124,5 @@ public partial class App : Application
         }
     }
 
-    private static void EnsureFfmpegPath(IServiceProvider provider, ISettingsService settingsService)
-    {
-        var settings = settingsService.Current;
-        if (!string.IsNullOrWhiteSpace(settings.FfmpegPath) && File.Exists(settings.FfmpegPath))
-        {
-            return;
-        }
-
-        try
-        {
-            var validator = provider.GetRequiredService<IFileValidator>();
-            var resolved = validator.FindFfmpeg(settings.FfmpegPath);
-            if (string.IsNullOrWhiteSpace(resolved))
-            {
-                Log.Warning("No FFmpeg binary found; spectrum analysis will be unavailable");
-                return;
-            }
-
-            settings.FfmpegPath = resolved;
-            Task.Run(() => settingsService.SaveAsync(settings)).GetAwaiter().GetResult();
-            Log.Information("Defaulted FFmpeg path to bundled/installed binary at {Path}", resolved);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to resolve a default FFmpeg path");
-        }
-    }
 }
 

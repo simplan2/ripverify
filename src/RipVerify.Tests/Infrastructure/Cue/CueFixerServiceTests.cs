@@ -12,8 +12,7 @@ public class CueFixerServiceTests
     private static readonly byte[] WavBytes = { 1, 2, 3 };
     private static readonly string[] SanitizedRepairNotes = { "Absolute path converted to relative" };
 
-    private const string UnusualWarning =
-        "Estructura de CUE inusual. El audio puede ser válido, pero el archivo podría ser problemático en otros reproductores.";
+    private const string UnusualWarning = "CueFixer_UnusualStructure";
 
     [Fact]
     public async Task MissingReferencedAudioAddsUnusualStructureWarning()
@@ -188,6 +187,58 @@ public class CueFixerServiceTests
             "REM RIPVERIFY_CUE_ORIGIN GeneratedFromMetadata\r\n");
         content.Should().Contain("TITLE \"Test Album\"");
         content.Should().NotContain("stale content");
+    }
+
+    [Fact]
+    public async Task GeneratedCueNameReplacesInvalidWindowsCharacters()
+    {
+        using var temp = new TempDirectory();
+        var trackPath = Path.Combine(temp.Path, "track.wav");
+        await File.WriteAllBytesAsync(trackPath, WavBytes);
+
+        var generator = Substitute.For<ICueGenerator>();
+        generator.GenerateAsync(Arg.Any<AlbumMetadata>(), Arg.Any<CancellationToken>())
+            .Returns(new CueSheet
+            {
+                Origin = CueOrigin.GeneratedFromMetadata,
+                WasGenerated = true,
+                Tracks = new[]
+                {
+                    new CueTrack { Number = 1, FileName = "track.wav", Start = TimeSpan.Zero }
+                }
+            });
+
+        var service = new CueFixerService(
+            Substitute.For<IFolderScanner>(),
+            Substitute.For<ICueSanitizer>(),
+            generator,
+            Substitute.For<ICueMetadataReader>(),
+            NullLogger<CueFixerService>.Instance);
+
+        var result = await service.FixAsync(
+            new ScanResult
+            {
+                Kind = ScanInputKind.AlbumFolder,
+                AlbumFolder = temp.Path,
+                Album = new AlbumMetadata
+                {
+                    Album = "Exitos 98:06 (US, Universal Music Latino - B0008070-02)",
+                    Tracks = new[]
+                    {
+                        new TrackMetadata { Number = 1, Title = "Track", FilePath = trackPath, Duration = TimeSpan.FromSeconds(10) }
+                    }
+                }
+            },
+            CancellationToken.None);
+
+        var expectedPath = Path.Combine(
+            temp.Path,
+            "Exitos 98_06 (US, Universal Music Latino - B0008070-02) [RipVerify Generated].cue");
+
+        result.Cue.Should().NotBeNull();
+        result.Cue!.FilePath.Should().Be(expectedPath);
+        File.Exists(expectedPath).Should().BeTrue();
+        File.Exists(Path.Combine(temp.Path, "Exitos 98")).Should().BeFalse();
     }
 
     [Fact]
