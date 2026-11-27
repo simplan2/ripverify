@@ -1,4 +1,9 @@
-﻿using Avalonia;
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -10,11 +15,24 @@ namespace RipVerify.App.Views;
 
 public partial class MainWindow : Window
 {
+    private static readonly string[] SpectrumAudioPatterns = { "*.flac", "*.wav", "*.ape", "*.wv", "*.mp3" };
+    private static readonly string[] AllFilesPatterns = { "*.*" };
+
     public MainWindow()
     {
         InitializeComponent();
         AddHandler(DragDrop.DropEvent, DropHandler);
         AddHandler(DragDrop.DragOverEvent, DragOverHandler);
+
+        if (this.FindControl<Button>("AddItemsButton") is { } addItems)
+        {
+            addItems.Click += OpenFolder_Click;
+        }
+
+        if (this.FindControl<Border>("EmptyDropPlaceholder") is { } empty)
+        {
+            empty.PointerPressed += DropArea_PointerPressed;
+        }
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
@@ -29,7 +47,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.O && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             e.Handled = true;
-            _ = OpenFolderAsync(vm);
+            _ = OpenActionAsync(vm);
         }
         else if (e.Key == Key.OemComma && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
@@ -39,7 +57,10 @@ public partial class MainWindow : Window
         else if (e.Key == Key.F5)
         {
             e.Handled = true;
-            vm.ReverifySelectedCommand.Execute(null);
+            if (vm.IsVerificationMode)
+            {
+                vm.ReverifySelectedCommand.Execute(null);
+            }
         }
         else if (e.Key == Key.Escape)
         {
@@ -51,14 +72,46 @@ public partial class MainWindow : Window
         }
     }
 
-    private static void DragOverHandler(object? sender, DragEventArgs e)
+    private bool IsDropInQueueArea(object? source)
     {
+        var area = this.FindControl<Border>("DropArea");
+        if (area is null) return true;
+        if (source is not Control control) return false;
+
+        var current = control;
+        while (current is not null)
+        {
+            if (ReferenceEquals(current, area)) return true;
+            if (ReferenceEquals(current, this)) break;
+            current = current.Parent as Control;
+        }
+        return false;
+    }
+
+    private void DragOverHandler(object? sender, DragEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm && vm.IsVerificationMode && !IsDropInQueueArea(e.Source))
+        {
+            e.DragEffects = DragDropEffects.None;
+            return;
+        }
+
         e.DragEffects = DragDropEffects.Copy;
     }
 
-    private void DropHandler(object? sender, DragEventArgs e)
+    private async void DropHandler(object? sender, DragEventArgs e)
     {
         if (DataContext is not MainWindowViewModel vm)
+        {
+            return;
+        }
+
+        if (vm.IsSpectrumMode)
+        {
+            return;
+        }
+
+        if (!IsDropInQueueArea(e.Source))
         {
             return;
         }
@@ -77,14 +130,14 @@ public partial class MainWindow : Window
             }
         }
 
-        vm.AddDroppedPaths(paths);
+        await vm.AddDroppedPathsAsync(paths);
     }
 
     private async void OpenFolder_Click(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainWindowViewModel vm)
         {
-            await OpenFolderAsync(vm);
+            await OpenActionAsync(vm);
         }
     }
 
@@ -92,7 +145,7 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel vm)
         {
-            await OpenFolderAsync(vm);
+            await OpenActionAsync(vm);
         }
     }
 
@@ -110,8 +163,14 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task OpenFolderAsync(MainWindowViewModel vm)
+    private async Task OpenActionAsync(MainWindowViewModel vm)
     {
+        if (vm.IsSpectrumMode)
+        {
+            await OpenSpectrumFileAsync(vm);
+            return;
+        }
+
         var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
             Title = vm.OpenFolderText,
@@ -124,7 +183,55 @@ public partial class MainWindow : Window
             .Select(path => path!)
             .ToList();
 
-        vm.AddDroppedPaths(paths);
+        await vm.AddDroppedPathsAsync(paths);
+    }
+
+    private async Task OpenSpectrumFileAsync(MainWindowViewModel vm)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = vm.Spectrum.OpenFileText,
+            AllowMultiple = false,
+            FileTypeFilter = new List<FilePickerFileType>
+            {
+                new("Audio") { Patterns = SpectrumAudioPatterns },
+                new("All files") { Patterns = AllFilesPatterns }
+            }
+        });
+
+        var path = files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        if (!string.IsNullOrEmpty(path))
+        {
+            await vm.Spectrum.AnalyzeFileAsync(path);
+        }
+    }
+
+    private static string? FindFirstSupportedAudioPath(IEnumerable<string> paths)
+    {
+        foreach (var path in paths)
+        {
+            if (string.IsNullOrWhiteSpace(path)) continue;
+            if (File.Exists(path) && SpectrumViewModel.IsSupportedAudioFile(path))
+            {
+                return path;
+            }
+        }
+
+        foreach (var path in paths)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path)) continue;
+            try
+            {
+                var first = Directory.EnumerateFiles(path)
+                    .FirstOrDefault(p => SpectrumViewModel.IsSupportedAudioFile(p));
+                if (first is not null) return first;
+            }
+            catch
+            {
+            }
+        }
+
+        return null;
     }
 
     private async Task OpenSettingsAsync()

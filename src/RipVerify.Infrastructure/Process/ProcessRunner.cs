@@ -8,6 +8,60 @@ namespace RipVerify.Infrastructure.Process;
 public sealed class ProcessRunner : IProcessRunner
 {
     private static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan PipeDrainTimeout = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan SuccessPipeDrainTimeout = TimeSpan.FromSeconds(5);
+
+    private static void CloseProcessStreams(System.Diagnostics.Process process)
+    {
+        try { process.StandardOutput.Close(); } catch { }
+        try { process.StandardError.Close(); } catch { }
+    }
+
+    private static async Task WaitForPipeReadersAsync(Task outputTask, Task errorTask, TimeSpan timeout)
+    {
+        try
+        {
+            await Task.WhenAll(outputTask, errorTask).WaitAsync(timeout).ConfigureAwait(false);
+        }
+        catch
+        {
+        }
+    }
+
+    private static async Task<ProcessResult> StopAndBuildResultAsync(
+        System.Diagnostics.Process process,
+        Task outputTask,
+        Task errorTask,
+        StringBuilder outputBuilder,
+        StringBuilder errorBuilder,
+        Stopwatch stopwatch,
+        bool timedOut)
+    {
+        try
+        {
+            if (!process.HasExited)
+            {
+                process.Kill(entireProcessTree: true);
+            }
+        }
+        catch
+        {
+        }
+
+        CloseProcessStreams(process);
+        await WaitForPipeReadersAsync(outputTask, errorTask, PipeDrainTimeout).ConfigureAwait(false);
+        stopwatch.Stop();
+
+        return new ProcessResult
+        {
+            ExitCode = -1,
+            StandardOutput = outputBuilder.ToString(),
+            StandardError = errorBuilder.ToString(),
+            Duration = stopwatch.Elapsed,
+            WasCancelled = !timedOut,
+            TimedOut = timedOut
+        };
+    }
 
     public async Task<ProcessResult> RunAsync(
         string executablePath,
@@ -65,6 +119,8 @@ public sealed class ProcessRunner : IProcessRunner
 
         var outputBuilder = new StringBuilder();
         var errorBuilder = new StringBuilder();
+        Task outputTask = Task.CompletedTask;
+        Task errorTask = Task.CompletedTask;
 
         try
         {
@@ -78,44 +134,50 @@ public sealed class ProcessRunner : IProcessRunner
                 };
             }
 
-            var outputTask = Task.Run(async () =>
+            outputTask = Task.Run(async () =>
             {
-                string? line;
-                while ((line = await process.StandardOutput.ReadLineAsync(cancellationToken)) != null)
+                try
                 {
-                    outputBuilder.AppendLine(line);
-                    try
+                    string? line;
+                    while ((line = await process.StandardOutput.ReadLineAsync().ConfigureAwait(false)) != null)
                     {
-                        onStandardOutputLine?.Invoke(line);
-                    }
-                    catch
-                    {
+                        outputBuilder.AppendLine(line);
+                        try { onStandardOutputLine?.Invoke(line); } catch { }
                     }
                 }
-            }, cancellationToken);
+                catch
+                {
+                }
+            }, CancellationToken.None);
 
-            var errorTask = Task.Run(async () =>
+            errorTask = Task.Run(async () =>
             {
-                string? line;
-                while ((line = await process.StandardError.ReadLineAsync(cancellationToken)) != null)
+                try
                 {
-                    errorBuilder.AppendLine(line);
-                    try
+                    string? line;
+                    while ((line = await process.StandardError.ReadLineAsync().ConfigureAwait(false)) != null)
                     {
-                        onStandardErrorLine?.Invoke(line);
-                    }
-                    catch
-                    {
+                        errorBuilder.AppendLine(line);
+                        try { onStandardErrorLine?.Invoke(line); } catch { }
                     }
                 }
-            }, cancellationToken);
+                catch
+                {
+                }
+            }, CancellationToken.None);
 
             var waitTask = process.WaitForExitAsync(cancellationToken);
-            var completedTask = await Task.WhenAny(waitTask, Task.Delay(timeoutToUse, cancellationToken));
+            var completedTask = await Task.WhenAny(waitTask, Task.Delay(timeoutToUse, cancellationToken)).ConfigureAwait(false);
 
             if (completedTask == waitTask)
             {
-                await Task.WhenAll(outputTask, errorTask);
+                await waitTask.ConfigureAwait(false);
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    return await StopAndBuildResultAsync(process, outputTask, errorTask, outputBuilder, errorBuilder, stopwatch, timedOut: false).ConfigureAwait(false);
+                }
+
+                await WaitForPipeReadersAsync(outputTask, errorTask, SuccessPipeDrainTimeout).ConfigureAwait(false);
                 stopwatch.Stop();
                 return new ProcessResult
                 {
@@ -128,96 +190,16 @@ public sealed class ProcessRunner : IProcessRunner
                 };
             }
 
-            // Timed out or cancelled
             if (cancellationToken.IsCancellationRequested)
             {
-                try
-                {
-                    if (!process.HasExited)
-                    {
-                        process.Kill(entireProcessTree: true);
-                    }
-                }
-                catch
-                {
-                }
-
-                try
-                {
-                    await Task.WhenAll(outputTask, errorTask);
-                }
-                catch
-                {
-                }
-
-                stopwatch.Stop();
-                return new ProcessResult
-                {
-                    ExitCode = -1,
-                    StandardOutput = outputBuilder.ToString(),
-                    StandardError = errorBuilder.ToString(),
-                    Duration = stopwatch.Elapsed,
-                    WasCancelled = true,
-                    TimedOut = false
-                };
+                return await StopAndBuildResultAsync(process, outputTask, errorTask, outputBuilder, errorBuilder, stopwatch, timedOut: false).ConfigureAwait(false);
             }
-            else
-            {
-                // Timeout
-                try
-                {
-                    if (!process.HasExited)
-                    {
-                        process.Kill(entireProcessTree: true);
-                    }
-                }
-                catch
-                {
-                }
 
-                try
-                {
-                    await Task.WhenAll(outputTask, errorTask);
-                }
-                catch
-                {
-                }
-
-                stopwatch.Stop();
-                return new ProcessResult
-                {
-                    ExitCode = -1,
-                    StandardOutput = outputBuilder.ToString(),
-                    StandardError = errorBuilder.ToString(),
-                    Duration = stopwatch.Elapsed,
-                    WasCancelled = false,
-                    TimedOut = true
-                };
-            }
+            return await StopAndBuildResultAsync(process, outputTask, errorTask, outputBuilder, errorBuilder, stopwatch, timedOut: true).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
-            try
-            {
-                if (!process.HasExited)
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-            }
-            catch
-            {
-            }
-
-            stopwatch.Stop();
-            return new ProcessResult
-            {
-                ExitCode = -1,
-                StandardOutput = outputBuilder.ToString(),
-                StandardError = errorBuilder.ToString(),
-                Duration = stopwatch.Elapsed,
-                WasCancelled = true,
-                TimedOut = false
-            };
+            return await StopAndBuildResultAsync(process, outputTask, errorTask, outputBuilder, errorBuilder, stopwatch, timedOut: false).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -232,7 +214,10 @@ public sealed class ProcessRunner : IProcessRunner
             {
             }
 
+            CloseProcessStreams(process);
+            await WaitForPipeReadersAsync(outputTask, errorTask, PipeDrainTimeout).ConfigureAwait(false);
             stopwatch.Stop();
+
             return new ProcessResult
             {
                 ExitCode = -1,

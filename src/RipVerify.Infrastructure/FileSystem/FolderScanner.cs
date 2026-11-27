@@ -26,28 +26,103 @@ public sealed class FolderScanner : IFolderScanner
             return new ScanResult { Kind = ScanInputKind.Unknown, Errors = new[] { "Scanner_NoPathsProvided" } };
         }
 
-        var directories = input.Paths.Where(p => Directory.Exists(p)).ToList();
-        var files = input.Paths.Where(p => File.Exists(p) && IsAudioFile(p)).ToList();
+        var directories = input.Paths.Where(Directory.Exists).ToList();
+        var cueFiles = input.Paths.Where(p => File.Exists(p) && IsCueFile(p)).ToList();
+        var audioFiles = input.Paths.Where(p => File.Exists(p) && IsAudioFile(p)).ToList();
 
-        if (directories.Count == 1 && files.Count == 0)
+        if (cueFiles.Count == 1 && directories.Count == 0 && audioFiles.Count == 0)
+        {
+            return await ScanCueFileAsync(cueFiles[0], cancellationToken);
+        }
+
+        if (directories.Count == 1 && cueFiles.Count == 0 && audioFiles.Count == 0)
         {
             return await ScanDirectoryAsync(directories[0], cancellationToken);
         }
 
-        if (directories.Count == 0 && files.Count > 0)
+        if (directories.Count == 0 && cueFiles.Count == 0 && audioFiles.Count > 0)
         {
-            return await ScanLooseFilesAsync(files, cancellationToken);
+            return await ScanLooseFilesAsync(audioFiles, cancellationToken);
         }
 
-        if (directories.Count >= 1 && files.Count > 0)
+        if (directories.Count >= 1 && audioFiles.Count > 0)
         {
             var result = await ScanDirectoryAsync(directories[0], cancellationToken);
-            var loose = await ScanLooseFilesAsync(files, cancellationToken);
+            var loose = await ScanLooseFilesAsync(audioFiles, cancellationToken);
             var warnings = result.Warnings.Concat(loose.Warnings).ToList();
             return result with { Warnings = warnings };
         }
 
+        if (cueFiles.Count > 1)
+        {
+            return new ScanResult { Kind = ScanInputKind.Unknown, Errors = new[] { "Scanner_MultipleAlbumsInLooseFiles" } };
+        }
+
         return new ScanResult { Kind = ScanInputKind.Unknown, Warnings = new[] { "Scanner_MultipleAlbumsInLooseFiles" } };
+    }
+
+    private async Task<ScanResult> ScanCueFileAsync(string cuePath, CancellationToken cancellationToken)
+    {
+        var albumFolder = Path.GetDirectoryName(cuePath) ?? string.Empty;
+        var references = await ReadCueFileReferencesAsync(cuePath, cancellationToken);
+        var referencedPaths = references
+            .Select(reference => ResolveCueReference(cuePath, reference))
+            .Where(path => path is not null)
+            .Select(path => path!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var existingReferenced = referencedPaths.Where(File.Exists).ToList();
+        var missingReferenced = referencedPaths.Where(path => !File.Exists(path)).ToList();
+        var metadataSourceFiles = existingReferenced.Where(IsAudioFile).ToList();
+
+        var warnings = new List<string>();
+        var errors = new List<string>();
+
+        if (referencedPaths.Count == 0)
+        {
+            errors.Add("Scanner_CueNoFileReferences");
+        }
+
+        foreach (var missing in missingReferenced)
+        {
+            errors.Add("Scanner_CueReferencedFileMissing:" + Path.GetFileName(missing));
+        }
+
+        AlbumMetadata? metadata = null;
+        if (metadataSourceFiles.Count > 0)
+        {
+            metadata = ValidateTrackIntegrity(await _metadataReader.ReadAlbumMetadataAsync(metadataSourceFiles, cancellationToken));
+        }
+
+        if (existingReferenced.Count == 0)
+        {
+            if (errors.Count == 0)
+            {
+                errors.Add("Scanner_NoAudioFound");
+            }
+
+            return new ScanResult
+            {
+                Kind = ScanInputKind.Unknown,
+                AlbumFolder = albumFolder,
+                CuePath = cuePath,
+                Warnings = warnings,
+                Errors = errors
+            };
+        }
+
+        var kind = existingReferenced.Count == 1 ? ScanInputKind.SingleImageWithCue : ScanInputKind.AlbumFolder;
+        return new ScanResult
+        {
+            Kind = kind,
+            AlbumFolder = albumFolder,
+            CuePath = cuePath,
+            AudioFilePaths = existingReferenced,
+            Album = metadata,
+            Warnings = warnings,
+            Errors = errors
+        };
     }
 
     private async Task<ScanResult> ScanDirectoryAsync(string directory, CancellationToken cancellationToken)
@@ -75,7 +150,13 @@ public sealed class FolderScanner : IFolderScanner
             return new ScanResult { Kind = ScanInputKind.Unknown, AlbumFolder = directory, Warnings = warnings };
         }
 
-        var selectedCuePath = (await SelectCueAsync(cueFiles, audioFiles, cancellationToken)).Path;
+        var cueSelection = await SelectCueAsync(cueFiles, audioFiles, cancellationToken);
+        var selectedCuePath = cueSelection.Path;
+        if (cueFiles.Length > 0 && cueSelection.MatchedFiles == 0 && audioFiles.Count > 0)
+        {
+            selectedCuePath = null;
+            warnings.Add("Scanner_CueNotMatchingAudio");
+        }
 
         var metadata = audioFiles.Count > 0
             ? await _metadataReader.ReadAlbumMetadataAsync(audioFiles, cancellationToken)
@@ -126,7 +207,7 @@ public sealed class FolderScanner : IFolderScanner
     {
         if (cueFiles.Length == 0)
         {
-            return new CueSelection(null);
+            return new CueSelection(null, 0);
         }
 
         var audioPaths = new HashSet<string>(
@@ -159,7 +240,7 @@ public sealed class FolderScanner : IFolderScanner
             }
         }
 
-        return new CueSelection(best!.Path);
+        return new CueSelection(best!.Path, best!.MatchedFiles);
     }
 
     private static async Task<IReadOnlyList<string>> ReadCueFileReferencesAsync(
@@ -219,7 +300,14 @@ public sealed class FolderScanner : IFolderScanner
             return content;
         }
 
-        return Encoding.GetEncoding(1252).GetString(bytes);
+        try
+        {
+            return Encoding.GetEncoding(1252).GetString(bytes);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+        {
+            return Encoding.Latin1.GetString(bytes);
+        }
     }
 
     private static string? ResolveCueReference(string cuePath, string reference)
@@ -249,7 +337,7 @@ public sealed class FolderScanner : IFolderScanner
             .FirstOrDefault();
     }
 
-    private sealed record CueSelection(string? Path);
+    private sealed record CueSelection(string? Path, int MatchedFiles);
 
     private sealed record CueCandidate(string Path, int MatchedFiles, int PreferredExtensionMatches)
     {
@@ -272,64 +360,11 @@ public sealed class FolderScanner : IFolderScanner
     private static bool IsAudioFile(string path)
         => AudioExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
+    private static bool IsCueFile(string path)
+        => string.Equals(Path.GetExtension(path), ".cue", StringComparison.OrdinalIgnoreCase);
+
     private static AlbumMetadata ValidateTrackIntegrity(AlbumMetadata album)
-    {
-        var tracks = album.Tracks;
-        var positiveDurationTracks = tracks
-            .Select((track, index) => (track, index))
-            .Where(item => item.track.Duration > TimeSpan.Zero)
-            .ToList();
-
-        if (positiveDurationTracks.Count == 0)
-        {
-            return album;
-        }
-
-        var updatedTracks = new List<TrackMetadata>(tracks.Count);
-        var changed = false;
-        for (var index = 0; index < tracks.Count; index++)
-        {
-            var track = tracks[index];
-            var otherDurations = tracks
-                .Where((_, otherIndex) => otherIndex != index)
-                .Select(other => other.Duration)
-                .Where(duration => duration > TimeSpan.Zero)
-                .ToList();
-
-            var isIncomplete = track.IsIncomplete;
-            if (!isIncomplete && otherDurations.Count > 0)
-            {
-                if (track.Duration <= TimeSpan.Zero)
-                {
-                    isIncomplete = true;
-                }
-                else
-                {
-                    var averageSeconds = otherDurations.Average(duration => duration.TotalSeconds);
-                    isIncomplete = track.Duration.TotalSeconds < averageSeconds * 0.5;
-                }
-            }
-
-            if (!isIncomplete)
-            {
-                updatedTracks.Add(track);
-                continue;
-            }
-
-            var warnings = track.Warnings.Contains("TrackIncomplete", StringComparer.Ordinal)
-                ? track.Warnings
-                : track.Warnings.Append("TrackIncomplete").ToArray();
-            var updated = track with { IsIncomplete = true, Warnings = warnings };
-            if (!ReferenceEquals(updated, track))
-            {
-                changed = true;
-            }
-
-            updatedTracks.Add(updated);
-        }
-
-        return changed ? album with { Tracks = updatedTracks } : album;
-    }
+        => album;
 
     private static AlbumMetadata MergeCueMetadata(AlbumMetadata album, CueSheet cue)
     {
@@ -411,7 +446,10 @@ public sealed class FolderScanner : IFolderScanner
                 Artist = string.IsNullOrWhiteSpace(first.artist) ? metadata.Artist : first.artist,
                 Tracks = metadata.Tracks,
                 MetadataFallbackUsed = metadata.MetadataFallbackUsed,
-                DbPoweramp = metadata.DbPoweramp
+                DbPoweramp = metadata.DbPoweramp,
+                CoverArtBytes = metadata.CoverArtBytes,
+                CoverArtMimeType = metadata.CoverArtMimeType,
+                CoverArtSourcePath = metadata.CoverArtSourcePath
             };
             return new ScanResult { Kind = ScanInputKind.LooseFiles, LooseFilePaths = files, Album = albumMeta };
         }
@@ -425,7 +463,10 @@ public sealed class FolderScanner : IFolderScanner
                 Artist = string.IsNullOrWhiteSpace(first.artist) ? metadata.Artist : first.artist,
                 Tracks = metadata.Tracks,
                 MetadataFallbackUsed = metadata.MetadataFallbackUsed,
-                DbPoweramp = metadata.DbPoweramp
+                DbPoweramp = metadata.DbPoweramp,
+                CoverArtBytes = metadata.CoverArtBytes,
+                CoverArtMimeType = metadata.CoverArtMimeType,
+                CoverArtSourcePath = metadata.CoverArtSourcePath
             };
             return new ScanResult { Kind = ScanInputKind.LooseFiles, LooseFilePaths = files, Album = albumMeta, Warnings = new[] { "Scanner_SingleTrackLooseFile" } };
         }

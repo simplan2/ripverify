@@ -22,7 +22,5 @@
     <RepositoryRoot>$(MSBuildThisFileDirectory)</RepositoryRoot>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(MSBuildProjectName)' != 'RipVerify.Tests'">
-    <InternalsVisibleTo Include="RipVerify.Tests" />
-  </ItemGroup>
+
 </Project>

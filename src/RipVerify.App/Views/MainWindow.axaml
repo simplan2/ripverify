@@ -2,9 +2,9 @@
     x:Class="RipVerify.App.Views.MainWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:RipVerify.App.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:RipVerify.App.Controls"
     xmlns:views="using:RipVerify.App.Views"
     xmlns:vm="using:RipVerify.App.ViewModels"
     Title="{Binding Title}"
@@ -54,326 +54,473 @@
                                 Foreground="{StaticResource RvAccentBrush}"
                                 Text="Verify" />
                         </StackPanel>
-                        <!--  Descripción  -->
+                        <!--  Subtitle  -->
                         <TextBlock
                             Classes="muted"
                             FontSize="11"
+                            IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                             Text="{Binding Subtitle}" />
                     </StackPanel>
 
                 </Grid>
+                <!--  Modos  -->
                 <StackPanel
                     Grid.Column="1"
                     VerticalAlignment="Center"
                     Orientation="Horizontal"
                     Spacing="6">
+
+                    <!--  Switch  -->
+                    <Border
+                        Height="38"
+                        Padding="3"
+                        Background="{StaticResource RvBgBrush}"
+                        BorderBrush="{StaticResource RvBorderStrongBrush}"
+                        BorderThickness="1"
+                        BoxShadow="inset 0 1 3 0 #30000000"
+                        CornerRadius="12">
+                        <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="2">
+                            <Button
+                                Grid.Column="0"
+                                Height="30"
+                                MinHeight="0"
+                                Classes="modeToggle"
+                                Classes.active="{Binding IsVerificationMode}"
+                                Command="{Binding SetVerificationModeCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox
+                                        Width="14"
+                                        Height="14"
+                                        VerticalAlignment="Center">
+                                        <Canvas Width="24" Height="24">
+                                            <Path
+                                                Data="M12,2.8 L19.2,5.8 V11.6 C19.2,16.8 16.1,20.4 12,22 C7.9,20.4 4.8,16.8 4.8,11.6 V5.8 Z"
+                                                Fill="Transparent"
+                                                Stroke="{Binding $parent[Button].Foreground}"
+                                                StrokeJoin="Round"
+                                                StrokeThickness="2" />
+                                            <Path
+                                                Data="M8.6,12.2 L11,14.6 L15.6,9.8"
+                                                Fill="Transparent"
+                                                Stroke="{Binding $parent[Button].Foreground}"
+                                                StrokeJoin="Round"
+                                                StrokeLineCap="Round"
+                                                StrokeThickness="2" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding ModeVerificationText}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Grid.Column="1"
+                                Height="30"
+                                MinHeight="0"
+                                Classes="modeToggle"
+                                Classes.active="{Binding IsSpectrumMode}"
+                                Command="{Binding SetSpectrumModeCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                    <Viewbox
+                                        Width="14"
+                                        Height="14"
+                                        VerticalAlignment="Center">
+                                        <Canvas Width="24" Height="24">
+                                            <Path
+                                                Data="M3,12 C5,7 7,7 9,12 C11,17 13,17 15,12 C17,7 19,7 21,12"
+                                                Fill="Transparent"
+                                                Stroke="{Binding $parent[Button].Foreground}"
+                                                StrokeJoin="Round"
+                                                StrokeLineCap="Round"
+                                                StrokeThickness="2" />
+                                        </Canvas>
+
+                                    </Viewbox>
+
+                                    <TextBlock
+                                        FontSize="12"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding ModeSpectrumText}" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Border>
+                    <!--  Button Settings  -->
                     <Button
-                        AutomationProperties.Name="{Binding OpenFolderText}"
-                        Classes="nav"
-                        Click="OpenFolder_Click"
-                        ToolTip.Tip="{Binding OpenFolderToolTip}">
-                        <StackPanel Orientation="Horizontal" Spacing="7">
-                            <TextBlock
-                                FontSize="17"
-                                FontWeight="Bold"
-                                Text="+" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="13"
-                                FontWeight="SemiBold"
-                                Text="{Binding OpenFolderText}" />
-                        </StackPanel>
-                    </Button>
-                    <Button
-                        Width="36"
-                        Height="36"
+                        Width="38"
+                        Height="38"
                         Padding="0"
                         AutomationProperties.Name="{Binding OpenSettingsText}"
                         Classes="nav"
                         Click="OpenSettings_Click"
-                        Content="⚙"
+                        Content="&#x2699;"
                         FontSize="17"
                         ToolTip.Tip="{Binding SettingsToolTip}" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!--  Dashboard  -->
-        <Grid
-            Grid.Row="1"
-            Margin="28,24"
-            IsVisible="{Binding !IsDetailVisible}"
-            RowDefinitions="Auto,Auto,*">
-            <!--  Drop zone  -->
-            <Border
-                Name="DropArea"
-                Grid.Row="0"
-                Height="160"
-                Classes="dropzone"
-                Cursor="Hand"
-                DragDrop.AllowDrop="True"
-                PointerPressed="DropArea_PointerPressed"
-                ToolTip.Tip="{Binding OpenFolderToolTip}">
+        <!--  Verification mode  -->
+        <Grid Grid.Row="1" IsVisible="{Binding IsVerificationMode}">
+            <Grid
+                Margin="28,24"
+                IsVisible="{Binding !IsDetailVisible}"
+                RowDefinitions="Auto,*">
                 <StackPanel
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="6">
+                    Grid.Row="0"
+                    Margin="4,0,0,16"
+                    Spacing="3">
                     <TextBlock
-                        HorizontalAlignment="Center"
-                        FontSize="34"
-                        Foreground="{StaticResource RvAccentBrush}"
-                        Text="↓" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        FontSize="18"
+                        FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="{StaticResource RvTextPrimaryBrush}"
-                        Text="{Binding DropZoneTitle}" />
+                        Text="{Binding VerificationTitleText}" />
                     <TextBlock
-                        HorizontalAlignment="Center"
-                        Classes="muted"
                         FontSize="12"
-                        Text="{Binding DropZoneSubtitle}" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        FontSize="12"
-                        Foreground="{StaticResource RvAccentBrush}"
-                        Text="{Binding ItemsReceivedText}" />
+                        Foreground="{StaticResource RvTextMutedBrush}"
+                        Text="{Binding VerificationDescriptionText}"
+                        TextWrapping="Wrap" />
                 </StackPanel>
-            </Border>
 
-            <Border
-                Grid.Row="1"
-                Margin="0,12,0,0"
-                Padding="12,10"
-                BorderBrush="{StaticResource StatusUndeterminedBrush}"
-                Classes="card"
-                IsVisible="{Binding IsDegradedMode}">
-                <TextBlock
-                    Foreground="{StaticResource StatusUndeterminedBrush}"
-                    Text="{Binding DegradedModeText}"
-                    TextWrapping="Wrap" />
-            </Border>
-
-            <!--  Queue workspace  -->
-            <Border
-                Grid.Row="2"
-                Margin="0,20,0,0"
-                Classes="queueWorkspace">
-                <Grid RowDefinitions="Auto,*,Auto">
-                    <Border
-                        Grid.Row="0"
-                        Padding="18,14"
-                        BorderBrush="{StaticResource RvBorderBrush}"
-                        BorderThickness="0,0,0,1">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel
-                                Grid.Column="0"
-                                VerticalAlignment="Center"
-                                Orientation="Horizontal"
-                                Spacing="10">
-                                <TextBlock
+                <!--  Queue workspace  -->
+                <Border
+                    Name="DropArea"
+                    Grid.Row="1"
+                    Classes="queueWorkspace"
+                    DragDrop.AllowDrop="True">
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <Border
+                            Grid.Row="0"
+                            Padding="20,14,20,12"
+                            BorderBrush="{StaticResource RvBorderBrush}"
+                            BorderThickness="0,0,0,1">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel
+                                    Grid.Column="0"
                                     VerticalAlignment="Center"
-                                    FontSize="16"
-                                    FontWeight="SemiBold"
-                                    Foreground="{StaticResource RvTextPrimaryBrush}"
-                                    Text="{Binding QueueTitle}" />
-                                <Border
-                                    Padding="8,2"
-                                    Background="{StaticResource RvBorderBrush}"
-                                    CornerRadius="10"
-                                    IsVisible="{Binding HasItems}">
+                                    Orientation="Horizontal"
+                                    Spacing="10">
                                     <TextBlock
-                                        FontSize="10" VerticalAlignment="Center"
+                                        FontSize="13"
                                         FontWeight="SemiBold"
                                         Foreground="{StaticResource RvTextSecondaryBrush}"
-                                        Text="{Binding Items.Count}" />
-                                </Border>
-                            </StackPanel>
-                            <Button
-                                Grid.Column="1"
-                                Padding="10,6"
-                                AutomationProperties.Name="{Binding ClearQueueText}"
-                                Classes="queueAction"
-                                Command="{Binding ClearQueueCommand}"
-                                IsVisible="{Binding HasItems}"
-                                ToolTip.Tip="{Binding ClearQueueToolTip}">
-                                <TextBlock
-                                    FontSize="12"
-                                    FontWeight="SemiBold"
-                                    Text="{Binding ClearQueueText}" />
-                            </Button>
-                        </Grid>
-                    </Border>
-
-                    <Grid Grid.Row="1">
-                        <TextBlock
-                            MaxWidth="420"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Classes="muted"
-                            IsVisible="{Binding !HasItems}"
-                            Text="{Binding QueueEmptyText}"
-                            TextAlignment="Center"
-                            TextWrapping="Wrap" />
-
-                        <ListBox
-                            Name="BatchList"
-                            AutomationProperties.Name="{Binding BatchListAutomationName}"
-                            Padding="14,12,14,12"
-                            Background="Transparent"
-                            IsVisible="{Binding HasItems}"
-                            BorderThickness="0"
-                            ItemsSource="{Binding Items}"
-                            KeyDown="BatchList_KeyDown"
-                            SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:BatchItemViewModel">
-                                    <Border Classes="queueRow">
-                                        <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
-                                            <controls:BatchStatusIndicator
-                                                Grid.Column="0"
-                                                HorizontalAlignment="Center"
-                                                VerticalAlignment="Center"
-                                                AutomationProperties.Name="{Binding StateText}"
-                                                CompletedBrush="{Binding Result.Status, Converter={StaticResource StatusToBrushConverter}}"
-                                                IsCancelling="{Binding IsCancelling}"
-                                                State="{Binding State}" />
-                                            <StackPanel
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                Spacing="4">
-                                                <TextBlock
-                                                    FontSize="15"
-                                                    FontWeight="SemiBold"
-                                                    Foreground="{StaticResource RvTextPrimaryBrush}"
-                                                    Text="{Binding DisplayName}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                                <Grid HorizontalAlignment="Left">
-                                                    <Border
-                                                        Background="{Binding Result.Status, Converter={StaticResource StatusToBrushConverter}}"
-                                                        CornerRadius="8"
-                                                        IsVisible="{Binding HasResult}"
-                                                        Opacity="0.14" />
-                                                    <TextBlock
-                                                        Margin="9,4"
-                                                        MaxWidth="240"
-                                                        FontSize="12"
-                                                        FontWeight="Normal"
-                                                        Foreground="{Binding Result.Status, Converter={StaticResource StatusToBrushConverter}}"
-                                                        IsVisible="{Binding HasResult}"
-                                                        Text="{Binding ResultStatusText}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource RvTextMutedBrush}"
-                                                        IsVisible="{Binding !HasResult}"
-                                                        Text="{Binding StateText}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                </Grid>
-                                                <TextBlock
-                                                    Margin="0,2,0,0"
-                                                    FontSize="12"
-                                                    Foreground="{StaticResource RvDangerBrush}"
-                                                    IsVisible="{Binding HasError}"
-                                                    Text="{Binding ErrorMessage}"
-                                                    TextWrapping="Wrap" />
-                                            </StackPanel>
-                                            <StackPanel
-                                                Grid.Column="2"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                Orientation="Horizontal"
-                                                Spacing="6">
-                                                <Button
-                                                    Padding="10,6"
-                                                    VerticalAlignment="Center"
-                                                    AutomationProperties.Name="{Binding DetailsText}"
-                                                    Classes="ghost"
-                                                    Command="{Binding OpenDetailsCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="{Binding DetailsText}"
-                                                    IsVisible="{Binding CanOpenDetails}"
-                                                    ToolTip.Tip="{Binding DetailsToolTip}" />
-                                                <Button
-                                                    Width="32"
-                                                    Height="32"
-                                                    Padding="0"
-                                                    VerticalAlignment="Center"
-                                                    AutomationProperties.Name="{Binding RemoveText}"
-                                                    Classes="iconDanger"
-                                                    Command="{Binding RemoveCommand}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="✕"
-                                                    IsEnabled="{Binding IsRemovable}"
-                                                    ToolTip.Tip="{Binding RemoveToolTip}" />
-                                            </StackPanel>
-                                        </Grid>
+                                        Text="{Binding QueueHeaderItemText}" />
+                                    <Border
+                                        Padding="8,2"
+                                        Background="{StaticResource RvInputBrush}"
+                                        BorderBrush="{StaticResource RvBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        IsVisible="{Binding HasItems}">
+                                        <TextBlock
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            Foreground="{StaticResource RvTextSecondaryBrush}"
+                                            Text="{Binding Items.Count}" />
                                     </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
+                                </StackPanel>
+                                <TextBlock
+                                    Grid.Column="1"
+                                    MaxWidth="360"
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    IsVisible="{Binding HasItems}"
+                                    Text="{Binding StatusText}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Border>
 
-                    <!--  Workspace footer  -->
-                    <Border
-                        Grid.Row="2"
-                        Padding="18,14"
-                        BorderBrush="{StaticResource RvBorderBrush}"
-                        BorderThickness="0,1,0,0">
-                        <Grid RowDefinitions="Auto,Auto">
-                            <Grid Grid.Row="0" ColumnDefinitions="Auto,Auto,*,Auto">
+                        <Grid Grid.Row="1">
+                            <!--  Placeholder Drag and Drop  -->
+                            <Border
+                                Name="EmptyDropPlaceholder"
+                                MinWidth="440"
+                                MaxWidth="560"
+                                Margin="24"
+                                Padding="36,28"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                BorderBrush="{StaticResource RvBorderStrongBrush}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Cursor="Hand"
+                                IsVisible="{Binding !HasItems}">
+                                <StackPanel HorizontalAlignment="Center" Spacing="8">
+                                    <Border
+                                        Width="64"
+                                        Height="64"
+                                        HorizontalAlignment="Center"
+                                        Background="{StaticResource RvInputBrush}"
+                                        BorderBrush="{StaticResource RvBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="32">
+
+                                        <Viewbox
+                                            Width="24"
+                                            Height="24"
+                                            Margin="1,0,0,0"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center">
+                                            <Path
+                                                Data="M44.86,33.43c0,3.07-2.51,5.57-5.61,5.57H5.61c-3.09,0-5.61-2.5-5.61-5.57V5.57C0,2.5,2.51,0,5.61,0h11.21c1.76,0,3.43.83,4.49,2.23l1.68,2.23c.53.71,1.36,1.11,2.24,1.11h14.02c3.09,0,5.61,2.5,5.61,5.57v22.29ZM30.84,13.93c0-.45-.23-.89-.6-1.15s-.86-.32-1.29-.16l-11.21,4.18c-.54.2-.91.72-.91,1.31v9.91c-.44-.1-.91-.16-1.4-.16-2.32,0-4.2,1.24-4.2,2.79s1.88,2.79,4.2,2.79,4.2-1.24,4.2-2.79v-8.78l8.41-3.13v6.5c-.44-.1-.91-.16-1.4-.16-2.32,0-4.2,1.24-4.2,2.79s1.88,2.79,4.2,2.79,4.2-1.24,4.2-2.79v-13.93h0Z"
+                                                Fill="{StaticResource RvTextMutedBrush}"
+                                                Stroke="Transparent"
+                                                StrokeThickness="0" />
+                                        </Viewbox>
+                                        <!--<TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontSize="28" Margin="6,0,0,0"
+                                            Foreground="{StaticResource RvAccentBrush}"
+                                            Text="&#x1F4C2;" />-->
+                                    </Border>
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        FontSize="18"
+                                        FontWeight="Medium"
+                                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                                        Text="{Binding DropZoneTitle}"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Classes="muted"
+                                        FontSize="12"
+                                        FontWeight="Normal"
+                                        Text="{Binding DropZoneSubtitle}"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        HorizontalAlignment="Center"
+                                        Classes="muted"
+                                        FontSize="11"
+                                        FontWeight="Normal"
+                                        Text="{Binding QueueEmptyText}"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap" />
+                                     </StackPanel>
+                                 </Border>
+
+
+                            <ListBox
+                                Name="BatchList"
+                                Padding="14,12,14,12"
+                                AutomationProperties.Name="{Binding BatchListAutomationName}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                IsVisible="{Binding HasItems}"
+                                ItemsSource="{Binding Items}"
+                                KeyDown="BatchList_KeyDown"
+                                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+                                 <ListBox.ItemsPanel>
+                                     <ItemsPanelTemplate>
+                                         <VirtualizingStackPanel CacheLength="2" />
+                                     </ItemsPanelTemplate>
+                                 </ListBox.ItemsPanel>
+                                 <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BatchItemViewModel">
+                                        <Border Classes="queueRow">
+                                            <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                                                <controls:BatchStatusIndicator
+                                                    Grid.Column="0"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    AutomationProperties.Name="{Binding StateText}"
+                                                    IsCancelling="{Binding IsCancelling}"
+                                                    Result="{Binding Result}"
+                                                    State="{Binding State}" />
+                                                <Grid
+                                                    Grid.Column="1"
+                                                    VerticalAlignment="Center"
+                                                    RowDefinitions="Auto,26"
+                                                    RowSpacing="2">
+                                                    <TextBlock
+                                                        Grid.Row="0"
+                                                        FontSize="15"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                                                        Text="{Binding DisplayName}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <Grid Grid.Row="1" VerticalAlignment="Center">
+                                                        <Grid IsVisible="{Binding !HasError}">
+                                                            <Border
+                                                                Padding="8,2"
+                                                                HorizontalAlignment="Left"
+                                                                VerticalAlignment="Center"
+                                                                Background="{Binding ResultBackgroundBrush}"
+                                                                BorderBrush="{Binding ResultBorderBrush}"
+                                                                BorderThickness="1"
+                                                                CornerRadius="10"
+                                                                IsVisible="{Binding HasResult}"
+                                                                ToolTip.Tip="{Binding ResultToolTip}">
+                                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                        <TextBlock
+                                                                            FontSize="11"
+                                                                            Foreground="{StaticResource RvTextSecondaryBrush}"
+                                                                            Text="AR" />
+                                                                        <Ellipse
+                                                                            Width="8"
+                                                                            Height="8"
+                                                                            VerticalAlignment="Center"
+                                                                            Fill="{Binding AccurateRipBrush}" />
+                                                                    </StackPanel>
+                                                                     <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                         <TextBlock
+                                                                             FontSize="11"
+                                                                             Foreground="{StaticResource RvTextSecondaryBrush}"
+                                                                             Text="CTDB" />
+                                                                         <Ellipse
+                                                                             Width="8"
+                                                                             Height="8"
+                                                                             VerticalAlignment="Center"
+                                                                             Fill="{Binding CtdbBrush}" />
+                                                                     </StackPanel>
+                                                                     <TextBlock
+                                                                         FontSize="11"
+                                                                         FontWeight="SemiBold"
+                                                                         Foreground="{Binding ResultBrush}"
+                                                                         Text="{Binding ResultSummaryText}"
+                                                                         TextTrimming="CharacterEllipsis" />
+                                                                 </StackPanel>
+                                                             </Border>
+                                                            <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                FontSize="12"
+                                                                Foreground="{StaticResource RvTextMutedBrush}"
+                                                                IsVisible="{Binding !HasResult}"
+                                                                Text="{Binding StateText}"
+                                                                TextTrimming="CharacterEllipsis" />
+                                                        </Grid>
+                                                        <TextBlock
+                                                            VerticalAlignment="Center"
+                                                            FontSize="12"
+                                                            Foreground="{StaticResource RvDangerBrush}"
+                                                            IsVisible="{Binding HasError}"
+                                                            MaxLines="1"
+                                                            Text="{Binding ErrorMessage}"
+                                                            TextTrimming="CharacterEllipsis">
+                                                            <ToolTip.Tip>
+                                                                <TextBlock
+                                                                    MaxWidth="520"
+                                                                    Text="{Binding ErrorTooltip}"
+                                                                    TextWrapping="Wrap" />
+                                                            </ToolTip.Tip>
+                                                        </TextBlock>
+                                                    </Grid>
+                                                </Grid>
+                                                <StackPanel
+                                                    Grid.Column="2"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Center"
+                                                    Orientation="Horizontal"
+                                                    Spacing="6">
+                                                    <Button
+                                                        Padding="10,6"
+                                                        VerticalAlignment="Center"
+                                                        AutomationProperties.Name="{Binding DetailsText}"
+                                                        Classes="ghost"
+                                                        Command="{Binding OpenDetailsCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="{Binding DetailsText}"
+                                                        IsVisible="{Binding CanOpenDetails}"
+                                                        ToolTip.Tip="{Binding DetailsToolTip}" />
+                                                    <Button
+                                                        Width="32"
+                                                        Height="32"
+                                                        Padding="0"
+                                                        VerticalAlignment="Center"
+                                                        AutomationProperties.Name="{Binding RemoveText}"
+                                                        Classes="iconDanger"
+                                                        Command="{Binding RemoveCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        Content="&#x2715;"
+                                                        IsEnabled="{Binding IsRemovable}"
+                                                        ToolTip.Tip="{Binding RemoveToolTip}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+
+                        <ProgressBar
+                            Grid.Row="1"
+                            Height="2"
+                            Margin="0"
+                            VerticalAlignment="Bottom"
+                            Background="Transparent"
+                            Foreground="{StaticResource RvAccentBrush}"
+                            IsVisible="{Binding ShowBatchProgress}"
+                            Maximum="{Binding BatchTotal}"
+                            Value="{Binding BatchProcessed}" />
+
+                        <!--  Workspace footer  -->
+                        <Border
+                            Grid.Row="2"
+                            Padding="20,14"
+                            BorderBrush="{StaticResource RvBorderBrush}"
+                            BorderThickness="0,1,0,0">
+                            <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
                                 <Button
+                                    Name="AddItemsButton"
                                     Grid.Column="0"
+                                    Padding="12,7"
+                                    Classes="ghost"
+                                    Content="{Binding OpenFolderText}" />
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="8,0,0,0"
+                                    Padding="12,7"
+                                    Classes="ghost"
+                                    Command="{Binding ClearQueueCommand}"
+                                    Content="{Binding ClearQueueText}" />
+                                <Border Grid.Column="2" />
+                                <Button
+                                    Grid.Column="3"
+                                    Margin="0,0,8,0"
+                                    AutomationProperties.Name="{Binding CancelBatchText}"
+                                    Classes="ghost"
+                                    Classes.batchRunning="{Binding IsBatchRunning}"
+                                    Command="{Binding CancelBatchCommand}"
+                                    Content="{Binding CancelBatchText}"
+                                    ToolTip.Tip="{Binding CancelBatchToolTip}" />
+                                <Button
+                                    Grid.Column="4"
                                     AutomationProperties.Name="{Binding StartBatchText}"
                                     Classes="accent"
                                     Command="{Binding StartBatchCommand}"
                                     Content="{Binding StartBatchText}"
                                     ToolTip.Tip="{Binding StartBatchToolTip}" />
-                                <Button
-                                    Grid.Column="1"
-                                    Margin="10,0,0,0"
-                                    AutomationProperties.Name="{Binding CancelBatchText}"
-                                    Classes="ghost"
-                                    Command="{Binding CancelBatchCommand}"
-                                    Content="{Binding CancelBatchText}"
-                                    IsEnabled="{Binding IsBatchRunning}"
-                                    ToolTip.Tip="{Binding CancelBatchToolTip}" />
-                                <TextBlock
-                                    Grid.Column="2"
-                                    Margin="18,0,0,0"
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Center"
-                                    Foreground="{StaticResource RvSuccessBrush}"
-                                    Text="{Binding StatusText}"
-                                    TextTrimming="CharacterEllipsis" />
                             </Grid>
-                            <ProgressBar
-                                Grid.Row="1"
-                                Height="6"
-                                Margin="0,14,0,0"
-                                Background="{StaticResource RvBorderBrush}"
-                                Foreground="{StaticResource RvAccentBrush}"
-                                IsVisible="{Binding IsBatchRunning}"
-                                Maximum="{Binding BatchTotal}"
-                                Value="{Binding BatchCompleted}" />
-                        </Grid>
-                    </Border>
-                </Grid>
-            </Border>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!--  Album Detail  -->
+            <ContentControl
+                Grid.RowSpan="2"
+                Background="{StaticResource RvBgBrush}"
+                Content="{Binding Detail}"
+                IsVisible="{Binding IsDetailVisible}">
+                <ContentControl.DataTemplates>
+                    <DataTemplate DataType="{x:Type vm:AlbumDetailViewModel}">
+                        <views:AlbumDetailView />
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
         </Grid>
 
-        <!--  Album Detail  -->
-        <ContentControl
-            Grid.RowSpan="2"
-            Background="{StaticResource RvBgBrush}"
-            Content="{Binding Detail}"
-            IsVisible="{Binding IsDetailVisible}">
-            <ContentControl.DataTemplates>
-                <DataTemplate DataType="{x:Type vm:AlbumDetailViewModel}">
-                    <views:AlbumDetailView />
-                </DataTemplate>
-            </ContentControl.DataTemplates>
-        </ContentControl>
+        <!--  Spectrum mode  -->
+        <Grid Grid.Row="1" IsVisible="{Binding IsSpectrumMode}">
+            <views:SpectrumView DataContext="{Binding Spectrum}" />
+        </Grid>
     </Grid>
 </Window>
+
+

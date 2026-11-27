@@ -37,34 +37,3 @@ public interface IMusicBrainzClient
     Task<AlbumMetadata?> FindReleaseByDiscIdAsync(string discId, CancellationToken cancellationToken);
     Task<AlbumMetadata?> GetReleaseAsync(string releaseId, CancellationToken cancellationToken);
 }
-
-public interface ISpectrumAnalyzer
-{
-    Task<SpectrumAnalysis> AnalyzeAsync(
-        string audioFilePath,
-        SpectrumAnalysisOptions options,
-        CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Analyzes every track of the album and aggregates the results using the worst case:
-    /// BrickwallScore is the maximum across tracks, NyquistCutoffHz the minimum, and
-    /// WorstTrackFilePath points to the track that triggered the worst analysis.
-    /// </summary>
-    Task<SpectrumAnalysis> AnalyzeAlbumAsync(
-        AlbumMetadata album,
-        SpectrumAnalysisOptions options,
-        CancellationToken cancellationToken);
-}
-
-public interface IOriginSignalReader
-{
-    Task<OriginSignals> ReadAsync(
-        AlbumMetadata album,
-        CancellationToken cancellationToken);
-}
-
-public interface ICalibrationCorpus
-{
-    Task<CalibrationCorpus> LoadAsync(CancellationToken cancellationToken);
-    Task SaveEntryAsync(CalibrationEntry entry, CancellationToken cancellationToken);
-}

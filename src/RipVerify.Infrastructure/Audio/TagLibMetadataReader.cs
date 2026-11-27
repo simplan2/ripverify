@@ -6,6 +6,13 @@ namespace RipVerify.Infrastructure.Audio;
 public sealed class TagLibMetadataReader : ICueMetadataReader
 {
     private static readonly string[] TrackIncompleteWarnings = { "TrackIncomplete" };
+    private static readonly string[] CoverFileNames =
+    {
+        "cover.jpg", "cover.jpeg", "cover.png",
+        "folder.jpg", "folder.jpeg", "folder.png",
+        "front.jpg", "front.jpeg", "front.png",
+        "album.jpg", "album.jpeg", "album.png"
+    };
 
     public Task<AlbumMetadata> ReadAlbumMetadataAsync(IReadOnlyList<string> filePaths, CancellationToken cancellationToken)
     {
@@ -18,6 +25,9 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
         var hasAccurate = false;
         var hasInaccurate = false;
         var metadataFallbackUsed = false;
+        byte[]? coverArtBytes = null;
+        string? coverArtMimeType = null;
+        string? coverArtSourcePath = null;
 
         for (var i = 0; i < filePaths.Count; i++)
         {
@@ -26,6 +36,17 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
             try
             {
                 using var file = TagLib.File.Create(filePath);
+                if (coverArtBytes is null)
+                {
+                    var picture = file.Tag.Pictures?.FirstOrDefault(p => p.Type == TagLib.PictureType.FrontCover)
+                                  ?? file.Tag.Pictures?.FirstOrDefault();
+                    if (picture?.Data?.Data is { Length: > 0 } pictureData)
+                    {
+                        coverArtBytes = pictureData;
+                        coverArtMimeType = string.IsNullOrWhiteSpace(picture.MimeType) ? "image/jpeg" : picture.MimeType;
+                        coverArtSourcePath = filePath;
+                    }
+                }
                 var discId = ReadTagValue(file, "ACCURATERIPDISCID");
                 var ripResult = ReadTagValue(file, "ACCURATERIPRESULT");
                 if (!string.IsNullOrWhiteSpace(discId) || !string.IsNullOrWhiteSpace(ripResult))
@@ -108,6 +129,11 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
             }
         }
 
+        if (coverArtBytes is null)
+        {
+            (coverArtBytes, coverArtMimeType, coverArtSourcePath) = ReadFolderCover(filePaths, cancellationToken);
+        }
+
         var album = filePaths.Count > 0
             ? MetadataFallback.ResolveAlbum(taggedAlbum, filePaths[0])
             : string.Empty;
@@ -135,8 +161,42 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
             MusicBrainzReleaseId = null,
             Tracks = tracks,
             MetadataFallbackUsed = metadataFallbackUsed,
-            DbPoweramp = dbPoweramp
+            DbPoweramp = dbPoweramp,
+            CoverArtBytes = coverArtBytes,
+            CoverArtMimeType = coverArtMimeType ?? "image/jpeg",
+            CoverArtSourcePath = coverArtSourcePath
         });
+    }
+
+    private static (byte[]? Bytes, string? MimeType, string? SourcePath) ReadFolderCover(
+        IReadOnlyList<string> filePaths,
+        CancellationToken cancellationToken)
+    {
+        if (filePaths.Count == 0) return (null, null, null);
+
+        var folder = Path.GetDirectoryName(filePaths[0]);
+        if (string.IsNullOrWhiteSpace(folder)) return (null, null, null);
+
+        foreach (var name in CoverFileNames)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var path = Path.Combine(folder, name);
+            if (!File.Exists(path)) continue;
+
+            var bytes = File.ReadAllBytes(path);
+            if (bytes.Length == 0) continue;
+
+            var mime = Path.GetExtension(path).ToLowerInvariant() switch
+            {
+                ".png" => "image/png",
+                ".webp" => "image/webp",
+                ".bmp" => "image/bmp",
+                _ => "image/jpeg"
+            };
+            return (bytes, mime, path);
+        }
+
+        return (null, null, null);
     }
 
     private static string? ReadTagValue(TagLib.File file, string key)

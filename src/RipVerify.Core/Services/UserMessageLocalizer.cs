@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace RipVerify.Core.Services;
 
@@ -23,6 +23,61 @@ public static class UserMessageLocalizer
         var key = ResolveKey(message);
         if (key is not null)
         {
+            if (key.StartsWith("Scanner_CueReferencedFileMissing:", StringComparison.Ordinal))
+            {
+                return string.Format(
+                    CultureInfo.CurrentCulture,
+                    Translate(localization, "Scanner_CueReferencedFileMissing", language),
+                    key["Scanner_CueReferencedFileMissing:".Length..]);
+            }
+
+            if (key.StartsWith("CueFixer_PreflightMissingFile:", StringComparison.Ordinal))
+            {
+                return string.Format(
+                    CultureInfo.CurrentCulture,
+                    Translate(localization, "CueFixer_PreflightMissingFile", language),
+                    key["CueFixer_PreflightMissingFile:".Length..]);
+            }
+
+            if (key.StartsWith("CueFixer_PreflightTrackCountMismatch:", StringComparison.Ordinal))
+            {
+                var payload = key["CueFixer_PreflightTrackCountMismatch:".Length..];
+                var parts = payload.Split('|');
+                var cueCount = parts.Length > 0 ? parts[0] : payload;
+                var audioCount = parts.Length > 1 ? parts[1] : "?";
+                return string.Format(
+                    CultureInfo.CurrentCulture,
+                    Translate(localization, "CueFixer_PreflightTrackCountMismatch", language),
+                    cueCount,
+                    audioCount);
+            }
+
+            if (key.StartsWith("CueFixer_PreflightExceedsCdCapacity:", StringComparison.Ordinal))
+            {
+                var payload = key["CueFixer_PreflightExceedsCdCapacity:".Length..];
+                var parts = payload.Split('|');
+                var minutes = parts.Length > 0 ? parts[0] : payload;
+                var tracks = parts.Length > 1 ? parts[1] : "?";
+                return string.Format(
+                    CultureInfo.CurrentCulture,
+                    Translate(localization, "CueFixer_PreflightExceedsCdCapacity", language),
+                    minutes,
+                    tracks);
+            }
+
+            if (key.StartsWith("CueFixer_PreflightTooLargeForVerification:", StringComparison.Ordinal))
+            {
+                var payload = key["CueFixer_PreflightTooLargeForVerification:".Length..];
+                var parts = payload.Split('|');
+                var minutes = parts.Length > 0 ? parts[0] : payload;
+                var tracks = parts.Length > 1 ? parts[1] : "?";
+                return string.Format(
+                    CultureInfo.CurrentCulture,
+                    Translate(localization, "CueFixer_PreflightTooLargeForVerification", language),
+                    minutes,
+                    tracks);
+            }
+
             return Translate(localization, key, language);
         }
 

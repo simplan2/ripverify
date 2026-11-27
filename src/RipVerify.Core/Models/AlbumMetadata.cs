@@ -8,4 +8,7 @@ public sealed record AlbumMetadata
     public IReadOnlyList<TrackMetadata> Tracks { get; init; } = Array.Empty<TrackMetadata>();
     public bool MetadataFallbackUsed { get; init; }
     public DbPowerampEvidence DbPoweramp { get; init; } = DbPowerampEvidence.Empty;
+    public byte[]? CoverArtBytes { get; init; }
+    public string CoverArtMimeType { get; init; } = "image/jpeg";
+    public string? CoverArtSourcePath { get; init; }
 }

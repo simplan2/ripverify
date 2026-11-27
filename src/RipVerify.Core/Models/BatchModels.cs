@@ -19,22 +19,39 @@ public enum BatchItemState
     Scanning,
     FixingCue,
     VerifyingCueTools,
-    AnalyzingSpectrum,
-    ReadingOriginSignals,
-    VerifyingLog,
-    Classifying,
     Completed,
     Failed,
     Cancelled
 }
 
+public enum BatchRunPhase
+{
+    Running,
+    Cancelling,
+    Finished,
+    Cancelled,
+    Faulted
+}
+
+public sealed record BatchStartItem(string Key, ScanInput Input);
+
+public sealed record BatchCommandResult(
+    long Generation,
+    bool Accepted,
+    bool Confirmed,
+    string? Error = null);
+
 public sealed record BatchProgress
 {
+    public long Generation { get; init; }
+    public long Sequence { get; init; }
     public int Total { get; init; }
     public int Completed { get; init; }
     public int Failed { get; init; }
     public int Cancelled { get; init; }
     public BatchItem? CurrentItem { get; init; }
     public IReadOnlyList<BatchItem> Items { get; init; } = Array.Empty<BatchItem>();
+    public IReadOnlyList<BatchItem> ChangedItems { get; init; } = Array.Empty<BatchItem>();
+    public BatchRunPhase Phase { get; init; }
     public bool IsFinished { get; init; }
 }

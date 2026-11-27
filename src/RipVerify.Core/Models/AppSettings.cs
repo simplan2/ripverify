@@ -15,7 +15,7 @@ public sealed class AppSettings
     public string CueToolsPath { get; set; } = string.Empty;
     public int DriveOffset { get; set; }
     public string DefaultLanguage { get; set; } = "en";
-    public string LogLevel { get; set; } = "Information";
     public string MusicBrainzUserAgent { get; set; } = DefaultMusicBrainzUserAgent;
     public bool FirstRunCompleted { get; set; }
+    public string LastMode { get; set; } = "verification";
 }

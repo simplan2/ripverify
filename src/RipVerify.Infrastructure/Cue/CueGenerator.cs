@@ -36,12 +36,6 @@ public sealed class CueGenerator : ICueGenerator
             return null;
         }
 
-        if (metadata.Tracks.Any(track => track.Duration <= TimeSpan.Zero))
-        {
-            _logDurationsNotMonotonic(_logger, null);
-            return null;
-        }
-
         if (string.IsNullOrEmpty(metadata.MusicBrainzReleaseId))
         {
             var toc = BuildToc(metadata);
@@ -52,12 +46,6 @@ public sealed class CueGenerator : ICueGenerator
                 {
                     return GenerateFromMetadata(metadata, mbMetadata, true, TocWarning);
                 }
-            }
-
-            if (metadata.Tracks.Count == 1)
-            {
-                _logSingleImageNoToc(_logger, null);
-                return null;
             }
 
             return GenerateFromMetadata(metadata, metadata, false, DurationWarning);

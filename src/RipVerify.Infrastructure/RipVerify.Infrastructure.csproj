@@ -6,12 +6,12 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="FFmpeg.AutoGen" />
-    <PackageReference Include="FftSharp" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="TagLibSharp" />
+    <PackageReference Include="FFmpeg.AutoGen" />
+    <PackageReference Include="FftSharp" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\RipVerify.Core\RipVerify.Core.csproj" />

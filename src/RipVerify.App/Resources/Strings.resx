@@ -117,30 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="CueTools_NotConfigured" xml:space="preserve">
-    <value>CUETools is not configured. Please set the path in Settings.</value>
-  </data>
-  <data name="CueTools_BinaryNotFound" xml:space="preserve">
-    <value>CUETools.Console.exe not found at the configured path.</value>
-  </data>
-  <data name="CueTools_EmptyCue" xml:space="preserve">
-    <value>The CUE sheet has no tracks to verify.</value>
-  </data>
-  <data name="CueTools_Verifying" xml:space="preserve">
-    <value>Verifying...</value>
-  </data>
-  <data name="Parser_Cancelled" xml:space="preserve">
-    <value>Verification was cancelled.</value>
-  </data>
-  <data name="Parser_TimedOut" xml:space="preserve">
-    <value>Verification timed out.</value>
-  </data>
-  <data name="Parser_ExitCodeNonZero" xml:space="preserve">
-    <value>CUETools exited with code {0}.</value>
-  </data>
-  <data name="Parser_StatusNotDetected" xml:space="preserve">
-    <value>AccurateRip status could not be detected.</value>
-  </data>
   <data name="Batch_Start" xml:space="preserve">
     <value>Start verification</value>
   </data>
@@ -150,83 +126,32 @@
   <data name="Batch_Running" xml:space="preserve">
     <value>Processing batch...</value>
   </data>
-  <data name="Batch_Finished" xml:space="preserve">
-    <value>Batch finished</value>
+  <data name="Batch_Verifying" xml:space="preserve">
+    <value>Verifying...</value>
+  </data>
+  <data name="Batch_ProcessingProgress" xml:space="preserve">
+    <value>Processing ({0}/{1})...</value>
   </data>
   <data name="Batch_Summary" xml:space="preserve">
     <value>{0} completed, {1} failed, {2} cancelled</value>
   </data>
-  <data name="Batch_ItemFailed" xml:space="preserve">
-    <value>Item failed</value>
+  <data name="Batch_SummaryCompleted_Singular" xml:space="preserve">
+    <value>{0} completed</value>
   </data>
-  <data name="Batch_ItemCancelled" xml:space="preserve">
-    <value>Item cancelled</value>
+  <data name="Batch_SummaryCompleted_Plural" xml:space="preserve">
+    <value>{0} completed</value>
   </data>
-  <data name="Classifier_SpectrumUnavailable" xml:space="preserve">
-    <value>Spectrum analysis unavailable</value>
+  <data name="Batch_SummaryFailed_Singular" xml:space="preserve">
+    <value>{0} failed</value>
   </data>
-  <data name="Classifier_RuleApplied" xml:space="preserve">
-    <value>Classifier rule: {0}</value>
+  <data name="Batch_SummaryFailed_Plural" xml:space="preserve">
+    <value>{0} failed</value>
   </data>
-  <data name="Status_VerifiedCdRip" xml:space="preserve">
-    <value>Verified Original CD</value>
+  <data name="Batch_SummaryCancelled_Singular" xml:space="preserve">
+    <value>{0} cancelled</value>
   </data>
-  <data name="Status_VerifiedWithWarnings" xml:space="preserve">
-    <value>Verified with Warnings</value>
-  </data>
-  <data name="Status_AuthenticRipWithLog" xml:space="preserve">
-    <value>Authentic Rip with Log</value>
-  </data>
-  <data name="Status_LikelyStreaming" xml:space="preserve">
-    <value>Streaming Lossless</value>
-  </data>
-  <data name="Status_LikelyStreaming_HiRes" xml:space="preserve">
-    <value>Platform Lossless (Hi-Res 24-bit)</value>
-  </data>
-  <data name="Status_LikelyStreaming_MasterLimited" xml:space="preserve">
-    <value>Platform Lossless (Master Limited)</value>
-  </data>
-  <data name="Status_UndeterminedLossless_MasterLimited" xml:space="preserve">
-    <value>Unknown-Source Lossless (Master Limited / Natural Rolloff)</value>
-  </data>
-  <data name="Status_UndeterminedLossless" xml:space="preserve">
-    <value>Unknown-Source Lossless</value>
-  </data>
-  <data name="Status_FakeLossless" xml:space="preserve">
-    <value>Fake Lossless (Transcode)</value>
-  </data>
-  <data name="Status_Unprocessable" xml:space="preserve">
-    <value>Read Error</value>
-  </data>
-  <data name="Status_VerifiedCdRip_Description" xml:space="preserve">
-    <value>This file matches the original CD bit for bit.</value>
-  </data>
-  <data name="Status_VerifiedWithWarnings_Description" xml:space="preserve">
-    <value>Validated by CTDB, but AccurateRip reports discrepancies. The file may contain micro-errors.</value>
-  </data>
-  <data name="Status_AuthenticRipWithLog_Description" xml:space="preserve">
-    <value>The audio CRC matches an EAC/dBpoweramp log and a physical drive was detected.</value>
-  </data>
-  <data name="Status_LikelyStreaming_Description" xml:space="preserve">
-    <value>The audio appears to come from a streaming platform.</value>
-  </data>
-  <data name="Status_LikelyStreaming_HiRes_Description" xml:space="preserve">
-    <value>Hi-Res lossless without a CD database match. This is consistent with a platform 24-bit master.</value>
-  </data>
-  <data name="Status_LikelyStreaming_MasterLimited_Description" xml:space="preserve">
-    <value>Lossless with a limited high-frequency master, platform metadata, or stepped spectrum. It is not a CD, but it is not a simple MP3 transcode either.</value>
-  </data>
-  <data name="Status_UndeterminedLossless_MasterLimited_Description" xml:space="preserve">
-    <value>Lossless with a limited or naturally rolled-off high-frequency master, without platform metadata. It is not a CD, but it is not a simple MP3 transcode either.</value>
-  </data>
-  <data name="Status_UndeterminedLossless_Description" xml:space="preserve">
-    <value>The exact source of the audio could not be determined.</value>
-  </data>
-  <data name="Status_FakeLossless_Description" xml:space="preserve">
-    <value>The file claims to be lossless but has lost audio information.</value>
-  </data>
-  <data name="Status_Unprocessable_Description" xml:space="preserve">
-    <value>The file could not be read or analyzed.</value>
+  <data name="Batch_SummaryCancelled_Plural" xml:space="preserve">
+    <value>{0} cancelled</value>
   </data>
   <data name="AppTitle" xml:space="preserve">
     <value>RipVerify</value>
@@ -243,21 +168,6 @@
   <data name="FirstRunWelcome" xml:space="preserve">
     <value>RipVerify verifies your audio rips by combining CUETools AccurateRip results with spectrum analysis. Let's get you set up.</value>
   </data>
-  <data name="FirstRunDependencies" xml:space="preserve">
-    <value>Dependencies</value>
-  </data>
-  <data name="FirstRunCueToolsNotFound" xml:space="preserve">
-    <value>CUETools.Console.exe was not found. AccurateRip verification requires CUETools.</value>
-  </data>
-  <data name="FirstRunDownloadCueTools" xml:space="preserve">
-    <value>Download CUETools from https://cue.tools/ and place it in the tools folder.</value>
-  </data>
-  <data name="FirstRunAcceptTerms" xml:space="preserve">
-    <value>I have installed CUETools and accept its license terms.</value>
-  </data>
-  <data name="FirstRunContinueDegraded" xml:space="preserve">
-    <value>Continue in degraded mode (spectrum analysis only)</value>
-  </data>
   <data name="FirstRunLanguage" xml:space="preserve">
     <value>Language</value>
   </data>
@@ -271,10 +181,10 @@
     <value>Finish</value>
   </data>
   <data name="Main_AddItems" xml:space="preserve">
-    <value>Add</value>
+    <value>Add folder</value>
   </data>
   <data name="Batch_ClearAll" xml:space="preserve">
-    <value>Clear all</value>
+    <value>Clear</value>
   </data>
   <data name="Batch_Remove" xml:space="preserve">
     <value>Remove</value>
@@ -286,31 +196,106 @@
     <value>Remove from queue; cancels first if processing</value>
   </data>
   <data name="MainDragDropHint" xml:space="preserve">
-    <value>Drag and drop folders or audio files here</value>
+    <value>Drag and drop folders, audio files, or CUE sheets here</value>
   </data>
   <data name="MainSubtitle" xml:space="preserve">
-    <value>AccurateRip · CTDB · Spectrum verification</value>
+    <value>AccurateRip / CTDB verification</value>
+  </data>
+  <data name="MainVerificationTitle" xml:space="preserve">
+    <value>Verify your rips</value>
+  </data>
+  <data name="MainVerificationDescription" xml:space="preserve">
+    <value>Check the integrity of your albums against AccurateRip and CTDB.</value>
+  </data>
+  <data name="MainVerificationReady" xml:space="preserve">
+    <value>Ready to verify</value>
+  </data>
+  <data name="MainQueueHeaderItem" xml:space="preserve">
+    <value>Verification queue</value>
   </data>
   <data name="MainDropZoneTitle" xml:space="preserve">
     <value>Drop your albums here</value>
   </data>
   <data name="MainDropZoneSubtitle" xml:space="preserve">
-    <value>Folders or FLAC, WAV, APE and WV files — CUE sheets are supported</value>
+    <value>Folders, CUE sheets, or FLAC, WAV, APE, and WV files</value>
   </data>
   <data name="MainQueueTitle" xml:space="preserve">
     <value>Verification queue</value>
   </data>
   <data name="MainQueueEmpty" xml:space="preserve">
-    <value>No albums yet. Add a folder or drop one above to get started.</value>
+    <value>Add a folder or drop one here to get started.</value>
+  </data>
+  <data name="Result_AccurateRipAndCtdb" xml:space="preserve">
+    <value>AccurateRip + CTDB</value>
+  </data>
+  <data name="Result_AccurateRipOnly" xml:space="preserve">
+    <value>AccurateRip</value>
+  </data>
+  <data name="Result_CtdbOnly" xml:space="preserve">
+    <value>CTDB</value>
+  </data>
+  <data name="Result_Verified" xml:space="preserve">
+    <value>Verified · {0}</value>
+  </data>
+  <data name="Result_Mismatch" xml:space="preserve">
+    <value>Mismatch · {0}</value>
+  </data>
+  <data name="Result_NotFound" xml:space="preserve">
+    <value>Not found · {0}</value>
+  </data>
+  <data name="Result_Partial" xml:space="preserve">
+    <value>Partial match · {0}</value>
+  </data>
+  <data name="Result_Error" xml:space="preserve">
+    <value>Verification error · {0}</value>
+  </data>
+  <data name="Result_ErrorUnknown" xml:space="preserve">
+    <value>Verification error</value>
+  </data>
+  <data name="Result_SourceAccurateRip" xml:space="preserve">
+    <value>AccurateRip</value>
+  </data>
+  <data name="Result_SourceCtdb" xml:space="preserve">
+    <value>CTDB</value>
+  </data>
+  <data name="Result_StatusOk" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="Result_StatusPartial" xml:space="preserve">
+    <value>Partial match</value>
+  </data>
+  <data name="Result_StatusMismatch" xml:space="preserve">
+    <value>Mismatch</value>
+  </data>
+  <data name="Result_StatusNotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="Result_StatusNoData" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="Result_SummaryVerified" xml:space="preserve">
+    <value>Verified</value>
+  </data>
+  <data name="Result_SummaryPartial" xml:space="preserve">
+    <value>Partial match</value>
+  </data>
+  <data name="Result_SummaryMismatch" xml:space="preserve">
+    <value>Mismatch</value>
+  </data>
+  <data name="Result_SummaryNotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="Result_SummaryNoData" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="Batch_StatusLabel" xml:space="preserve">
+    <value>Status</value>
   </data>
   <data name="MainItemsReceived" xml:space="preserve">
     <value>{0} items received</value>
   </data>
   <data name="MainOpenSettings" xml:space="preserve">
     <value>Open Settings</value>
-  </data>
-  <data name="MainDegradedMode" xml:space="preserve">
-    <value>Degraded mode: CUETools is not configured. Only spectrum analysis is available.</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Settings</value>
@@ -323,9 +308,6 @@
   </data>
   <data name="SettingsLanguage" xml:space="preserve">
     <value>Language</value>
-  </data>
-  <data name="SettingsLogLevel" xml:space="preserve">
-    <value>Log level</value>
   </data>
   <data name="SettingsMusicBrainzUserAgent" xml:space="preserve">
     <value>MusicBrainz user agent</value>
@@ -360,18 +342,6 @@
   <data name="Batch_State_VerifyingCueTools" xml:space="preserve">
     <value>Verifying with CUETools</value>
   </data>
-  <data name="Batch_State_AnalyzingSpectrum" xml:space="preserve">
-    <value>Analyzing spectrum</value>
-  </data>
-  <data name="Batch_State_ReadingOriginSignals" xml:space="preserve">
-    <value>Reading origin signals</value>
-  </data>
-  <data name="Batch_State_VerifyingLog" xml:space="preserve">
-    <value>Verifying log CRC</value>
-  </data>
-  <data name="Batch_State_Classifying" xml:space="preserve">
-    <value>Classifying</value>
-  </data>
   <data name="Batch_State_Completed" xml:space="preserve">
     <value>Completed</value>
   </data>
@@ -387,32 +357,11 @@
   <data name="AlbumDetail_CueToolsCard" xml:space="preserve">
     <value>Database</value>
   </data>
-  <data name="AlbumDetail_AccurateRipVerified" xml:space="preserve">
-    <value>AccurateRip: verified</value>
-  </data>
-  <data name="AlbumDetail_AccurateRipNotFound" xml:space="preserve">
-    <value>Not found (CD is not indexed)</value>
-  </data>
-  <data name="AlbumDetail_AccurateRipInaccurate" xml:space="preserve">
-    <value>AccurateRip: mismatch</value>
-  </data>
-  <data name="AlbumDetail_AccurateRipUnprocessable" xml:space="preserve">
-    <value>AccurateRip: could not check</value>
-  </data>
   <data name="AlbumDetail_CtdbVerified" xml:space="preserve">
     <value>CTDB: {0} of {1} tracks verified</value>
   </data>
   <data name="AlbumDetail_CtdbVerifiedShort" xml:space="preserve">
-    <value>CTDB: verified</value>
-  </data>
-  <data name="AlbumDetail_CtdbNotFound" xml:space="preserve">
-    <value>CTDB: not found</value>
-  </data>
-  <data name="AlbumDetail_CtdbInaccurate" xml:space="preserve">
-    <value>CTDB: mismatch</value>
-  </data>
-  <data name="AlbumDetail_CtdbUnprocessable" xml:space="preserve">
-    <value>CTDB: could not check</value>
+    <value>CTDB: Verified</value>
   </data>
   <data name="AlbumDetail_Confidence" xml:space="preserve">
     <value>Confidence: {0} community matches</value>
@@ -423,17 +372,14 @@
   <data name="AlbumDetail_CtdbParity" xml:space="preserve">
     <value>CTDB backup: {0}</value>
   </data>
-  <data name="AlbumDetail_CtdbParityAvailable" xml:space="preserve">
-    <value>available</value>
-  </data>
-  <data name="AlbumDetail_CtdbParityUnavailable" xml:space="preserve">
-    <value>not available</value>
+  <data name="AlbumDetail_CtdbMatches" xml:space="preserve">
+    <value>{0}/{1} matches · CTDB backup: {2}</value>
   </data>
   <data name="AlbumDetail_CueOrigin" xml:space="preserve">
-    <value>Disc structure (CUE): {0}</value>
+    <value>CUE: {0}</value>
   </data>
   <data name="AlbumDetail_CueOriginWarning" xml:space="preserve">
-    <value>⚠️ Track alignment is approximate; database verification may not be exact.</value>
+    <value>Track markers may not be exact.</value>
   </data>
   <data name="AlbumDetail_DbPowerampVerified" xml:space="preserve">
     <value>Verified by dBPoweramp fingerprint in the file</value>
@@ -442,7 +388,7 @@
     <value>Parser warnings</value>
   </data>
   <data name="CueOrigin_Original" xml:space="preserve">
-    <value>Original</value>
+    <value>Found in source folder</value>
   </data>
   <data name="CueOrigin_Sanitized" xml:space="preserve">
     <value>Sanitized</value>
@@ -456,125 +402,14 @@
   <data name="CueOrigin_GeneratedFromTocLookup" xml:space="preserve">
     <value>Generated from TOC lookup</value>
   </data>
-  <data name="Classifier_CtdbVerifiedWithArMismatch" xml:space="preserve">
-    <value>CTDB validates the rip, but AccurateRip reports discrepancies.</value>
-  </data>
-  <data name="Classifier_DbPowerampAccurateWithArMismatch" xml:space="preserve">
-    <value>The dBPoweramp tag is accurate, but a live database reports discrepancies.</value>
-  </data>
-  <data name="AlbumDetail_SpectrumCard" xml:space="preserve">
-    <value>Spectrum of Frequencies</value>
-  </data>
-  <data name="Spectrum_AxisStart" xml:space="preserve">
-    <value>20 Hz</value>
-  </data>
-  <data name="Spectrum_AxisEnd" xml:space="preserve">
-    <value>22 kHz</value>
-  </data>
-  <data name="Spectrum_AxisEndFormat" xml:space="preserve">
-    <value>{0:0.#} kHz</value>
-  </data>
-  <data name="Spectrum_DbAxis" xml:space="preserve">
-    <value>dB</value>
-  </data>
-  <data name="Spectrum_ShowingAlbum" xml:space="preserve">
-    <value>Showing: Album average</value>
-  </data>
-  <data name="Spectrum_ShowingTrackFormat" xml:space="preserve">
-    <value>Showing: Track {0} - {1}</value>
-  </data>
-  <data name="Spectrum_CdReference" xml:space="preserve">
-    <value>22 kHz CD</value>
-  </data>
-  <data name="Spectrum_StreamingReference" xml:space="preserve">
-    <value>16 kHz streaming/MP3</value>
-  </data>
-  <data name="AlbumDetail_NyquistCutoff" xml:space="preserve">
-    <value>Maximum frequency: {0:F1} kHz (natural mastering cutoff)</value>
-  </data>
-  <data name="AlbumDetail_SpectrumUnavailable" xml:space="preserve">
-    <value>The audio could not be analyzed.</value>
-  </data>
-  <data name="AlbumDetail_NotDetected" xml:space="preserve">
-    <value>Not detected</value>
-  </data>
-  <data name="AlbumDetail_PossibleLossy" xml:space="preserve">
-    <value>Possible lossy compression</value>
-  </data>
-  <data name="AlbumDetail_FakeLossless" xml:space="preserve">
-    <value>Fake Lossless (MP3):</value>
-  </data>
-  <data name="AlbumDetail_MasteringFilter" xml:space="preserve">
-    <value>Mastering filter cutoff (not MP3).</value>
-  </data>
-  <data name="AlbumDetail_ShowAlbumSpectrum" xml:space="preserve">
-    <value>Show full album</value>
-  </data>
-  <data name="AlbumDetail_SpectrumSummary_Clean" xml:space="preserve">
-    <value>The spectrum reaches {0:F1} kHz; no codec cutoff is visible.</value>
-  </data>
-  <data name="AlbumDetail_SpectrumSummary_FakeLossless" xml:space="preserve">
-    <value>The audio cuts off at {0:F1} kHz. This is a typical lossy-transcode pattern.</value>
-  </data>
-  <data name="AlbumDetail_SpectrumSummary_MasterLimited" xml:space="preserve">
-    <value>The audio cuts off around {0:F1} kHz. This is common in streaming masters or AI music; it is not a CD, but it is not a converted MP3 either.</value>
-  </data>
-  <data name="AlbumDetail_SpectrumSummary_HiRes" xml:space="preserve">
-    <value>Hi-Res audio reaches {0:F1} kHz with a {1:F1} kHz Nyquist limit and {2} bits. It does not match a physical CD.</value>
-  </data>
-  <data name="AlbumDetail_SpectrumSummary_Streaming" xml:space="preserve">
-    <value>The audio cuts off at {0:F1} kHz and the source signals point to a streaming platform.</value>
-  </data>
-  <data name="AlbumDetail_SpectrumSummary_Ambiguous" xml:space="preserve">
-    <value>The audio cuts off at {0:F1} kHz, but there is not enough evidence to confirm whether it is a limited master or a transcode.</value>
-  </data>
   <data name="AlbumDetail_AlbumPath" xml:space="preserve">
     <value>Folder: {0}</value>
   </data>
   <data name="AlbumDetail_CuePath" xml:space="preserve">
     <value>CUE file: {0}</value>
   </data>
-  <data name="AlbumDetail_WorstTrackPath" xml:space="preserve">
-    <value>Lowest-cutoff track: {0}</value>
-  </data>
-  <data name="Spectrum_WorstTrack" xml:space="preserve">
-    <value>Lowest-cutoff track: {0}</value>
-  </data>
-  <data name="Calibration_UnknownOriginCategory" xml:space="preserve">
-    <value>Unknown origin category: {0}</value>
-  </data>
-  <data name="Calibration_FalsePositivesDetected" xml:space="preserve">
-    <value>Calibration rejected: {0} false positives detected</value>
-  </data>
-  <data name="AlbumDetail_OriginCard" xml:space="preserve">
-    <value>Source</value>
-  </data>
-  <data name="AlbumDetail_OriginNone" xml:space="preserve">
-    <value>No streaming platform metadata was found (Qobuz, Tidal).</value>
-  </data>
-  <data name="AlbumDetail_OriginStreaming" xml:space="preserve">
-    <value>Possible streaming signals detected (confidence: {0:P0}).</value>
-  </data>
-  <data name="AlbumDetail_OriginEvidenceHigh" xml:space="preserve">
-    <value>Streaming evidence: High</value>
-  </data>
-  <data name="AlbumDetail_OriginEvidenceMedium" xml:space="preserve">
-    <value>Streaming evidence: Medium</value>
-  </data>
-  <data name="AlbumDetail_OriginEvidenceLow" xml:space="preserve">
-    <value>Streaming evidence: Low</value>
-  </data>
-  <data name="AlbumDetail_OriginMetadataNote" xml:space="preserve">
-    <value>Metadata can be altered; this signal does not confirm the origin by itself.</value>
-  </data>
-  <data name="AlbumDetail_OriginPlatformIsrc" xml:space="preserve">
-    <value>Platform metadata detected (ISRC: {0})</value>
-  </data>
   <data name="AlbumDetail_TracksCard" xml:space="preserve">
     <value>Tracks</value>
-  </data>
-  <data name="AlbumDetail_TrackIncomplete" xml:space="preserve">
-    <value>Incomplete or corrupt track</value>
   </data>
   <data name="AlbumDetail_ColumnNumber" xml:space="preserve">
     <value>#</value>
@@ -585,137 +420,26 @@
   <data name="AlbumDetail_ColumnDuration" xml:space="preserve">
     <value>Duration</value>
   </data>
-  <data name="AlbumDetail_ColumnSpectrum" xml:space="preserve">
-    <value>Spectrum</value>
-  </data>
-  <data name="AlbumDetail_ColumnStatus" xml:space="preserve">
-    <value>Status</value>
-  </data>
-  <data name="AlbumDetail_TrackSpectrum" xml:space="preserve">
-    <value>{0:F1} kHz</value>
-  </data>
-  <data name="Track_StatusOk" xml:space="preserve">
-    <value>✅ OK</value>
-  </data>
-  <data name="Track_StatusIncomplete" xml:space="preserve">
-    <value>⚠️ Incomplete</value>
-  </data>
-  <data name="Track_StatusSpectrumLow" xml:space="preserve">
-    <value>⚠️ Low Spectrum</value>
-  </data>
-  <data name="Track_StatusUnknown" xml:space="preserve">
-    <value>—</value>
-  </data>
-  <data name="AlbumDetail_LogVerified" xml:space="preserve">
-    <value>Log: CRC verified in {0} of {1} tracks</value>
-  </data>
-  <data name="AlbumDetail_LogMismatch" xml:space="preserve">
-    <value>Log: CRC mismatch in {0} track(s)</value>
-  </data>
-  <data name="AlbumDetail_LogNoCrc" xml:space="preserve">
-    <value>Log found, but no track CRC could be compared</value>
-  </data>
-  <data name="AlbumDetail_LogDrive" xml:space="preserve">
-    <value>Drive: {0}</value>
-  </data>
   <data name="AlbumDetail_MetadataFallback" xml:space="preserve">
     <value>Some tags are missing. Folder and file names were used to complete the album metadata.</value>
   </data>
   <data name="AlbumDetail_MetadataMissing" xml:space="preserve">
     <value>Album metadata could not be read. Check the CUE sheet or the audio file names.</value>
   </data>
-  <data name="AlbumDetail_Distributor" xml:space="preserve">
-    <value>Platform: {0}</value>
-  </data>
   <data name="AlbumDetail_Diagnostics" xml:space="preserve">
-    <value>View technical details (Advanced)</value>
+    <value>Technical details</value>
   </data>
   <data name="AlbumDetail_VerifyAgain" xml:space="preserve">
     <value>Verify Again</value>
   </data>
   <data name="AlbumDetail_Close" xml:space="preserve">
-    <value>Close</value>
+    <value>Back to queue</value>
   </data>
   <data name="AlbumDetail_Verifying" xml:space="preserve">
     <value>Verifying with CUETools...</value>
   </data>
-  <data name="Report_JsonWritten" xml:space="preserve">
-    <value>JSON report written to {0}</value>
-  </data>
-  <data name="Report_MarkdownWritten" xml:space="preserve">
-    <value>Markdown report written to {0}</value>
-  </data>
-  <data name="Report_ExportMarkdown" xml:space="preserve">
-    <value>Export Markdown</value>
-  </data>
-  <data name="Report_ForceEnglish" xml:space="preserve">
-    <value>Force English</value>
-  </data>
-  <data name="Report_WriteFailed" xml:space="preserve">
-    <value>Could not write the report.</value>
-  </data>
-  <data name="Report_Title" xml:space="preserve">
-    <value>RipVerify report — {0} — {1}</value>
-  </data>
-  <data name="Report_VerifiedAt" xml:space="preserve">
-    <value>Verified at</value>
-  </data>
-  <data name="Report_FinalStatus" xml:space="preserve">
-    <value>Result</value>
-  </data>
-  <data name="Report_CueToolsSection" xml:space="preserve">
-    <value>Rip verification</value>
-  </data>
-  <data name="Report_SpectrumSection" xml:space="preserve">
-    <value>Audio quality</value>
-  </data>
-  <data name="Report_OriginSection" xml:space="preserve">
-    <value>Source</value>
-  </data>
-  <data name="Report_LogSection" xml:space="preserve">
-    <value>Rip log</value>
-  </data>
-  <data name="Report_LogResult" xml:space="preserve">
-    <value>Log verification</value>
-  </data>
-  <data name="Report_LogDrive" xml:space="preserve">
-    <value>Log drive</value>
-  </data>
-  <data name="Report_LogPath" xml:space="preserve">
-    <value>Log file</value>
-  </data>
-  <data name="Report_DiagnosticsSection" xml:space="preserve">
-    <value>Technical details (Advanced)</value>
-  </data>
-  <data name="Report_WarningsSection" xml:space="preserve">
-    <value>Warnings</value>
-  </data>
-  <data name="Report_Field" xml:space="preserve">
-    <value>Field</value>
-  </data>
-  <data name="Report_Value" xml:space="preserve">
-    <value>Value</value>
-  </data>
-  <data name="Report_AccurateRipStatus" xml:space="preserve">
-    <value>AccurateRip</value>
-  </data>
-  <data name="Report_CtdbStatus" xml:space="preserve">
-    <value>CTDB</value>
-  </data>
   <data name="Report_CtdbVerified" xml:space="preserve">
     <value>{0} of {1} tracks verified</value>
-  </data>
-  <data name="Report_CtdbVerifiedShort" xml:space="preserve">
-    <value>Verified</value>
-  </data>
-  <data name="Report_CtdbNotFound" xml:space="preserve">
-    <value>Not found</value>
-  </data>
-  <data name="Report_CtdbInaccurate" xml:space="preserve">
-    <value>Mismatch</value>
-  </data>
-  <data name="Report_CtdbUnprocessable" xml:space="preserve">
-    <value>Could not check</value>
   </data>
   <data name="Report_Confidence" xml:space="preserve">
     <value>Overall confidence</value>
@@ -730,52 +454,7 @@
     <value>CTDB backup</value>
   </data>
   <data name="Report_CueOrigin" xml:space="preserve">
-    <value>Disc structure</value>
-  </data>
-  <data name="Report_DbPoweramp" xml:space="preserve">
-    <value>dBPoweramp tag</value>
-  </data>
-  <data name="Report_NyquistCutoff" xml:space="preserve">
-    <value>Maximum frequency</value>
-  </data>
-  <data name="Report_AudioReaches" xml:space="preserve">
-    <value>{0:F1} kHz (natural mastering cutoff)</value>
-  </data>
-  <data name="Report_SpectrumVerdict" xml:space="preserve">
-    <value>Fake Lossless (MP3)</value>
-  </data>
-  <data name="Report_WorstTrack" xml:space="preserve">
-    <value>Lowest-cutoff track</value>
-  </data>
-  <data name="Report_OriginSummary" xml:space="preserve">
-    <value>Source</value>
-  </data>
-  <data name="Report_Distributor" xml:space="preserve">
-    <value>Platform</value>
-  </data>
-  <data name="Report_None" xml:space="preserve">
-    <value>None</value>
-  </data>
-  <data name="Report_Yes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="Report_No" xml:space="preserve">
-    <value>No</value>
-  </data>
-  <data name="Report_Footer" xml:space="preserve">
-    <value>Generated by RipVerify {0}</value>
-  </data>
-  <data name="Shortcut_Open" xml:space="preserve">
-    <value>Open (Ctrl+O)</value>
-  </data>
-  <data name="Shortcut_Settings" xml:space="preserve">
-    <value>Settings (Ctrl+,)</value>
-  </data>
-  <data name="Shortcut_Verify" xml:space="preserve">
-    <value>Verify again (F5)</value>
-  </data>
-  <data name="Shortcut_Back" xml:space="preserve">
-    <value>Back (Esc)</value>
+    <value>CUE</value>
   </data>
   <data name="Tooltip_OpenFolder" xml:space="preserve">
     <value>Open folder or files (Ctrl+O)</value>
@@ -798,21 +477,6 @@
   <data name="Tooltip_Back" xml:space="preserve">
     <value>Back to dashboard (Esc)</value>
   </data>
-  <data name="Tooltip_SaveSettings" xml:space="preserve">
-    <value>Save settings</value>
-  </data>
-  <data name="Tooltip_CancelSettings" xml:space="preserve">
-    <value>Discard changes</value>
-  </data>
-  <data name="Tooltip_ExportMarkdown" xml:space="preserve">
-    <value>Export a Markdown report</value>
-  </data>
-  <data name="Tooltip_ForceEnglish" xml:space="preserve">
-    <value>Write the Markdown report in English</value>
-  </data>
-  <data name="Tooltip_CloseDetail" xml:space="preserve">
-    <value>Close details (Esc)</value>
-  </data>
   <data name="Accessibility_BatchList" xml:space="preserve">
     <value>Batch results</value>
   </data>
@@ -821,75 +485,6 @@
   </data>
   <data name="ExecutableFiles" xml:space="preserve">
     <value>Executable files</value>
-  </data>
-  <data name="Scanner_NoPathsProvided" xml:space="preserve">
-    <value>No paths were provided.</value>
-  </data>
-  <data name="Scanner_NoAudioFound" xml:space="preserve">
-    <value>No audio files were found in the folder.</value>
-  </data>
-  <data name="Scanner_MultipleAlbumsInLooseFiles" xml:space="preserve">
-    <value>The dropped files appear to belong to more than one album.</value>
-  </data>
-  <data name="Scanner_SingleTrackLooseFile" xml:space="preserve">
-    <value>Only a single audio file was found; album detection may be incomplete.</value>
-  </data>
-  <data name="Scanner_MultipleCueSelected" xml:space="preserve">
-    <value>Multiple CUE files were found. The one that best matches the audio files was selected.</value>
-  </data>
-  <data name="CueFixer_SingleImageNoToc" xml:space="preserve">
-    <value>No CUE or TOC data is available for this single-image album.</value>
-  </data>
-  <data name="CueFixer_NoCueAndNoAlbum" xml:space="preserve">
-    <value>No CUE sheet or album metadata is available for this folder.</value>
-  </data>
-  <data name="CueFixer_GenerationFailed" xml:space="preserve">
-    <value>CUE generation failed: track durations are missing or invalid.</value>
-  </data>
-  <data name="CueFixer_NoCueAndNoAlbumError" xml:space="preserve">
-    <value>No CUE sheet and no album metadata available for this folder.</value>
-  </data>
-  <data name="CueFixer_UnusualStructure" xml:space="preserve">
-    <value>Unusual CUE structure. The audio may be valid, but the file could be problematic in other players.</value>
-  </data>
-  <data name="CueFixer_GeneratedFromToc" xml:space="preserve">
-    <value>The CUE was generated from the TOC.</value>
-  </data>
-  <data name="CueFixer_GeneratedFromDurations" xml:space="preserve">
-    <value>The CUE was generated from track durations.</value>
-  </data>
-  <data name="Batch_NoAlbumsFound" xml:space="preserve">
-    <value>No albums were found.</value>
-  </data>
-  <data name="Batch_CuePreparationFailed" xml:space="preserve">
-    <value>Failed to fix or generate the CUE.</value>
-  </data>
-  <data name="CueTools_VerifierNotFound" xml:space="preserve">
-    <value>CUETools verifier not found at the configured path: {0}</value>
-  </data>
-  <data name="CueTools_NoTracks" xml:space="preserve">
-    <value>The CUE sheet has no tracks to verify.</value>
-  </data>
-  <data name="CueTools_CuePathMissing" xml:space="preserve">
-    <value>The CUE source path is missing.</value>
-  </data>
-  <data name="CueTools_ExitCode" xml:space="preserve">
-    <value>CUETools exited with code {0}.</value>
-  </data>
-  <data name="Process_ExecutablePathEmpty" xml:space="preserve">
-    <value>The executable path is empty.</value>
-  </data>
-  <data name="Process_ExecutableNotFound" xml:space="preserve">
-    <value>Executable not found: {0}</value>
-  </data>
-  <data name="Process_StartFailed" xml:space="preserve">
-    <value>Failed to start the process.</value>
-  </data>
-  <data name="CueTools_VerificationFailed" xml:space="preserve">
-    <value>CUETools verification failed. Check the log for details.</value>
-  </data>
-  <data name="Batch_UnexpectedError" xml:space="preserve">
-    <value>Unexpected error during verification. Check the log for details.</value>
   </data>
   <data name="AlbumDetail_SampleDifferences" xml:space="preserve">
     <value>Sample differences</value>
@@ -906,20 +501,614 @@
   <data name="AlbumDetail_SampleSource" xml:space="preserve">
     <value>Source</value>
   </data>
-  <data name="AlbumDetail_EvidenceCard" xml:space="preserve">
-    <value>Evidence</value>
+  <data name="AlbumDetail_WarningsTitle" xml:space="preserve">
+    <value>Warnings</value>
   </data>
-  <data name="AlbumDetail_EvidenceNote" xml:space="preserve">
-    <value>Each item is a signal observed by RipVerify. The final verdict weighs them together; no single signal decides on its own.</value>
+  <data name="AlbumDetail_UnparsedTitle" xml:space="preserve">
+    <value>Unparsed analyzer lines</value>
   </data>
-  <data name="Report_EvidenceSection" xml:space="preserve">
-    <value>Evidence</value>
+  <data name="AlbumDetail_CtdbDiscTitle" xml:space="preserve">
+    <value>CTDB disc comparison</value>
   </data>
-  <data name="Report_EvidenceItem" xml:space="preserve">
-    <value>Evidence</value>
+  <data name="AlbumDetail_CtdbDiscId" xml:space="preserve">
+    <value>CTDB {0}</value>
   </data>
-  <data name="Report_EvidenceStrength" xml:space="preserve">
-    <value>Strength</value>
+  <data name="AlbumDetail_CtdbDiscSamples" xml:space="preserve">
+    <value>{0} samples</value>
+  </data>
+  <data name="AlbumDetail_MoreRanges" xml:space="preserve">
+    <value>{0} (+{1} more)</value>
+  </data>
+  <data name="AlbumDetail_ColumnAccurateRip" xml:space="preserve">
+    <value>AccurateRip</value>
+  </data>
+  <data name="AlbumDetail_ColumnCtdb" xml:space="preserve">
+    <value>CTDB</value>
+  </data>
+  <data name="AlbumDetail_ColumnPeak" xml:space="preserve">
+    <value>Peak</value>
+  </data>
+  <data name="AlbumDetail_ColumnCrc32" xml:space="preserve">
+    <value>CRC32</value>
+  </data>
+  <data name="AlbumDetail_TabTracks" xml:space="preserve">
+    <value>Tracks</value>
+  </data>
+  <data name="AlbumDetail_TabOffsets" xml:space="preserve">
+    <value>Offsets &amp; hashes</value>
+  </data>
+  <data name="AlbumDetail_TabLog" xml:space="preserve">
+    <value>Analyzer log</value>
+  </data>
+  <data name="AlbumDetail_DiscCrcTitle" xml:space="preserve">
+    <value>Disc CRC32</value>
+  </data>
+  <data name="AlbumDetail_CueWarningsCount" xml:space="preserve">
+    <value>{0} CUE warnings</value>
+  </data>
+  <data name="AlbumDetail_CueNoWarnings" xml:space="preserve">
+    <value>No CUE warnings</value>
+  </data>
+  <data name="AlbumDetail_CardMatches" xml:space="preserve">
+    <value>{0}/{1} tracks</value>
+  </data>
+  <data name="AlbumDetail_CardMatchesValue" xml:space="preserve">
+    <value>{0}/{1}</value>
+  </data>
+  <data name="AlbumDetail_LabelStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="AlbumDetail_LabelTracks" xml:space="preserve">
+    <value>Tracks</value>
+  </data>
+  <data name="AlbumDetail_LabelConfidence" xml:space="preserve">
+    <value>Confidence</value>
+  </data>
+  <data name="AlbumDetail_LabelOrigin" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="AlbumDetail_LabelCrc32" xml:space="preserve">
+    <value>CRC32</value>
+  </data>
+  <data name="AlbumDetail_LabelWithoutNull" xml:space="preserve">
+    <value>W/O NULL</value>
+  </data>
+  <data name="AlbumDetail_NoDataValue" xml:space="preserve">
+    <value>--</value>
+  </data>
+  <data name="AlbumDetail_CoverToolTip" xml:space="preserve">
+    <value>Cover: {0}</value>
+  </data>
+  <data name="AlbumDetail_NoCoverToolTip" xml:space="preserve">
+    <value>No cover art</value>
+  </data>
+  <data name="AlbumDetail_ToolTipAccurateRipId" xml:space="preserve">
+    <value>ID: {0}</value>
+  </data>
+  <data name="AlbumDetail_ToolTipCtdbId" xml:space="preserve">
+    <value>TOCID: {0}</value>
+  </data>
+  <data name="AlbumDetail_ToolTipLogCrc" xml:space="preserve">
+    <value>LOG CRC: {0}</value>
+  </data>
+  <data name="AlbumDetail_LogCrcTrack" xml:space="preserve">
+    <value>Track {0}: {1}</value>
+  </data>
+  <data name="AlbumDetail_LogCrcCount" xml:space="preserve">
+    <value>{0} tracks</value>
+  </data>
+  <data name="AlbumDetail_NotInDatabase" xml:space="preserve">
+    <value>Not in DB</value>
+  </data>
+  <data name="AlbumDetail_AccurateRipIdSecondary" xml:space="preserve">
+    <value>AccurateRip ID {0}</value>
+  </data>
+  <data name="AlbumDetail_CtdbTocIdSecondary" xml:space="preserve">
+    <value>CTDB TOCID {0}</value>
+  </data>
+  <data name="AlbumDetail_CueDiscCard" xml:space="preserve">
+    <value>CUE / Disc</value>
+  </data>
+  <data name="AlbumDetail_CtdbIdSecondary" xml:space="preserve">
+    <value>CTDB {0}</value>
+  </data>
+  <data name="AlbumDetail_DiscCrcSecondary" xml:space="preserve">
+    <value>CRC32 {0} · W/O NULL {1}</value>
+  </data>
+  <data name="AlbumDetail_CtdbDiscWarning" xml:space="preserve">
+    <value>CTDB {0}: {1} @ {2}</value>
+  </data>
+  <data name="AlbumDetail_MoreOffsets" xml:space="preserve">
+    <value> (+{0} more)</value>
+  </data>
+  <data name="AlbumDetail_NoOffsetData" xml:space="preserve">
+    <value>No read-offset attempts were found in the analyzer log.</value>
+  </data>
+  <data name="AlbumDetail_NoLogData" xml:space="preserve">
+    <value>The analyzer log was not available.</value>
+  </data>
+  <data name="AlbumDetail_TrackDifferenceLabel" xml:space="preserve">
+    <value>Sample differences</value>
+  </data>
+  <data name="AlbumDetail_TrackHashesLabel" xml:space="preserve">
+    <value>Hashes</value>
+  </data>
+  <data name="AlbumDetail_TrackOffsetsLabel" xml:space="preserve">
+    <value>Offsets</value>
+  </data>
+  <data name="AlbumDetail_HashArDetail" xml:space="preserve">
+    <value>AccurateRip V1 {0} | V2 {1}</value>
+  </data>
+  <data name="AlbumDetail_HashCrcDetail" xml:space="preserve">
+    <value>CRC32 {0} | without NULL {1}</value>
+  </data>
+  <data name="AlbumDetail_HashLogCrc" xml:space="preserve">
+    <value>LOG CRC32 {0}</value>
+  </data>
+  <data name="AlbumDetail_OffsetColumn" xml:space="preserve">
+    <value>Offset</value>
+  </data>
+  <data name="AlbumDetail_MatchesColumn" xml:space="preserve">
+    <value>Match</value>
+  </data>
+  <data name="AlbumDetail_MismatchesColumn" xml:space="preserve">
+    <value>Differ</value>
+  </data>
+  <data name="AlbumDetail_OffsetSummaryColumn" xml:space="preserve">
+    <value>Tracks that differ</value>
+  </data>
+  <data name="AlbumDetail_TrackEvidence" xml:space="preserve">
+    <value>{0} ({1}+{2}/{3})</value>
+  </data>
+  <data name="AlbumDetail_TrackConfidence" xml:space="preserve">
+    <value>{0} ({1}/{2})</value>
+  </data>
+  <data name="AlbumDetail_TrackDetailSamples" xml:space="preserve">
+    <value>{0} samples @ {1}</value>
+  </data>
+  <data name="AlbumDetail_TrackDetailAlternative" xml:space="preserve">
+    <value>or {0} samples @ {1}</value>
+  </data>
+  <data name="AlbumDetail_LogTitle" xml:space="preserve">
+    <value>View full CUETools log</value>
+  </data>
+  <data name="AlbumDetail_CopyLog" xml:space="preserve">
+    <value>Copy log</value>
+  </data>
+  <data name="AlbumDetail_HeaderUnknownWarnings" xml:space="preserve">
+    <value>{0} analyzer lines could not be interpreted</value>
+  </data>
+  <data name="Report_AccurateRip" xml:space="preserve">
+    <value>AccurateRip</value>
+  </data>
+  <data name="Report_Ctdb" xml:space="preserve">
+    <value>CTDB</value>
+  </data>
+  <data name="Unit_count" xml:space="preserve">
+    <value>tracks</value>
+  </data>
+  <data name="AccurateRip_AccuratelyRipped" xml:space="preserve">
+    <value>Accurately ripped</value>
+  </data>
+  <data name="AccurateRip_NotFound" xml:space="preserve">
+    <value>Not found in AccurateRip</value>
+  </data>
+  <data name="AccurateRip_Inaccurate" xml:space="preserve">
+    <value>Mismatch</value>
+  </data>
+  <data name="AccurateRip_Unprocessable" xml:space="preserve">
+    <value>Not processed</value>
+  </data>
+  <data name="Ctdb_AccuratelyRipped" xml:space="preserve">
+    <value>CTDB match</value>
+  </data>
+  <data name="Ctdb_NotFound" xml:space="preserve">
+    <value>Not found in CTDB</value>
+  </data>
+  <data name="Ctdb_Inaccurate" xml:space="preserve">
+    <value>Mismatch</value>
+  </data>
+  <data name="Ctdb_Unprocessable" xml:space="preserve">
+    <value>Not processed</value>
+  </data>
+  <data name="Scanner_CueReferencedFileMissing" xml:space="preserve">
+    <value>CUE references a missing file: {0}</value>
+  </data>
+  <data name="Scanner_CueNoFileReferences" xml:space="preserve">
+    <value>CUE has no FILE entries to verify.</value>
+  </data>
+  <data name="CueFixer_PreflightMissingFile" xml:space="preserve">
+    <value>Referenced audio file not found: {0}</value>
+  </data>
+  <data name="CueFixer_PreflightTrackOrder" xml:space="preserve">
+    <value>CUE track order is not sequential or contains duplicates.</value>
+  </data>
+  <data name="CueFixer_PreflightTrackCountMismatch" xml:space="preserve">
+    <value>CUE track count ({0}) does not match available audio files ({1}).</value>
+  </data>
+  <data name="CueFixer_PreflightDurationCoverage" xml:space="preserve">
+    <value>Track durations/order may not cover the audio consistently; verify the CUE and files.</value>
+  </data>
+  <data name="AlbumDetail_HeaderVerified" xml:space="preserve">
+    <value>Database verification matched.</value>
+  </data>
+  <data name="AlbumDetail_HeaderMismatch" xml:space="preserve">
+    <value>Database verification found differences.</value>
+  </data>
+  <data name="AlbumDetail_HeaderNotFound" xml:space="preserve">
+    <value>No database match for this disc layout.</value>
+  </data>
+  <data name="AlbumDetail_HeaderNoData" xml:space="preserve">
+    <value>No comparison data available.</value>
+  </data>
+  <data name="AlbumDetail_HeaderCriticalWarnings" xml:space="preserve">
+    <value>Differences found in {0} analyzer lines</value>
+  </data>
+  <data name="AlbumDetail_HeaderCueWarnings" xml:space="preserve">
+    <value>CUE has {0} warnings; see technical details</value>
+  </data>
+  <data name="AlbumDetail_HeaderSampleDifferences" xml:space="preserve">
+    <value>{0} sample differences found</value>
+  </data>
+  <data name="AlbumDetail_HeaderCueGenerated" xml:space="preserve">
+    <value>Track markers may not be exact.</value>
+  </data>
+  <data name="AlbumDetail_HeaderMetadataFallback" xml:space="preserve">
+    <value>Metadata used; database comparison may be limited</value>
+  </data>
+  <data name="AlbumDetail_ExplanationTitle" xml:space="preserve">
+    <value>What this means</value>
+  </data>
+  <data name="AlbumDetail_NextStepsTitle" xml:space="preserve">
+    <value>Next steps</value>
+  </data>
+  <data name="AlbumDetail_Explain_NotFound" xml:space="preserve">
+    <value>No matching entry was found in AccurateRip/CTDB for this disc layout.</value>
+  </data>
+  <data name="AlbumDetail_Explain_NotFoundCause" xml:space="preserve">
+    <value>Possible causes: pressing/mastering not in database, or track boundaries/CUE do not match a known submission.</value>
+  </data>
+  <data name="AlbumDetail_Explain_NotFoundNext" xml:space="preserve">
+    <value>Confirm the CUE and track order/files are correct for this release and compare with a known-good source if available.</value>
+  </data>
+  <data name="AlbumDetail_Explain_Mismatch" xml:space="preserve">
+    <value>Database verification reported differences for this rip.</value>
+  </data>
+  <data name="AlbumDetail_Explain_MismatchCause" xml:space="preserve">
+    <value>Possible causes: wrong drive read offset, different pressing/mastering, damaged source/rip, or incorrect track boundaries.</value>
+  </data>
+  <data name="AlbumDetail_Explain_MismatchNext" xml:space="preserve">
+    <value>Check drive offset and sample differences, verify the correct CUE/files, and re-rip or compare against the source if needed.</value>
+  </data>
+  <data name="AlbumDetail_Explain_Unprocessable" xml:space="preserve">
+    <value>Verification could not be completed with the available information.</value>
+  </data>
+  <data name="AlbumDetail_Explain_UnprocessableCause" xml:space="preserve">
+    <value>Possible causes: CUETools not configured or unavailable, missing/unreadable files, or an invalid/incomplete CUE.</value>
+  </data>
+  <data name="AlbumDetail_Explain_UnprocessableNext" xml:space="preserve">
+    <value>Check CUETools settings, ensure referenced files exist and are readable, and review preflight warnings.</value>
+  </data>
+  <data name="AlbumDetail_Explain_Offset" xml:space="preserve">
+    <value>Reported drive/read offset: {0}. A mismatched offset can shift samples and cause mismatches.</value>
+  </data>
+  <data name="AlbumDetail_Explain_Confidence" xml:space="preserve">
+    <value>Confidence reflects how many database submissions matched; low or absent confidence means limited comparison evidence.</value>
+  </data>
+  <data name="AlbumDetail_CtdbParityAvailable" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="AlbumDetail_CtdbParityUnavailable" xml:space="preserve">
+    <value>Not available</value>
+  </data>
+  <data name="CueFixer_UnusualStructure" xml:space="preserve">
+    <value>CUE structure looks unusual; verify tracks and referenced files.</value>
+  </data>
+  <data name="Scanner_MultipleCueSelected" xml:space="preserve">
+    <value>Multiple CUE sheets found; the best match was selected.</value>
+  </data>
+  <data name="Scanner_NoAudioFound" xml:space="preserve">
+    <value>No supported audio files were found.</value>
+  </data>
+  <data name="Scanner_SingleTrackLooseFile" xml:space="preserve">
+    <value>Single loose audio file added; verification may be limited without a full album CUE.</value>
+  </data>
+  <data name="Scanner_MultipleAlbumsInLooseFiles" xml:space="preserve">
+    <value>Files appear to belong to different albums or could not be grouped reliably.</value>
+  </data>
+  <data name="CueFixer_SingleImageNoToc" xml:space="preserve">
+    <value>Single image without TOC information; CUE generation may be unreliable.</value>
+  </data>
+  <data name="CueFixer_NoCueAndNoAlbum" xml:space="preserve">
+    <value>No CUE sheet or album metadata was found for this input.</value>
+  </data>
+  <data name="CueFixer_GeneratedFromToc" xml:space="preserve">
+    <value>CUE generated from TOC lookup.</value>
+  </data>
+  <data name="CueFixer_GeneratedFromDurations" xml:space="preserve">
+    <value>CUE generated from available metadata/durations.</value>
+  </data>
+  <data name="CueTools_NotConfigured" xml:space="preserve">
+    <value>CUETools is not configured. Set the path in Settings.</value>
+  </data>
+  <data name="CueTools_NoTracks" xml:space="preserve">
+    <value>The CUE sheet has no tracks to verify.</value>
+  </data>
+  <data name="CueTools_CuePathMissing" xml:space="preserve">
+    <value>CUE source path is missing.</value>
+  </data>
+  <data name="CueTools_VerifierNotFound" xml:space="preserve">
+    <value>CUETools verifier not found at the configured path: {0}</value>
+  </data>
+  <data name="CueTools_ExitCode" xml:space="preserve">
+    <value>CUETools exited with code {0}</value>
+  </data>
+  <data name="CueTools_VerificationFailed" xml:space="preserve">
+    <value>CUETools verification failed.</value>
+  </data>
+  <data name="Batch_NoAlbumsFound" xml:space="preserve">
+    <value>No verifiable album content was found.</value>
+  </data>
+  <data name="Batch_CuePreparationFailed" xml:space="preserve">
+    <value>Failed to prepare or generate a CUE sheet.</value>
+  </data>
+  <data name="Batch_UnexpectedError" xml:space="preserve">
+    <value>An unexpected error occurred while processing this item.</value>
+  </data>
+  <data name="Process_ExecutableNotFound" xml:space="preserve">
+    <value>Executable not found: {0}</value>
+  </data>
+  <data name="Process_ExecutablePathEmpty" xml:space="preserve">
+    <value>Executable path is empty.</value>
+  </data>
+  <data name="Process_StartFailed" xml:space="preserve">
+    <value>Failed to start process.</value>
+  </data>
+  <data name="CueFixer_PreflightExceedsCdCapacity" xml:space="preserve">
+    <value>Content exceeds standard CD capacity ({0} min, {1} tracks). If tracks are numbered continuously for a multi-disc set, split them by disc/edition before verifying.</value>
+  </data>
+  <data name="CueFixer_PreflightTooLargeForVerification" xml:space="preserve">
+    <value>Too large for a single CD ({0} min, {1} tracks). Split into one folder per disc.</value>
+  </data>
+  <data name="CueTools_InvalidStride" xml:space="preserve">
+    <value>CUETools reported an invalid stride. This can happen with very large or multi-disc cuesheets; split the release into separate discs/folders and verify each disc.</value>
+  </data>
+  <data name="Mode_Verification" xml:space="preserve">
+    <value>Verification</value>
+  </data>
+  <data name="Mode_Spectrum" xml:space="preserve">
+    <value>Spectrum</value>
+  </data>
+  <data name="Spectrum_Title" xml:space="preserve">
+    <value>Spectrum</value>
+  </data>
+  <data name="Spectrum_DropTitle" xml:space="preserve">
+    <value>Audio spectrum</value>
+  </data>
+  <data name="Spectrum_FileName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Spectrum_MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="Spectrum_ExportImage" xml:space="preserve">
+    <value>Copy image</value>
+  </data>
+  <data name="Spectrum_CopyImage" xml:space="preserve">
+    <value>Copy image</value>
+  </data>
+  <data name="Spectrum_SaveImage" xml:space="preserve">
+    <value>Save image...</value>
+  </data>
+  <data name="Spectrum_FftWindow" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="Spectrum_Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Spectrum_ChannelMix" xml:space="preserve">
+    <value>Mix</value>
+  </data>
+  <data name="Spectrum_ChannelLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="Spectrum_ChannelRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="Spectrum_ChannelMixShort" xml:space="preserve">
+    <value>Mix</value>
+  </data>
+  <data name="Spectrum_ChannelLeftShort" xml:space="preserve">
+    <value>L</value>
+  </data>
+  <data name="Spectrum_ChannelRightShort" xml:space="preserve">
+    <value>R</value>
+  </data>
+  <data name="Spectrum_DropSubtitle" xml:space="preserve">
+    <value>Open an audio file or drop it on the spectrogram area</value>
+  </data>
+  <data name="Spectrum_EmptyHint" xml:space="preserve">
+    <value>Drag and drop here</value>
+  </data>
+  <data name="Spectrum_EmptyFormats" xml:space="preserve">
+    <value>FLAC, WAV, APE, WV, MP3, M4A, AAC, OGG, Opus, WebM, WebA</value>
+  </data>
+  <data name="Spectrum_OpenFile" xml:space="preserve">
+    <value>Open file</value>
+  </data>
+  <data name="Spectrum_OpenFileTooltip" xml:space="preserve">
+    <value>Choose an audio file to analyze</value>
+  </data>
+  <data name="Spectrum_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Spectrum_CancelTooltip" xml:space="preserve">
+    <value>Cancel analysis</value>
+  </data>
+  <data name="Spectrum_FftWindowTooltip" xml:space="preserve">
+    <value>W: FFT window size (samples). Larger = better frequency detail; smaller = better time detail.</value>
+  </data>
+  <data name="Spectrum_WindowFunctionTooltip" xml:space="preserve">
+    <value>F: Window function applied before FFT (Hann).</value>
+  </data>
+  <data name="Spectrum_ChannelTooltip" xml:space="preserve">
+    <value>C: Channel to analyze (Mix, Left, or Right).</value>
+  </data>
+  <data name="Spectrum_RangeTooltip" xml:space="preserve">
+    <value>R: Dynamic range floor in dBFS (maximum is 0 dBFS). Lower values show quieter details.</value>
+  </data>
+  <data name="Spectrum_GammaTooltip" xml:space="preserve">
+    <value>γ: Color brightness curve. Lower = brighter low levels; higher = darker low levels.</value>
+  </data>
+  <data name="Spectrum_Codec" xml:space="preserve">
+    <value>Codec</value>
+  </data>
+  <data name="Spectrum_SampleRate" xml:space="preserve">
+    <value>Sample rate</value>
+  </data>
+  <data name="Spectrum_BitDepth" xml:space="preserve">
+    <value>Bit depth</value>
+  </data>
+  <data name="Spectrum_Bitrate" xml:space="preserve">
+    <value>Bitrate</value>
+  </data>
+  <data name="Spectrum_Channels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="Spectrum_Duration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="Spectrum_Frequency" xml:space="preserve">
+    <value>Frequency</value>
+  </data>
+  <data name="Spectrum_Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Spectrum_Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Spectrum_Analyzing" xml:space="preserve">
+    <value>Analyzing spectrum...</value>
+  </data>
+  <data name="Spectrum_ErrorFileNotFound" xml:space="preserve">
+    <value>Audio file not found.</value>
+  </data>
+  <data name="Spectrum_ErrorUnsupportedOrUnreadable" xml:space="preserve">
+    <value>Unsupported or unreadable audio file.</value>
+  </data>
+  <data name="Spectrum_ErrorDecodeFailed" xml:space="preserve">
+    <value>Could not decode audio for spectrum analysis.</value>
+  </data>
+  <data name="Spectrum_ErrorAnalysisFailed" xml:space="preserve">
+    <value>Spectrum analysis failed.</value>
+  </data>
+  <data name="Spectrum_Cancelled" xml:space="preserve">
+    <value>Analysis cancelled.</value>
+  </data>
+  <data name="Spectrum_Mono" xml:space="preserve">
+    <value>Mono</value>
+  </data>
+  <data name="Spectrum_Stereo" xml:space="preserve">
+    <value>Stereo</value>
+  </data>
+  <data name="Spectrum_FftParams" xml:space="preserve">
+    <value>FFT parameters</value>
+  </data>
+  <data name="Spectrum_FftParamsFormat" xml:space="preserve">
+    <value>{0}: W:{1} · F:{2} · C:{3}</value>
+  </data>
+  <data name="Parser_Cancelled" xml:space="preserve">
+    <value>Verification was cancelled.</value>
+  </data>
+  <data name="Parser_TimedOut" xml:space="preserve">
+    <value>Verification timed out.</value>
+  </data>
+  <data name="Parser_ExitCodeNonZero" xml:space="preserve">
+    <value>CUETools exited with code {0}.</value>
+  </data>
+  <data name="Parser_StatusNotDetected" xml:space="preserve">
+    <value>Could not detect AccurateRip status.</value>
+  </data>
+  <data name="Status_VerifiedCdRip" xml:space="preserve">
+    <value>Verified Original CD</value>
+  </data>
+  <data name="Status_VerifiedWithWarnings" xml:space="preserve">
+    <value>Verified with Warnings</value>
+  </data>
+  <data name="Status_AuthenticRipWithLog" xml:space="preserve">
+    <value>Authentic Rip with Log</value>
+  </data>
+  <data name="Status_LikelyStreaming" xml:space="preserve">
+    <value>Streaming Lossless</value>
+  </data>
+  <data name="Status_LikelyStreaming_HiRes" xml:space="preserve">
+    <value>Platform Lossless (Hi-Res 24-bit)</value>
+  </data>
+  <data name="Status_LikelyStreaming_MasterLimited" xml:space="preserve">
+    <value>Platform Lossless (Master Limited)</value>
+  </data>
+  <data name="Status_UndeterminedLossless_MasterLimited" xml:space="preserve">
+    <value>Undetermined Source Lossless (Master Limited / Natural Rolloff)</value>
+  </data>
+  <data name="Status_UndeterminedLossless" xml:space="preserve">
+    <value>Undetermined Source Lossless</value>
+  </data>
+  <data name="Status_FakeLossless" xml:space="preserve">
+    <value>Fake Lossless (Transcode)</value>
+  </data>
+  <data name="Status_Unprocessable" xml:space="preserve">
+    <value>Read Error</value>
+  </data>
+  <data name="Status_VerifiedCdRip_Description" xml:space="preserve">
+    <value>This file matches the original CD bit for bit.</value>
+  </data>
+  <data name="Status_VerifiedWithWarnings_Description" xml:space="preserve">
+    <value>Validated by CTDB, but AccurateRip detected discrepancies. The file may have minor errors.</value>
+  </data>
+  <data name="Status_AuthenticRipWithLog_Description" xml:space="preserve">
+    <value>The audio CRC matches an EAC/dBpoweramp log and a physical drive was detected.</value>
+  </data>
+  <data name="Status_LikelyStreaming_Description" xml:space="preserve">
+    <value>The audio appears to come from a streaming platform.</value>
+  </data>
+  <data name="Status_LikelyStreaming_HiRes_Description" xml:space="preserve">
+    <value>Hi-Res lossless with no match in CD databases. Consistent with a 24-bit platform master.</value>
+  </data>
+  <data name="Status_LikelyStreaming_MasterLimited_Description" xml:space="preserve">
+    <value>Lossless with treble-limited master, platform metadata, or blocky spectrum. Not a CD, nor a transcode.</value>
+  </data>
+  <data name="Status_UndeterminedLossless_MasterLimited_Description" xml:space="preserve">
+    <value>Lossless with limited master or natural high-frequency rolloff, without platform metadata. Not a CD, nor a transcode.</value>
+  </data>
+  <data name="Status_UndeterminedLossless_Description" xml:space="preserve">
+    <value>Could not determine the exact origin of the audio.</value>
+  </data>
+  <data name="Status_FakeLossless_Description" xml:space="preserve">
+    <value>The file claims to be lossless, but lost information.</value>
+  </data>
+  <data name="Status_Unprocessable_Description" xml:space="preserve">
+    <value>Could not read or analyze the file.</value>
+  </data>
+  <data name="Batch_State_AnalyzingSpectrum" xml:space="preserve">
+    <value>Analyzing spectrum</value>
+  </data>
+  <data name="Batch_State_ReadingOriginSignals" xml:space="preserve">
+    <value>Reading origin signals</value>
+  </data>
+  <data name="Batch_State_VerifyingLog" xml:space="preserve">
+    <value>Verifying log CRC</value>
+  </data>
+  <data name="Batch_State_Classifying" xml:space="preserve">
+    <value>Classifying</value>
+  </data>
+  <data name="Scanner_NoPathsProvided" xml:space="preserve">
+    <value>No paths were provided.</value>
+  </data>
+  <data name="CueFixer_GenerationFailed" xml:space="preserve">
+    <value>Failed to generate CUE: track durations are missing or invalid.</value>
+  </data>
+  <data name="CueFixer_NoCueAndNoAlbumError" xml:space="preserve">
+    <value>No CUE sheet or album metadata is available for this folder.</value>
   </data>
   <data name="Evidence_Container" xml:space="preserve">
     <value>Lossless container ({0})</value>
@@ -928,7 +1117,7 @@
     <value>PCM audio ({0})</value>
   </data>
   <data name="Evidence_DatabaseUnavailable" xml:space="preserve">
-    <value>AccurateRip/CTDB not available</value>
+    <value>AccurateRip/CTDB unavailable</value>
   </data>
   <data name="Evidence_AccurateRipVerified" xml:space="preserve">
     <value>AccurateRip verified (confidence {0})</value>
@@ -949,7 +1138,7 @@
     <value>CTDB: mismatch</value>
   </data>
   <data name="Evidence_DbPowerampAccurate" xml:space="preserve">
-    <value>dBpoweramp tag reports an accurate rip</value>
+    <value>dBpoweramp tag indicates accurate rip</value>
   </data>
   <data name="Evidence_DbPowerampResult" xml:space="preserve">
     <value>dBpoweramp: {0}</value>
@@ -958,13 +1147,13 @@
     <value>Rip log CRC verified ({0} tracks)</value>
   </data>
   <data name="Evidence_LogMismatch" xml:space="preserve">
-    <value>Rip log mismatch in {0} track(s)</value>
+    <value>Rip log mismatch on {0} track(s)</value>
   </data>
   <data name="Evidence_LogNoCrc" xml:space="preserve">
     <value>Rip log without CRC comparison</value>
   </data>
   <data name="Evidence_LogVirtualDrive" xml:space="preserve">
-    <value>Rip log came from a virtual drive</value>
+    <value>Rip log comes from a virtual drive</value>
   </data>
   <data name="Evidence_CueOriginOriginal" xml:space="preserve">
     <value>CUE file is original</value>
@@ -979,19 +1168,19 @@
     <value>Digital distributor: {0}</value>
   </data>
   <data name="Evidence_StreamingTags" xml:space="preserve">
-    <value>Streaming-only metadata tags</value>
+    <value>Streaming-specific tags</value>
   </data>
   <data name="Evidence_StreamingConfidence" xml:space="preserve">
     <value>Streaming metadata confidence {0}</value>
   </data>
   <data name="Evidence_SpectrumUnavailable" xml:space="preserve">
-    <value>Spectrum not available</value>
+    <value>Spectrum unavailable</value>
   </data>
   <data name="Evidence_CutoffBelow15" xml:space="preserve">
     <value>Audio cutoff at {0} kHz (below 15 kHz)</value>
   </data>
   <data name="Evidence_CutoffLimited" xml:space="preserve">
-    <value>Audio cutoff at {0} kHz (limited high end)</value>
+    <value>Audio cutoff at {0} kHz (high end limited)</value>
   </data>
   <data name="Evidence_CutoffFull" xml:space="preserve">
     <value>Audio reaches {0} kHz</value>
@@ -1000,7 +1189,7 @@
     <value>Codec brickwall shape detected</value>
   </data>
   <data name="Evidence_SpectrumMasterLimited" xml:space="preserve">
-    <value>Master-limited high-frequency rolloff</value>
+    <value>High-frequency mastering rolloff</value>
   </data>
   <data name="Evidence_SpectrumNaturalRolloff" xml:space="preserve">
     <value>Natural high-frequency rolloff</value>
@@ -1009,30 +1198,63 @@
     <value>Full-spectrum lossless shape</value>
   </data>
   <data name="Evidence_SpectrumBrickwallSuspected" xml:space="preserve">
-    <value>Brickwall suspected without a shape classification</value>
+    <value>Suspected brickwall without shape classification</value>
   </data>
   <data name="Evidence_SpectrumWall" xml:space="preserve">
     <value>Steep spectral wall ({0} dB/kHz)</value>
   </data>
   <data name="Evidence_SpectrumConsensusBrickwall" xml:space="preserve">
-    <value>Brickwall consensus in {0} tracks</value>
+    <value>Brickwall consensus across {0} tracks</value>
   </data>
   <data name="Evidence_SpectrumConsensusLimited" xml:space="preserve">
-    <value>Limited/rolloff consensus in {0} tracks</value>
+    <value>Limited rolloff consensus across {0} tracks</value>
   </data>
   <data name="Evidence_SpectrumBlocky" xml:space="preserve">
-    <value>Blocky (stepped) spectrum</value>
+    <value>Blocky spectrum</value>
   </data>
-  <data name="EvidenceStrength_Strong" xml:space="preserve">
-    <value>Strong</value>
+  <data name="Spectrum_ImageCopied" xml:space="preserve">
+    <value>Image copied</value>
   </data>
-  <data name="EvidenceStrength_Moderate" xml:space="preserve">
-    <value>Moderate</value>
+  <data name="Spectrum_CopyImageFailed" xml:space="preserve">
+    <value>Could not copy image</value>
   </data>
-  <data name="EvidenceStrength_Weak" xml:space="preserve">
-    <value>Weak</value>
+  <data name="Spectrum_ImageSaved" xml:space="preserve">
+    <value>Image saved</value>
   </data>
-  <data name="EvidenceStrength_Contextual" xml:space="preserve">
-    <value>Contextual</value>
+  <data name="Spectrum_SaveImageFailed" xml:space="preserve">
+    <value>Could not save image</value>
+  </data>
+  <data name="AlbumDetail_Extra" xml:space="preserve">
+    <value>Extra</value>
+  </data>
+  <data name="AlbumDetail_ExtraPregap" xml:space="preserve">
+    <value>Pregap (mm:ss:ff)</value>
+  </data>
+  <data name="AlbumDetail_ExtraDataTrack" xml:space="preserve">
+    <value>Data track length (mm:ss:ff)</value>
+  </data>
+  <data name="AlbumDetail_ExtraOffset" xml:space="preserve">
+    <value>Offset (samples)</value>
+  </data>
+  <data name="AlbumDetail_ExtraHint" xml:space="preserve">
+    <value>Temporary overrides for this verification only. Leave at 00:00:00 or 0 to disable.</value>
+  </data>
+  <data name="AlbumDetail_ExtraInvalid" xml:space="preserve">
+    <value>Use mm:ss:ff with frames from 00 to 74.</value>
+  </data>
+  <data name="AlbumDetail_ExtraOverlayFailed" xml:space="preserve">
+    <value>Could not prepare the temporary CUE/log. Check that a matching EAC log exists.</value>
+  </data>
+  <data name="AlbumDetail_AppliedOverrides" xml:space="preserve">
+    <value>Applied: {0}</value>
+  </data>
+  <data name="AlbumDetail_AppliedPregap" xml:space="preserve">
+    <value>Pregap {0}</value>
+  </data>
+  <data name="AlbumDetail_AppliedDataTrack" xml:space="preserve">
+    <value>Data track {0}</value>
+  </data>
+  <data name="AlbumDetail_AppliedOffset" xml:space="preserve">
+    <value>Offset {0}</value>
   </data>
 </root>

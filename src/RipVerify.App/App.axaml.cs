@@ -50,6 +50,7 @@ public partial class App : Application
         services.AddRipVerifyInfrastructure();
         services.AddSingleton<ILocalizationService, LocalizationService>();
         services.AddSingleton<AlbumDetailViewModel>();
+        services.AddSingleton<SpectrumViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<SettingsViewModel>();
         services.AddSingleton<FirstRunWizardViewModel>();

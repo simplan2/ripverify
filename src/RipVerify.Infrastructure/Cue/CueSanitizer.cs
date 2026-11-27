@@ -38,21 +38,28 @@ public sealed class CueSanitizer : ICueSanitizer
             {
                 content = Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
             }
-            else
-            {
-                try
+                else
                 {
-                    content = Encoding.UTF8.GetString(bytes);
-                    if (content.Contains('\uFFFD', StringComparison.Ordinal))
+                    try
                     {
-                        throw new InvalidOperationException("Invalid UTF-8");
+                        content = Encoding.UTF8.GetString(bytes);
+                        if (content.Contains('\uFFFD', StringComparison.Ordinal))
+                        {
+                            throw new InvalidOperationException("Invalid UTF-8");
+                        }
+                    }
+                    catch
+                    {
+                        try
+                        {
+                            content = Encoding.GetEncoding(1252).GetString(bytes);
+                        }
+                        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+                        {
+                            content = Encoding.Latin1.GetString(bytes);
+                        }
                     }
                 }
-                catch
-                {
-                    content = Encoding.GetEncoding(1252).GetString(bytes);
-                }
-            }
 
             var repairNotes = new List<string>();
             var cueDir = Path.GetDirectoryName(cuePath) ?? string.Empty;

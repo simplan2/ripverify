@@ -51,9 +51,25 @@ public sealed class CueFixerService : ICueFixerService
         {
             var sanitized = await _cueSanitizer.SanitizeAsync(scan.CuePath, cancellationToken);
             var warnings = scan.Warnings.ToList();
-            if (HasUnusualStructure(sanitized, scan))
+            var errors = new List<string>();
+            ValidateCuePreflight(sanitized, scan, warnings, errors);
+            if (HasUnusualStructure(sanitized, scan) && !warnings.Contains(UnusualCueStructureWarning))
             {
                 warnings.Add(UnusualCueStructureWarning);
+            }
+
+            if (errors.Count > 0)
+            {
+                return new CueFixResult
+                {
+                    Cue = sanitized,
+                    WasRepaired = sanitized.RepairNotes.Count > 0,
+                    WasGenerated = false,
+                    Origin = sanitized.Origin,
+                    RepairNotes = sanitized.RepairNotes,
+                    Warnings = warnings,
+                    Errors = errors
+                };
             }
 
             return new CueFixResult
@@ -89,10 +105,14 @@ public sealed class CueFixerService : ICueFixerService
                 albumFolder,
                 scan.Album.Album,
                 Path.GetFileName(albumFolder));
+            generated = generated with { FilePath = cueFilePath };
+            var warnings = scan.Warnings.ToList();
+            var errors = new List<string>();
+            ValidateCuePreflight(generated, scan, warnings, errors);
+
             var content = CueProvenance.BuildHeader(generated.Origin) + BuildCueContent(scan.Album, generated);
             var utf8 = new UTF8Encoding(false);
             await File.WriteAllTextAsync(cueFilePath, content, utf8, cancellationToken);
-            generated = generated with { FilePath = cueFilePath };
 
             return new CueFixResult
             {
@@ -101,7 +121,8 @@ public sealed class CueFixerService : ICueFixerService
                 WasGenerated = true,
                 Origin = generated.Origin,
                 RepairNotes = generated.RepairNotes,
-                Warnings = scan.Warnings
+                Warnings = warnings,
+                Errors = errors
             };
         }
 
@@ -110,6 +131,139 @@ public sealed class CueFixerService : ICueFixerService
             Warnings = NoCueAndNoAlbum.Concat(scan.Warnings).ToList(),
             Errors = NoCueAndNoAlbumError
         };
+    }
+
+    private static void ValidateCuePreflight(CueSheet cue, ScanResult scan, List<string> warnings, List<string> errors)
+    {
+        var cueDir = Path.GetDirectoryName(cue.FilePath) ?? scan.AlbumFolder ?? string.Empty;
+        if (cue.Tracks.Count == 0)
+        {
+            errors.Add("CueTools_NoTracks");
+            return;
+        }
+
+        var missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var track in cue.Tracks)
+        {
+            if (string.IsNullOrWhiteSpace(track.FileName))
+            {
+                continue;
+            }
+
+            var fullPath = Path.IsPathRooted(track.FileName)
+                ? track.FileName
+                : Path.Combine(cueDir, track.FileName);
+            if (!File.Exists(fullPath))
+            {
+                var name = Path.GetFileName(track.FileName);
+                if (!string.IsNullOrWhiteSpace(name) && missing.Add(name))
+                {
+                    errors.Add("CueFixer_PreflightMissingFile:" + name);
+                }
+            }
+        }
+
+        ValidateCapacity(cue, scan, warnings, errors);
+
+        if (errors.Count > 0)
+        {
+            return;
+        }
+
+        var numbers = cue.Tracks.Select(t => t.Number).ToList();
+        var ordered = numbers.OrderBy(n => n).ToList();
+        var sequential = ordered.Count > 0 && ordered[0] == 1;
+        for (var i = 1; sequential && i < ordered.Count; i++)
+        {
+            if (ordered[i] != ordered[i - 1] + 1)
+            {
+                sequential = false;
+            }
+        }
+
+        if (!sequential || numbers.Distinct().Count() != numbers.Count)
+        {
+            warnings.Add("CueFixer_PreflightTrackOrder");
+        }
+
+        var distinctCueFiles = cue.Tracks
+            .Select(t => t.FileName)
+            .Where(f => !string.IsNullOrWhiteSpace(f))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+        var availableAudioCount = scan.AudioFilePaths.Count > 0 ? scan.AudioFilePaths.Count : scan.LooseFilePaths.Count;
+        if (scan.Kind != ScanInputKind.SingleImageWithCue &&
+            distinctCueFiles > 1 &&
+            availableAudioCount > 0 &&
+            distinctCueFiles != availableAudioCount)
+        {
+            warnings.Add($"CueFixer_PreflightTrackCountMismatch:{cue.Tracks.Count}|{availableAudioCount}");
+        }
+
+        if (scan.Album is not null && scan.Album.Tracks.Count > 0)
+        {
+            if (scan.Album.Tracks.Count != cue.Tracks.Count)
+            {
+                warnings.Add("CueFixer_PreflightDurationCoverage");
+            }
+            else if (scan.Album.Tracks.Any(t => t.Duration <= TimeSpan.Zero || t.IsIncomplete))
+            {
+                warnings.Add("CueFixer_PreflightDurationCoverage");
+            }
+            else
+            {
+                var cueFiles = cue.Tracks.Select(t => t.FileName).ToList();
+                var cueStarts = cue.Tracks.Select(t => t.Start).ToList();
+                var outOfOrder = false;
+                for (var i = 1; i < cue.Tracks.Count; i++)
+                {
+                    var sameFile = string.Equals(cueFiles[i], cueFiles[i - 1], StringComparison.OrdinalIgnoreCase);
+                    if (sameFile && cueStarts[i] < cueStarts[i - 1])
+                    {
+                        outOfOrder = true;
+                        break;
+                    }
+                }
+
+                if (outOfOrder)
+                {
+                    warnings.Add("CueFixer_PreflightDurationCoverage");
+                }
+            }
+        }
+    }
+
+    private static void ValidateCapacity(CueSheet cue, ScanResult scan, List<string> warnings, List<string> errors)
+    {
+        var trackCount = cue.Tracks.Count;
+        double? totalMinutes = null;
+        if (scan.Album?.Tracks is { Count: > 0 } tracks &&
+            tracks.Count == cue.Tracks.Count &&
+            tracks.All(t => t.Duration > TimeSpan.Zero && !t.IsIncomplete))
+        {
+            totalMinutes = tracks.Sum(t => t.Duration.TotalMinutes);
+        }
+
+        var exceedsWarn = trackCount > 99 || (totalMinutes.HasValue && totalMinutes.Value > 80.0);
+        var exceedsBlock = trackCount > 99 || (totalMinutes.HasValue && totalMinutes.Value > 90.0);
+        if (!exceedsWarn)
+        {
+            return;
+        }
+
+        var minutesText = totalMinutes.HasValue
+            ? totalMinutes.Value.ToString("0.#", CultureInfo.InvariantCulture)
+            : "?";
+        var capacityKey = $"CueFixer_PreflightExceedsCdCapacity:{minutesText}|{trackCount}";
+        if (!warnings.Contains(capacityKey))
+        {
+            warnings.Add(capacityKey);
+        }
+
+        if (exceedsBlock)
+        {
+            errors.Add($"CueFixer_PreflightTooLargeForVerification:{minutesText}|{trackCount}");
+        }
     }
 
     private static bool HasUnusualStructure(CueSheet cue, ScanResult scan)

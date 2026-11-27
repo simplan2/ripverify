@@ -1,4 +1,4 @@
-<Window
+﻿<Window
     x:Class="RipVerify.App.Views.SettingsView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -59,12 +59,6 @@
                 SelectedValue="{Binding SelectedLanguage}" />
           </StackPanel>
 
-          <!-- Log Level -->
-          <StackPanel Spacing="8">
-            <TextBlock Classes="fieldLabel" Text="{Binding LogLevelLabel}" />
-            <ComboBox ItemsSource="{Binding LogLevels}" SelectedItem="{Binding LogLevel}" />
-          </StackPanel>
-
           <!-- User Agent -->
           <StackPanel Spacing="8">
             <TextBlock Classes="fieldLabel" Text="{Binding MusicBrainzUserAgentLabel}" />
@@ -95,13 +89,13 @@
 
         <!-- Restablecer: Usamos la clase ghost para que se vea discreto -->
         <Button Classes="ghost"
-                Content="Restablecer"
+                Content="{Binding CancelText}"
                 Command="{Binding ResetCommand}"
                 MinWidth="110" />
 
         <!-- Guardar: Destaca con el color de acento -->
         <Button Classes="accent"
-                Content="Guardar"
+                Content="{Binding SaveText}"
                 Command="{Binding SaveCommand}"
                 MinWidth="110" />
       </StackPanel>

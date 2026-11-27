@@ -11,14 +11,23 @@ public sealed class CueToolsRunner : ICueToolsRunner
 {
     private readonly IProcessRunner _processRunner;
     private readonly ISettingsService _settingsService;
+    private readonly ICueVerifyOverlayService _overlayService;
 
-    public CueToolsRunner(IProcessRunner processRunner, ISettingsService settingsService)
+    public CueToolsRunner(
+        IProcessRunner processRunner,
+        ISettingsService settingsService,
+        ICueVerifyOverlayService overlayService)
     {
         _processRunner = processRunner;
         _settingsService = settingsService;
+        _overlayService = overlayService;
     }
 
-    public async Task<CueToolsRunResult> RunAsync(CueSheet cue, string audioDirectory, CancellationToken cancellationToken)
+    public async Task<CueToolsRunResult> RunAsync(
+        CueSheet cue,
+        string audioDirectory,
+        CancellationToken cancellationToken,
+        VerificationOverrides? verificationOverrides = null)
     {
         var startedAt = DateTimeOffset.UtcNow;
         var cueToolsPath = _settingsService.Current.CueToolsPath;
@@ -89,27 +98,32 @@ public sealed class CueToolsRunner : ICueToolsRunner
         }
 
         var absoluteCuePath = Path.GetFullPath(cuePath);
+        using var overlay = verificationOverrides is { RequiresOverlay: true }
+            ? _overlayService.Create(cue, verificationOverrides)
+            : null;
+        var verifyCuePath = overlay?.CuePath ?? absoluteCuePath;
         var toolDirectory = Path.GetDirectoryName(Path.GetFullPath(cueToolsPath));
         var workingDirectory = string.IsNullOrEmpty(toolDirectory) || !Directory.Exists(toolDirectory)
-            ? Path.GetDirectoryName(absoluteCuePath) ?? string.Empty
+            ? Path.GetDirectoryName(verifyCuePath) ?? string.Empty
             : toolDirectory;
 
-        var arguments = CueToolsArgumentsBuilder.BuildVerifyArguments(absoluteCuePath);
+        var arguments = CueToolsArgumentsBuilder.BuildVerifyArguments(verifyCuePath, verificationOverrides?.OffsetSamples);
         var commandLine = $"{cueToolsPath} {string.Join(" ", arguments.Select(a => a.Contains(' ') ? $"\"{a}\"" : a))}";
 
         Log.Debug(
-            "Running CUETools: {CommandLine} in {WorkingDirectory} (audio directory: {AudioDirectory})",
+            "Running CUETools: {CommandLine} in {WorkingDirectory} (audio directory: {AudioDirectory}, overlay: {Overlay})",
             commandLine,
             workingDirectory,
-            audioDirectory);
+            audioDirectory,
+            overlay?.CuePath ?? string.Empty);
 
         var processResult = await _processRunner.RunAsync(
             cueToolsPath,
             arguments,
             workingDirectory,
             cancellationToken,
-            line => Log.Debug("CUETools stdout: {Line}", line),
-            line => Log.Debug("CUETools stderr: {Line}", line));
+            line => { if (!cancellationToken.IsCancellationRequested) Log.Debug("CUETools stdout: {Line}", line); },
+            line => { if (!cancellationToken.IsCancellationRequested) Log.Debug("CUETools stderr: {Line}", line); });
 
         return new CueToolsRunResult
         {

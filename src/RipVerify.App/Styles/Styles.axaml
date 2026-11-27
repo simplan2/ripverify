@@ -12,6 +12,25 @@
         <Setter Property="CornerRadius" Value="14" />
     </Style>
 
+    <Style Selector="Border.detailCard">
+        <Setter Property="Background" Value="{StaticResource RvCardBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="18" />
+    </Style>
+
+    <Style Selector="TextBlock.detailTitle">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.detailHint">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextMutedBrush}" />
+    </Style>
+
     <Style Selector="Border.batchCard">
         <Setter Property="Background" Value="{StaticResource RvCardBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
@@ -32,8 +51,9 @@
         <Setter Property="Background" Value="{StaticResource RvSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Height" Value="70" />
     </Style>
 
     <Style Selector="Border.dropzone">
@@ -123,6 +143,51 @@
     <Style Selector="Button.nav:pressed /template/ ContentPresenter">
         <Setter Property="Background" Value="{StaticResource RvSelectionPressedBrush}" />
     </Style>
+    <Style Selector="Button.nav.active /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
+    </Style>
+    <Style Selector="Button.nav.active">
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.modeToggle">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,2" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.modeToggle /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.modeToggle:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.modeToggle:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.modeToggle:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RvSelectionPressedBrush}" />
+    </Style>
+    <Style Selector="Button.modeToggle.active">
+        <Setter Property="Foreground" Value="{StaticResource RvAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.modeToggle.active /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RvAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource RvAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.modeToggle.active:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource RvAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource RvAccentTextBrush}" />
+    </Style>
 
     <Style Selector="Button.queueAction">
         <Setter Property="Background" Value="Transparent" />
@@ -147,7 +212,7 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Foreground" Value="{StaticResource RvDangerBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextMutedBrush}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="MinHeight" Value="32" />
@@ -156,9 +221,15 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
+    <Style Selector="Button.iconDanger:pointerover">
+        <Setter Property="Foreground" Value="{StaticResource RvDangerBrush}" />
+    </Style>
     <Style Selector="Button.iconDanger:pointerover /template/ ContentPresenter">
         <Setter Property="Background" Value="{StaticResource RvDangerSurfaceBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvDangerBrush}" />
+    </Style>
+    <Style Selector="Button.iconDanger:disabled">
+        <Setter Property="Opacity" Value="0.45" />
     </Style>
     <Style Selector="Button.iconDanger:disabled /template/ ContentPresenter">
         <Setter Property="Background" Value="Transparent" />
@@ -187,6 +258,21 @@
     </Style>
     <Style Selector="Button.ghost:pressed /template/ ContentPresenter">
         <Setter Property="Background" Value="{StaticResource RvControlHoverBrush}" />
+    </Style>
+    <Style Selector="Button.ghost:disabled">
+        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.ghost:disabled /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
+    </Style>
+    <Style Selector="Button.ghost.batchRunning">
+        <Setter Property="Foreground" Value="{StaticResource RvWarningBrush}" />
+    </Style>
+    <Style Selector="Button.ghost.batchRunning /template/ ContentPresenter">
+        <Setter Property="BorderBrush" Value="{StaticResource RvWarningBrush}" />
+        <Setter Property="Background" Value="{StaticResource RvWarningSurfaceBrush}" />
     </Style>
 
     <Style Selector="ListBoxItem">
@@ -217,7 +303,7 @@
     </Style>
     <Style Selector="ListBoxItem:selected Border.queueRow">
         <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
 
     <Style Selector="Button:focus-visible">

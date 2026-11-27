@@ -6,632 +6,460 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:RipVerify.App.ViewModels"
     d:DesignHeight="760"
-    d:DesignWidth="900"
+    d:DesignWidth="920"
     x:DataType="vm:AlbumDetailViewModel"
     mc:Ignorable="d">
-    <Grid Margin="24" RowDefinitions="Auto,*,Auto">
-        <!--  Status banner  -->
+
+    <Grid RowDefinitions="Auto,*,68">
+
+      <!--  Header  -->
         <Border
             Grid.Row="0"
-            Margin="0,0,0,20"
-            Padding="28,22"
-            Background="{Binding Result.Status, Converter={StaticResource StatusToBrushConverter}}"
-            CornerRadius="16">
-            <StackPanel HorizontalAlignment="Center" Spacing="4">
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    FontSize="56"
-                    FontWeight="Bold"
-                    Foreground="{StaticResource RvOnStatusBrush}"
-                    Text="{Binding StatusIconText}" />
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    FontSize="28"
-                    FontWeight="Bold"
-                    Foreground="{StaticResource RvOnStatusBrush}"
-                    Text="{Binding StatusText}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
-                <TextBlock
-                    MaxWidth="620"
-                    HorizontalAlignment="Center"
-                    FontSize="14"
-                    Foreground="{StaticResource RvOnStatusMutedBrush}"
-                    Opacity="0.85"
-                    Text="{Binding StatusDescriptionText}"
-                    TextAlignment="Center"
-                    TextWrapping="Wrap" />
-            </StackPanel>
+            Padding="24,16"
+            Background="{StaticResource RvSurfaceBrush}"
+            BorderBrush="{StaticResource RvBorderBrush}"
+            BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                <Border
+                    Grid.Column="0"
+                    Width="56"
+                    Height="56"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource RvCardBrush}"
+                    BorderBrush="{StaticResource RvBorderBrush}"
+                    BorderThickness="1"
+                    ClipToBounds="True"
+                    CornerRadius="8"
+                    ToolTip.Tip="{Binding CoverToolTipText}">
+                    <Grid>
+                        <Image
+                            IsVisible="{Binding HasCoverImage}"
+                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                            Source="{Binding CoverImage}"
+                            Stretch="UniformToFill" />
+                        <Viewbox
+                            Width="24"
+                            Height="24"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding !HasCoverImage}">
+                            <Canvas Width="24" Height="24">
+                                <Ellipse
+                                    Canvas.Left="2"
+                                    Canvas.Top="2"
+                                    Width="20"
+                                    Height="20"
+                                    Fill="Transparent"
+                                    Stroke="{StaticResource RvTextMutedBrush}"
+                                    StrokeThickness="1.6" />
+                                <Ellipse
+                                    Canvas.Left="9"
+                                    Canvas.Top="9"
+                                    Width="6"
+                                    Height="6"
+                                    Fill="Transparent"
+                                    Stroke="{StaticResource RvTextMutedBrush}"
+                                    StrokeThickness="1.4" />
+                                <Path
+                                    Data="M12,5.8 V13.2 L16.4,11.8"
+                                    Fill="Transparent"
+                                    Stroke="{StaticResource RvTextMutedBrush}"
+                                    StrokeJoin="Round"
+                                    StrokeLineCap="Round"
+                                    StrokeThickness="1.4" />
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+                </Border>
+                <!--  Data Album  -->
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Spacing="2">
+                    <TextBlock
+                        MinWidth="0"
+                        FontSize="20"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        Text="{Binding TitleText}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="NoWrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{StaticResource RvTextSecondaryBrush}"
+                            Text="{Binding SubtitleText}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{StaticResource RvTextMutedBrush}"
+                            IsVisible="{Binding HasTracks}"
+                            Text="•" />
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{StaticResource RvTextMutedBrush}"
+                            IsVisible="{Binding HasTracks}"
+                            Text="{Binding TrackCountText}" />
+                    </StackPanel>
+                </StackPanel>
+                <!--  Result global  -->
+                <Border
+                    Grid.Column="2"
+                    Padding="8,16"
+                    Background="{StaticResource RvCardBrush}"
+                    BorderBrush="{Binding HeaderSummaryBrush}"
+                    BorderThickness="0"
+                    CornerRadius="12"
+                    IsVisible="{Binding HasHeaderSummary}">
+                    <StackPanel
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="7">
+                        <Ellipse
+                            Width="10"
+                            Height="10"
+                            VerticalAlignment="Center"
+                            Fill="{Binding HeaderSummaryBrush}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{Binding HeaderSummaryBrush}"
+                            Text="{Binding HeaderSummaryText}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <!--  Friendly cards  -->
-        <ScrollViewer Grid.Row="1" Margin="0,0,0,10">
-            <StackPanel Spacing="16">
-                <!--  CUETools / databases  -->
-                <Border
-                    Padding="18"
-                    BorderBrush="{StaticResource RvAccentBrush}"
-                    Classes="card">
-                    <StackPanel Spacing="10">
-                      <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Viewbox Width="18" Height="18" Stretch="Uniform">
-                          <Path
-                              Data="M448,205.8c-14.8,9.8-31.8,17.7-49.5,24-47,16.8-108.7,26.2-174.5,26.2s-127.6-9.5-174.5-26.2c-17.6-6.3-34.7-14.2-49.5-24v82.2c0,44.2,100.3,80,224,80s224-35.8,224-80v-82.2ZM448,128v-48C448,35.8,347.7,0,224,0S0,35.8,0,80v48c0,44.2,100.3,80,224,80s224-35.8,224-80ZM398.5,389.8c-46.9,16.7-108.6,26.2-174.5,26.2s-127.6-9.5-174.5-26.2c-17.6-6.3-34.7-14.2-49.5-24v66.2c0,44.2,100.3,80,224,80s224-35.8,224-80v-66.2c-14.8,9.8-31.8,17.7-49.5,24Z"
-                              Fill="{StaticResource RvAccentBrush}" />
-                        </Viewbox>
+        <!--  Body  -->
+        <ScrollViewer
+            Grid.Row="1"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Visible">
 
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="18"
-                            FontWeight="Bold"
-                            Foreground="{StaticResource RvAccentBrush}"
-                            Text="{Binding CueToolsCardTitle}" />
-                      </StackPanel>
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding AccurateRipText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding CtdbStatusText}"
-                            TextWrapping="Wrap" />
-                        <StackPanel
-                            Margin="0,4,0,2"
-                            IsVisible="{Binding HasSampleDifferences}"
-                            Spacing="6">
-                            <TextBlock
-                                FontSize="13"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding SampleDifferencesTitle}" />
+             <Grid HorizontalAlignment="Stretch" RowSpacing="14" Margin="28,20,28,28" Grid.RowDefinitions="Auto,Auto,Auto,Auto">
+
+                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14" Grid.Row="0">
+                    <Border
+                        Grid.Column="0"
+                        Padding="16,14"
+                        Classes="card"
+                        ToolTip.Tip="{Binding AccurateRipCardToolTipText}">
+                        <StackPanel Spacing="7">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Viewbox
+                                    Width="14"
+                                    Height="14"
+                                    VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path
+                                            Data="M12,2.8 L19.2,5.8 V11.6 C19.2,16.8 16.1,20.4 12,22 C7.9,20.4 4.8,16.8 4.8,11.6 V5.8 Z"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeJoin="Round"
+                                            StrokeThickness="2" />
+                                        <Path
+                                            Data="M8.6,12.2 L11,14.6 L15.6,9.8"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeJoin="Round"
+                                            StrokeLineCap="Round"
+                                            StrokeThickness="2" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding AccurateRipLabel}" />
+                            </StackPanel>
                             <Border
-                                Padding="10,8"
-                                Background="{StaticResource RvSurfaceBrush}"
-                                CornerRadius="8">
-                                <StackPanel Spacing="2">
-                                    <Grid
-                                        Margin="2,0,2,4"
-                                        ColumnDefinitions="50,80,*,90">
-                                        <TextBlock
-                                            Grid.Column="0"
-                                            FontSize="11"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SampleTrackColumnText}" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            HorizontalAlignment="Right"
-                                            FontSize="11"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SampleCountColumnText}" />
-                                        <TextBlock
-                                            Grid.Column="2"
-                                            Margin="12,0,0,0"
-                                            FontSize="11"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SampleRangeColumnText}" />
-                                        <TextBlock
-                                            Grid.Column="3"
-                                            HorizontalAlignment="Right"
-                                            FontSize="11"
-                                            FontWeight="SemiBold"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SampleSourceColumnText}" />
-                                    </Grid>
-                                    <ItemsControl ItemsSource="{Binding SampleDifferences}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:SampleDifferenceRowViewModel">
-                                                <Grid
-                                                    Margin="2,3"
-                                                    ColumnDefinitions="50,80,*,90">
-                                                    <TextBlock
-                                                        Grid.Column="0"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource RvTextMutedBrush}"
-                                                        Text="{Binding TrackText}" />
-                                                    <TextBlock
-                                                        Grid.Column="1"
-                                                        HorizontalAlignment="Right"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource RvWarningBrush}"
-                                                        Text="{Binding SampleCountText}" />
-                                                    <TextBlock
-                                                        Grid.Column="2"
-                                                        Margin="12,0,0,0"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource RvTextPrimaryBrush}"
-                                                        Text="{Binding RangeText}"
-                                                        TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock
-                                                        Grid.Column="3"
-                                                        HorizontalAlignment="Right"
-                                                        FontSize="12"
-                                                        Foreground="{StaticResource RvTextMutedBrush}"
-                                                        Text="{Binding SourceText}" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding CueOriginText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            Margin="20,0,0,0"
-                            FontSize="13"
-                            Foreground="{StaticResource RvWarningBrush}"
-                            IsVisible="{Binding HasCueOriginWarning}"
-                            Text="{Binding CueOriginWarningText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource StatusVerifiedBrush}"
-                            IsVisible="{Binding HasDbPowerampVerified}"
-                            Text="{Binding DbPowerampText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding ConfidenceText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvSuccessBrush}"
-                            IsVisible="{Binding HasLog}"
-                            Text="{Binding LogStatusText}"
-                            TextWrapping="Wrap" />
-                        <ItemsControl
-                            IsVisible="{Binding HasLogWarnings}"
-                            ItemsSource="{Binding LogWarnings}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock
-                                        Margin="0,2,0,0"
-                                        FontSize="13"
-                                        Foreground="{StaticResource RvWarningBrush}"
-                                        Text="{Binding}"
-                                        TextWrapping="Wrap" />
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <ItemsControl
-                            IsVisible="{Binding HasCriticalParserWarnings}"
-                            ItemsSource="{Binding CriticalParserWarnings}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel
-                                        Margin="0,2,0,0"
-                                        Orientation="Horizontal"
-                                        Spacing="8">
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            FontSize="13"
-                                            Foreground="{StaticResource RvWarningBrush}"
-                                            Text="⚠" />
-                                        <TextBlock
-                                            VerticalAlignment="Center"
-                                            FontSize="13"
-                                            Foreground="{StaticResource RvWarningBrush}"
-                                            Text="{Binding}"
-                                            TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-
-                <!--  Spectrum  -->
-                <Border
-                    Padding="18"
-                    BorderBrush="{Binding SpectrumChartBrush}"
-                    Classes="card">
-                    <StackPanel Spacing="10">
-                        <StackPanel Orientation="Horizontal" Spacing="10">                        
-                          <Viewbox Width="18" Height="18" Stretch="Uniform">
-                            <Path
-                                Data="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM64 256c0-17.7 14.3-32 32-32H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H96c-17.7 0-32-14.3-32-256zm-32 128H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32zM288 96a32 32 0 1 1 -64 0 32 32 0 1 1 64 0zm-128 160a32 32 0 1 1 -64 0 32 32 0 1 1 64 0zm256 160a32 32 0 1 1 -64 0 32 32 0 1 1 64 0z"
-                                Fill="{Binding SpectrumChartBrush}" />
-                          </Viewbox>
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                FontWeight="Bold"
-                                Foreground="{Binding SpectrumChartBrush}"
-                                Text="{Binding SpectrumCardTitle}" />
-                        </StackPanel>
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding NyquistCutoffText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextSecondaryBrush}"
-                            Text="{Binding SpectrumSummaryText}"
-                            TextWrapping="Wrap" />
-
-                        <Grid
-                            ColumnDefinitions="*,Auto"
-                            IsVisible="{Binding IsSpectrumAvailable}">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="13"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding SpectrumDisplayText}"
-                                TextWrapping="Wrap" />
-                            <Button
-                                Grid.Column="1"
-                                Margin="12,0,0,0"
-                                VerticalAlignment="Center"
-                                Classes="ghost"
-                                Command="{Binding ShowAlbumSpectrumCommand}"
-                                Content="{Binding ShowAlbumSpectrumText}"
-                                IsVisible="{Binding HasSelectedTrack}" />
-                        </Grid>
-
-                        <Grid
-                            ColumnDefinitions="Auto,*"
-                            IsVisible="{Binding IsMasteringFilterDetected}">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="16"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource StatusVerifiedBrush}"
-                                Text="V" />
-                            <TextBlock
-                                Grid.Column="1"
-                                Margin="10,0,0,0"
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource RvSuccessBrush}"
-                                Text="{Binding MasteringFilterText}"
-                                TextWrapping="Wrap" />
-                        </Grid>
-
-                        <StackPanel
-                            IsVisible="{Binding IsSpectrumClean}"
-                            Orientation="Horizontal"
-                            Spacing="10">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="16"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource StatusVerifiedBrush}"
-                                Text="✓" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding FakeLosslessLabelText}" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource RvSuccessBrush}"
-                                Text="{Binding SpectrumVerdictText}" />
-                        </StackPanel>
-
-                        <StackPanel
-                            IsVisible="{Binding IsSpectrumSuspected}"
-                            Orientation="Horizontal"
-                            Spacing="10">
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="16"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource RvDangerBrush}"
-                                Text="✕" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding FakeLosslessLabelText}" />
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                Foreground="{StaticResource RvDangerBrush}"
-                                Text="{Binding SpectrumVerdictText}" />
-                        </StackPanel>
-
-                        <Border
-                            Padding="10,12"
-                            Background="{StaticResource RvSurfaceBrush}"
-                            CornerRadius="8"
-                            IsVisible="{Binding IsSpectrumAvailable}"
-                            ToolTip.Tip="{Binding SpectrumChartTitle}">
-                            <Grid RowDefinitions="140,Auto">
-                                <Border
-                                    Margin="0,0,0,6"
-                                    Background="{StaticResource RvBgBrush}"
-                                    CornerRadius="6">
-                                    <Grid>
-                                        <Viewbox
-                                            Margin="8"
-                                            Stretch="Fill">
-                                            <Canvas Width="100" Height="100">
-                                                <Path
-                                                    Data="{Binding SpectrumLineData}"
-                                                    Stroke="{Binding SpectrumChartBrush}"
-                                                    StrokeThickness="2" />
-                                                <Path
-                                                    Data="{Binding SpectrumCdReferenceLine}"
-                                                    IsVisible="{Binding HasSpectrumCdReference}"
-                                                    Stroke="{StaticResource StatusVerifiedBrush}"
-                                                    StrokeDashArray="4,3"
-                                                    StrokeThickness="1" />
-                                                <Path
-                                                    Data="{Binding SpectrumStreamingReferenceLine}"
-                                                    IsVisible="{Binding HasSpectrumStreamingReference}"
-                                                    Stroke="{StaticResource StatusStreamingBrush}"
-                                                    StrokeDashArray="4,3"
-                                                    StrokeThickness="1" />
-                                            </Canvas>
-                                        </Viewbox>
-                                        <TextBlock
-                                            Margin="10,4,0,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Top"
-                                            FontSize="10"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SpectrumDbAxisText}" />
-                                    </Grid>
-                                </Border>
-                                <Grid
-                                    Grid.Row="1"
-                                    RowDefinitions="Auto,Auto">
-                                    <Grid ColumnDefinitions="*,*">
-                                        <TextBlock
-                                            Grid.Column="0"
-                                            HorizontalAlignment="Left"
-                                            FontSize="11"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SpectrumStartLabel}" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            HorizontalAlignment="Right"
-                                            FontSize="11"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding SpectrumEndLabel}" />
-                                    </Grid>
-                                    <StackPanel
-                                        Grid.Row="1"
-                                        Margin="0,4,0,0"
-                                        Orientation="Horizontal"
-                                        Spacing="14">
-                                        <TextBlock
-                                            FontSize="11"
-                                            Foreground="{StaticResource StatusVerifiedBrush}"
-                                            IsVisible="{Binding HasSpectrumCdReference}"
-                                            Text="{Binding SpectrumCdReferenceLabel}" />
-                                        <TextBlock
-                                            FontSize="11"
-                                            Foreground="{StaticResource StatusStreamingBrush}"
-                                            IsVisible="{Binding HasSpectrumStreamingReference}"
-                                            Text="{Binding SpectrumStreamingReferenceLabel}" />
-                                    </StackPanel>
-                                </Grid>
+                                Height="1"
+                                Margin="0,3,0,2"
+                                Background="{StaticResource RvBorderBrush}" />
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding StatusLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{Binding AccurateRipStatusValue, Converter={StaticResource DatabaseStatusToBrushConverter}}"
+                                    Text="{Binding AccurateRipStatusDisplay}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap"
+                                    ToolTip.Tip="{Binding AccurateRipStatusDisplay}" />
                             </Grid>
-                        </Border>
-                    </StackPanel>
-                </Border>
-
-                <!--  Evidence  -->
-                <Border
-                    Padding="18"
-                    BorderBrush="{StaticResource RvBorderStrongBrush}"
-                    Classes="card"
-                    IsVisible="{Binding HasEvidence}">
-                    <StackPanel Spacing="10">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Viewbox Width="18" Height="18" Stretch="Uniform">
-                                <Path
-                                    Data="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm0 448c-17.7 0-32-14.3-32-32s14.3-32 32-32 32 14.3 32 32-14.3 32-32 32zm0-96c-17.7 0-32-14.3-32-32V192c0-17.7 14.3-32 32-32s32 14.3 32 32v136c0 17.7-14.3 32-32 32z"
-                                    Fill="{StaticResource RvTextSecondaryBrush}" />
-                            </Viewbox>
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding EvidenceCardTitle}" />
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding TracksLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding AccurateRipMatchesValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding ConfidenceLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding AccurateRipConfidenceValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
+                            </Grid>
                         </StackPanel>
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="{StaticResource RvTextMutedBrush}"
-                            Text="{Binding EvidenceNote}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="13"
-                            Foreground="{StaticResource RvTextSecondaryBrush}"
-                            Text="{Binding ConfidenceText}"
-                            TextWrapping="Wrap" />
-                        <ItemsControl ItemsSource="{Binding EvidenceRows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:EvidenceRowViewModel">
-                                    <Grid
-                                        Margin="0,3"
-                                        ColumnDefinitions="Auto,*,Auto">
+                    </Border>
+                    <Border
+                        Grid.Column="1"
+                        Padding="16,14"
+                        Classes="card"
+                        ToolTip.Tip="{Binding CtdbCardToolTipText}">
+                        <StackPanel Spacing="7">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Viewbox
+                                    Width="14"
+                                    Height="14"
+                                    VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path
+                                            Data="M4,6 C4,3.8 7.6,2 12,2 C16.4,2 20,3.8 20,6 C20,8.2 16.4,10 12,10 C7.6,10 4,8.2 4,6 Z M4,6 V18 C4,20.2 7.6,22 12,22 C16.4,22 20,20.2 20,18 V6 M4,12 C4,14.2 7.6,16 12,16 C16.4,16 20,14.2 20,12"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeJoin="Round"
+                                            StrokeThickness="1.8" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding CtdbLabel}" />
+                            </StackPanel>
+                            <Border
+                                Height="1"
+                                Margin="0,3,0,2"
+                                Background="{StaticResource RvBorderBrush}" />
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding StatusLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{Binding CtdbStatusValue, Converter={StaticResource DatabaseStatusToBrushConverter}}"
+                                    Text="{Binding CtdbStatusDisplay}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap"
+                                    ToolTip.Tip="{Binding CtdbStatusDisplay}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding TracksLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding CtdbMatchesValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding ConfidenceLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="18"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding CtdbConfidenceValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    TextWrapping="NoWrap" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Border
+                        Grid.Column="2"
+                        Padding="16,14"
+                        Classes="card"
+                        ToolTip.Tip="{Binding CueCardToolTipText}">
+                        <StackPanel Spacing="7">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Viewbox
+                                    Width="14"
+                                    Height="14"
+                                    VerticalAlignment="Center">
+                                    <Canvas Width="24" Height="24">
+                                        <Path
+                                            Data="M6,2.5 H14.5 L19,7 V21.5 H6 Z M14.5,2.5 V7 H19"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeJoin="Round"
+                                            StrokeThickness="1.6" />
+                                        <Path
+                                            Data="M10.2,17.4 V10.8 L15.4,9.4 V15.8"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeJoin="Round"
+                                            StrokeLineCap="Round"
+                                            StrokeThickness="1.6" />
                                         <Ellipse
-                                            Grid.Column="0"
-                                            Width="8"
-                                            Height="8"
-                                            Margin="2,0,10,0"
-                                            VerticalAlignment="Center"
-                                            Fill="{Binding Brush}" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            FontSize="13"
-                                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                                            Text="{Binding Text}"
-                                            TextWrapping="Wrap" />
-                                        <Border
-                                            Grid.Column="2"
-                                            Margin="10,0,0,0"
-                                            Padding="8,2"
-                                            VerticalAlignment="Center"
-                                            Background="{StaticResource RvSurfaceBrush}"
-                                            CornerRadius="6">
-                                            <TextBlock
-                                                FontSize="11"
-                                                Foreground="{StaticResource RvTextMutedBrush}"
-                                                Text="{Binding StrengthText}" />
-                                        </Border>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-
-                <!--  Origin  -->
-                <Border
-                    Padding="18"
-                    BorderBrush="{StaticResource RvWarningBrush}"
-                    Classes="card">
-                    <StackPanel Spacing="10">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            <!--<TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="22"
-                                Foreground="{StaticResource RvWarningBrush}"
-                                Text="☁" />-->
-                          <Viewbox Width="18" Height="18" Stretch="Uniform">
-                            <Path
-                                Data="M36.51,8.74c-.66,0-1.31.06-1.94.16C33,3.75,28.12,0,22.34,0c-7.05,0-12.77,5.59-12.77,12.48,0,.62.05,1.22.14,1.81-.34-.04-.68-.06-1.03-.06C3.89,14.23,0,18.03,0,22.71s3.89,8.49,8.68,8.49h27.83c6.34,0,11.49-5.03,11.49-11.23s-5.15-11.23-11.49-11.23ZM29.64,13.16l-3.23.95c-.45.13-.76.55-.76,1.03l-.11,8.32c0,1.19-.48,2.2-1.44,3.05-.96.84-2.12,1.27-3.47,1.28-1.36,0-2.51-.41-3.46-1.26-.97-.85-1.45-1.87-1.45-3.06s.48-2.21,1.45-3.06,2.12-1.27,3.46-1.26c.47,0,.91.05,1.3.15.39.1.78.25,1.15.44l-.02-9.37c0-.48.31-.9.76-1.03l5.1-1.51c.67-.2,1.35.32,1.35,1.03l.13,3.28c0,.48-.31.9-.76,1.03Z"
-                                Fill="{StaticResource RvWarningBrush}" />
-                          </Viewbox>
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource RvWarningBrush}"
-                                Text="{Binding OriginCardTitle}" />
+                                            Canvas.Left="8.5"
+                                            Canvas.Top="16"
+                                            Width="3.4"
+                                            Height="2.6"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeThickness="1.6" />
+                                        <Ellipse
+                                            Canvas.Left="13.7"
+                                            Canvas.Top="14.6"
+                                            Width="3.4"
+                                            Height="2.6"
+                                            Fill="Transparent"
+                                            Stroke="{StaticResource RvTextMutedBrush}"
+                                            StrokeThickness="1.6" />
+                                    </Canvas>
+                                </Viewbox>
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding CueDiscCardLabel}" />
+                            </StackPanel>
+                            <Border
+                                Height="1"
+                                Margin="0,3,0,2"
+                                Background="{StaticResource RvBorderBrush}" />
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding OriginLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                                    Text="{Binding CueOriginCardValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding CueOriginCardValueText}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding Crc32LabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Consolas, monospace"
+                                    FontSize="12"
+                                    Foreground="{StaticResource RvTextSecondaryBrush}"
+                                    Text="{Binding DiscCrcValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding DiscCrcValueText}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextMutedBrush}"
+                                    Text="{Binding WithoutNullLabelText}" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Consolas, monospace"
+                                    FontSize="12"
+                                    Foreground="{StaticResource RvTextSecondaryBrush}"
+                                    Text="{Binding DiscCrcWithoutNullValueText}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding DiscCrcWithoutNullValueText}" />
+                            </Grid>
                         </StackPanel>
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            IsVisible="{Binding HasPlatformIsrc}"
-                            Text="{Binding PlatformIsrcText}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding OriginEvidenceText}"
-                            TextWrapping="Wrap" />
+                    </Border>
+                </Grid>
+
+                <Border Grid.Row="1"
+                    Padding="16,12"
+                    Background="{StaticResource RvWarningSurfaceBrush}"
+                    BorderBrush="{StaticResource RvWarningBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    IsVisible="{Binding HasWarnings}">
+                    <StackPanel HorizontalAlignment="Stretch" Spacing="6">
                         <TextBlock
                             FontSize="12"
-                            Foreground="{StaticResource RvTextMutedBrush}"
-                            Text="{Binding OriginMetadataNote}"
-                            TextWrapping="Wrap" />
-                        <TextBlock
-                            FontSize="14"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            IsVisible="{Binding HasDistributor}"
-                            Text="{Binding DistributorText}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-
-                <!--  Metadata warning  -->
-                <Border
-                    Padding="14"
-                    Background="{StaticResource RvWarningSurfaceBrush}"
-                    BorderBrush="{StaticResource RvWarningBrush}"
-                    BorderThickness="1"
-                    Classes="card"
-                    IsVisible="{Binding HasMetadataWarning}">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Border
-                            Width="28"
-                            Height="28"
-                            VerticalAlignment="Top"
-                            Background="{StaticResource RvWarningSurfaceStrongBrush}"
-                            CornerRadius="7">
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="15"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource RvWarningBrush}"
-                                Text="⚠" />
-                        </Border>
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            FontSize="13"
-                            Foreground="{StaticResource RvWarningBrush}"
-                            Text="{Binding MetadataWarningText}"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-
-                <!--  CUE warnings  -->
-                <Border
-                    Padding="14"
-                    Background="{StaticResource RvWarningSurfaceBrush}"
-                    BorderBrush="{StaticResource RvWarningBrush}"
-                    BorderThickness="1"
-                    Classes="card"
-                    IsVisible="{Binding HasCueWarnings}">
-                    <StackPanel Spacing="6">
-                        <TextBlock
-                            FontSize="13"
                             FontWeight="SemiBold"
                             Foreground="{StaticResource RvWarningBrush}"
-                            Text="⚠"
-                            TextWrapping="Wrap" />
-                        <ItemsControl ItemsSource="{Binding DisplayCueWarnings}">
+                            Text="{Binding WarningsTitle}"
+                            TextTrimming="CharacterEllipsis" />
+                        <ItemsControl HorizontalAlignment="Stretch" ItemsSource="{Binding Warnings}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <TextBlock
-                                        Margin="0,1,0,0"
+                                        Margin="0,0,6,0"
+                                        HorizontalAlignment="Stretch"
                                         FontSize="12"
                                         Foreground="{StaticResource RvWarningBrush}"
                                         Text="{Binding}"
-                                        TextWrapping="Wrap" />
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="Wrap"
+                                        ToolTip.Tip="{Binding}" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </StackPanel>
                 </Border>
 
-                <!--  Tracks  -->
-                <Border
-                    Padding="18"
-                    BorderBrush="{StaticResource RvTrackAccentBrush}"
+                <Border Grid.Row="2"
+                    Padding="16"
                     Classes="card"
                     IsVisible="{Binding HasTracks}">
-                    <StackPanel Spacing="10">
-                        <StackPanel Orientation="Horizontal" Spacing="10">
-                            
-                          <Viewbox Width="18" Height="18" Stretch="Uniform">
-                            <Path
-                                Data="M44.49.02c.52-.11,1.02.29,1.02.82v32.17c0,3.93-4.46,7.11-9.96,7.11s-9.96-3.18-9.96-7.11,4.46-7.11,9.96-7.11c2.21,0,4.25.51,5.9,1.38.55.29,1.21-.13,1.21-.75v-13.8c0-.54-.5-.94-1.02-.82l-21.07,4.68c-.39.09-.66.43-.66.82v21.29c0,3.93-4.46,7.11-9.96,7.11S0,42.63,0,38.71s4.46-7.11,9.96-7.11c2.21,0,4.25.51,5.9,1.38.55.29,1.21-.13,1.21-.75V6.67c0-.4.28-.74.66-.82L44.49.02Z"
-                                Fill="{StaticResource RvTrackAccentBrush}" />
-                          </Viewbox>
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource RvTrackAccentBrush}"
-                                Text="{Binding TracksCardTitle}" />
-                        </StackPanel>
+                    <StackPanel Spacing="8">
                         <Grid
-                            Margin="10,0,10,0"
-                            ColumnDefinitions="36,*,80,100,130">
+                            Margin="8,0"
+                            ColumnDefinitions="30,2*,56,1.1*,1.4*,48,68"
+                            ColumnSpacing="10">
                             <TextBlock
                                 Grid.Column="0"
                                 FontSize="11"
@@ -643,245 +471,273 @@
                                 FontSize="11"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding TrackTitleColumnText}" />
+                                Text="{Binding TrackTitleColumnText}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
                             <TextBlock
                                 Grid.Column="2"
                                 HorizontalAlignment="Right"
                                 FontSize="11"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding TrackDurationColumnText}" />
+                                Text="{Binding TrackDurationColumnText}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
                             <TextBlock
                                 Grid.Column="3"
+                                Margin="6,0,0,0"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding AccurateRipColumnText}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                            <TextBlock
+                                Grid.Column="4"
+                                FontSize="11"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding CtdbColumnText}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
+                            <TextBlock
+                                Grid.Column="5"
                                 HorizontalAlignment="Right"
                                 FontSize="11"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding TrackSpectrumColumnText}" />
+                                Text="{Binding PeakColumnText}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
                             <TextBlock
-                                Grid.Column="4"
-                                Margin="12,0,0,0"
+                                Grid.Column="6"
+                                HorizontalAlignment="Right"
                                 FontSize="11"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding TrackStatusColumnText}" />
+                                Text="{Binding Crc32ColumnText}"
+                                TextTrimming="CharacterEllipsis"
+                                TextWrapping="NoWrap" />
                         </Grid>
-                        <ListBox
-                            x:Name="TrackList"
-                            Padding="0"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            ItemsSource="{Binding TrackRows}"
-                            SelectedItem="{Binding SelectedTrackRow, Mode=TwoWay}"
-                            SelectionMode="Single">
-                            <ListBox.Styles>
-                                <Style Selector="ListBoxItem">
-                                    <Setter Property="Margin" Value="0,0,0,4" />
-                                    <Setter Property="Padding" Value="10,7" />
-                                    <Setter Property="CornerRadius" Value="8" />
-                                    <Setter Property="Background" Value="{StaticResource RvSurfaceBrush}" />
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                </Style>
-                                <Style Selector="ListBoxItem:pointerover">
-                                    <Setter Property="Background" Value="{StaticResource RvSurfaceHoverBrush}" />
-                                </Style>
-                                <Style Selector="ListBoxItem:selected">
-                                    <Setter Property="Background" Value="{StaticResource RvSurfaceHoverBrush}" />
-                                </Style>
-                            </ListBox.Styles>
-                            <ListBox.ItemTemplate>
+                        <ItemsControl ItemsSource="{Binding TrackRows}">
+                            <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:TrackRowViewModel">
-                                    <Grid ColumnDefinitions="36,*,80,100,130">
-                                        <TextBlock
-                                            Grid.Column="0"
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding NumberText}" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            VerticalAlignment="Center"
-                                            FontSize="13"
-                                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                                            Text="{Binding Title}"
-                                            TextTrimming="CharacterEllipsis" />
-                                        <TextBlock
-                                            Grid.Column="2"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding DurationText}" />
-                                        <TextBlock
-                                            Grid.Column="3"
-                                            HorizontalAlignment="Right"
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                                            Text="{Binding SpectrumText}" />
-                                        <TextBlock
-                                            Grid.Column="4"
-                                            Margin="12,0,0,0"
-                                            VerticalAlignment="Center"
-                                            FontSize="12"
-                                            FontWeight="SemiBold"
-                                            Foreground="{Binding StatusBrush}"
-                                            Text="{Binding StatusText}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </Grid>
+                                    <Border
+                                        Margin="0,0,0,4"
+                                        Padding="8,8"
+                                        Background="{StaticResource RvSurfaceBrush}"
+                                        CornerRadius="8"
+                                        ToolTip.Tip="{Binding RawLines}">
+                                        <Grid ColumnDefinitions="30,2*,56,1.1*,1.4*,48,68" ColumnSpacing="10">
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Foreground="{StaticResource RvTextMutedBrush}"
+                                                Text="{Binding NumberText}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                FontSize="13"
+                                                Foreground="{StaticResource RvTextPrimaryBrush}"
+                                                Text="{Binding Title}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                            <TextBlock
+                                                Grid.Column="2"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Foreground="{StaticResource RvTextMutedBrush}"
+                                                Text="{Binding DurationText}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                            <TextBlock
+                                                Grid.Column="3"
+                                                Margin="6,0,0,0"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Foreground="{Binding AccurateRipBrush}"
+                                                Text="{Binding AccurateRipText}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap"
+                                                ToolTip.Tip="{Binding AccurateRipText}" />
+                                            <TextBlock
+                                                Grid.Column="4"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Foreground="{Binding CtdbBrush}"
+                                                Text="{Binding CtdbText}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap"
+                                                ToolTip.Tip="{Binding CtdbFullText}" />
+                                            <TextBlock
+                                                Grid.Column="5"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Foreground="{StaticResource RvTextSecondaryBrush}"
+                                                Text="{Binding PeakText}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                            <TextBlock
+                                                Grid.Column="6"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                FontSize="12"
+                                                Foreground="{StaticResource RvTextSecondaryBrush}"
+                                                Text="{Binding Crc32Text}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap" />
+                                        </Grid>
+                                    </Border>
                                 </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </Border>
 
-                <!--  Technical details (collapsed by default)  -->
-                <Expander HorizontalAlignment="Stretch" IsExpanded="False">
-                    <Expander.Header>
-                        <TextBlock
-                            FontSize="14"
-                            FontWeight="SemiBold"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding DiagnosticsTitle}" />
-                    </Expander.Header>
-                    <Border
-                        Margin="0,8,0,0"
-                        Padding="14"
-                        Background="{StaticResource RvCardBrush}"
-                        BorderBrush="{StaticResource RvBorderStrongBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10">
-                        <StackPanel Spacing="8">
-                            <ItemsControl ItemsSource="{Binding Diagnostics}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock
-                                            Margin="0,2,0,0"
-                                            FontSize="12"
-                                            Foreground="{StaticResource RvTextMutedBrush}"
-                                            Text="{Binding}"
-                                            TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+              <!--  Log  -->
+                <Border Grid.Row="3"
+                    Margin="0,0,0,0"
+                    Padding="20,16,20,0"
+                    Classes="card">
+                    <Grid RowSpacing="10" RowDefinitions="Auto,Auto,Auto,*">
+                        <Grid
+                            Margin="0,0,4,0"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="12">
                             <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
                                 FontSize="13"
                                 FontWeight="SemiBold"
-                                Foreground="{StaticResource RvWarningBrush}"
-                                IsVisible="{Binding HasParserWarnings}"
-                                Text="{Binding ParserWarningsTitle}" />
-                            <ItemsControl
-                                IsVisible="{Binding HasParserWarnings}"
-                                ItemsSource="{Binding ParserWarnings}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock
-                                            Margin="0,2,0,0"
-                                            FontSize="12"
-                                            Foreground="{StaticResource RvWarningBrush}"
-                                            Text="{Binding}"
-                                            TextWrapping="Wrap" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                IsVisible="{Binding HasAlbumPath}"
-                                Text="{Binding AlbumPathText}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                IsVisible="{Binding HasCuePath}"
-                                Text="{Binding CuePathText}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                IsVisible="{Binding HasWorstTrack}"
-                                Text="{Binding WorstTrackPathText}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding DriveOffsetText}" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding CtdbParityText}" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                IsVisible="{Binding HasDistributor}"
-                                Text="{Binding DistributorText}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Border>
-                </Expander>
-            </StackPanel>
+                                Foreground="{StaticResource RvTextSecondaryBrush}"
+                                Text="{Binding LogTitle}"
+                                TextTrimming="CharacterEllipsis" />
+                            <Button
+                                Grid.Column="1"
+                                Margin="0,0,4,0"
+                                HorizontalAlignment="Right"
+                                Classes="ghost"
+                                Click="CopyLogButton_Click"
+                                Content="{Binding CopyLogText}"
+                                IsVisible="{Binding HasRawLog}"
+                                ToolTip.Tip="{Binding CopyLogText}" />
+                        </Grid>
+                        <TextBlock Grid.Row="1"
+                            Margin="0,0,4,0"
+                            FontSize="11"
+                            Foreground="{StaticResource RvAccentBrush}"
+                            IsVisible="{Binding HasAppliedOverrides}"
+                            Text="{Binding AppliedOverridesText}"
+                            TextWrapping="Wrap" />
+                        <TextBlock Grid.Row="2"
+                            Margin="0,0,4,0"
+                            FontFamily="Consolas, monospace"
+                            FontSize="11"
+                            Foreground="{StaticResource RvTextMutedBrush}"
+                            IsVisible="{Binding HasRawLog}"
+                            Text="{Binding RawLogText}"
+                            TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="3"
+                            FontSize="12"
+                            Foreground="{StaticResource RvTextMutedBrush}"
+                            IsVisible="{Binding !HasRawLog}"
+                            Text="{Binding NoLogDataText}" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+            </Grid>
         </ScrollViewer>
 
-        <!--  Footer  -->
+      <!--  Footer  -->
         <Border
             Grid.Row="2"
-            Margin="0,20,0,0"
-            Padding="0,16,0,0"
+            Background="{StaticResource RvSurfaceBrush}"
             BorderBrush="{StaticResource RvBorderBrush}"
-            BorderThickness="0,1,0,0">
-            <StackPanel Spacing="10">
-                <TextBlock
-                    Foreground="{StaticResource RvSuccessBrush}"
-                    IsVisible="{Binding IsNotificationVisible}"
-                    Text="{Binding NotificationText}"
-                    TextWrapping="Wrap" />
-                <Grid ColumnDefinitions="*,Auto">
-                    <StackPanel
+            BorderThickness="1,0,0,0">
+            <Grid RowDefinitions="2,Auto">
+                <ProgressBar
+                    Grid.Row="0"
+                    Height="2"
+                    Background="Transparent"
+                    Foreground="{StaticResource RvAccentBrush}"
+                    IsIndeterminate="True"
+                    IsVisible="{Binding IsBusy}" />
+                <Grid
+                    Grid.Row="1"
+                    Margin="24,12"
+                    ColumnDefinitions="Auto,*,Auto,Auto"
+                    ColumnSpacing="10">
+                    <Button
                         Grid.Column="0"
-                        VerticalAlignment="Center"
-                        Orientation="Horizontal"
-                        Spacing="12">
-                        <CheckBox
-                            VerticalAlignment="Center"
-                            AutomationProperties.Name="{Binding ForceEnglishText}"
-                            Content="{Binding ForceEnglishText}"
-                            IsChecked="{Binding ForceEnglish}"
-                            ToolTip.Tip="{Binding ForceEnglishToolTip}" />
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            Foreground="{StaticResource RvWarningBrush}"
-                            IsVisible="{Binding IsBusy}"
-                            Text="{Binding BusyText}" />
-                    </StackPanel>
-                    <StackPanel
+                        Classes="ghost"
+                        Command="{Binding CloseCommand}"
+                        Content="{Binding CloseText}"
+                        ToolTip.Tip="{Binding BackToolTip}" />
+                    <TextBlock
                         Grid.Column="1"
+                        Margin="8,0"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Center"
-                        Orientation="Horizontal"
-                        Spacing="10">
-                        <Button
-                            AutomationProperties.Name="{Binding CloseText}"
-                            Classes="ghost"
-                            Command="{Binding CloseCommand}"
-                            Content="{Binding CloseText}"
-                            ToolTip.Tip="{Binding CloseToolTip}" />
-                        <Button
-                            AutomationProperties.Name="{Binding ExportMarkdownText}"
-                            Classes="secondary"
-                            Command="{Binding ExportMarkdownCommand}"
-                            Content="{Binding ExportMarkdownText}"
-                            IsEnabled="{Binding !IsBusy}"
-                            ToolTip.Tip="{Binding ExportMarkdownToolTip}" />
-                        <Button
-                            AutomationProperties.Name="{Binding VerifyAgainText}"
-                            Classes="accent"
-                            Command="{Binding VerifyAgainCommand}"
-                            Content="{Binding VerifyAgainText}"
-                            IsEnabled="{Binding !IsBusy}"
-                            ToolTip.Tip="{Binding VerifyAgainToolTip}" />
-                    </StackPanel>
+                        FontSize="12"
+                        Foreground="{StaticResource RvTextSecondaryBrush}"
+                        Text="{Binding BusyText}"
+                        TextTrimming="CharacterEllipsis" />
+                    <Button
+                        Grid.Column="2"
+                        Classes="ghost"
+                        Content="{Binding ExtraText}"
+                        IsEnabled="{Binding !IsBusy}"
+                        ToolTip.Tip="{Binding ExtraHintText}">
+                        <Button.Flyout>
+                            <Flyout Placement="Top">
+                                <StackPanel Width="320" Spacing="8">
+                                    <TextBlock
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                                        Text="{Binding ExtraText}" />
+                                    <TextBlock Classes="fieldLabel" Text="{Binding ExtraPregapLabel}" />
+                                    <TextBox
+                                        FontSize="12"
+                                        PlaceholderText="00:00:00"
+                                        Text="{Binding ExtraPregapText, Mode=TwoWay}" />
+                                    <TextBlock Classes="fieldLabel" Text="{Binding ExtraDataTrackLabel}" />
+                                    <TextBox
+                                        FontSize="12"
+                                        PlaceholderText="00:00:00"
+                                        Text="{Binding ExtraDataTrackText, Mode=TwoWay}" />
+                                    <TextBlock Classes="fieldLabel" Text="{Binding ExtraOffsetLabel}" />
+                                    <NumericUpDown
+                                        Maximum="1000"
+                                        Minimum="-1000"
+                                        Value="{Binding ExtraOffsetSamples, Mode=TwoWay}" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{StaticResource RvTextMutedBrush}"
+                                        Text="{Binding ExtraHintText}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        FontSize="11"
+                                        Foreground="{StaticResource RvDangerBrush}"
+                                        IsVisible="{Binding HasExtraError}"
+                                        Text="{Binding ExtraInvalidText}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button
+                        Grid.Column="3"
+                        Classes="accent"
+                        Command="{Binding VerifyAgainCommand}"
+                        Content="{Binding VerifyAgainText}"
+                        IsEnabled="{Binding !IsBusy}"
+                        ToolTip.Tip="{Binding VerifyAgainText}" />
                 </Grid>
-            </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </UserControl>

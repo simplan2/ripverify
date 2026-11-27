@@ -1,7 +1,7 @@
-using Avalonia.Controls;
+﻿using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
-using Avalonia.VisualTree;
 using RipVerify.App.ViewModels;
 
 namespace RipVerify.App.Views;
@@ -11,23 +11,15 @@ public partial class AlbumDetailView : UserControl
     public AlbumDetailView()
     {
         InitializeComponent();
-        TrackList.AddHandler(InputElement.PointerPressedEvent, OnTrackListPointerPressed, RoutingStrategies.Tunnel);
     }
 
-    private void OnTrackListPointerPressed(object? sender, PointerPressedEventArgs e)
+    private async void CopyLogButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (sender is not ListBox listBox ||
-            listBox.SelectedItem is not TrackRowViewModel selected ||
-            e.Source is not Control source)
-        {
-            return;
-        }
+        if (DataContext is not AlbumDetailViewModel viewModel) return;
 
-        var item = source.FindAncestorOfType<ListBoxItem>(includeSelf: true);
-        if (item?.DataContext is TrackRowViewModel row && ReferenceEquals(row, selected))
-        {
-            listBox.SelectedItem = null;
-            e.Handled = true;
-        }
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null) return;
+
+        await clipboard.SetTextAsync(viewModel.RawLogText);
     }
 }

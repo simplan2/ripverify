@@ -46,9 +46,9 @@ public class SettingsService : ISettingsService
             CueToolsPath = string.Empty,
             DriveOffset = 0,
             DefaultLanguage = culture == "es" ? "es" : "en",
-            LogLevel = "Information",
             MusicBrainzUserAgent = AppSettings.DefaultMusicBrainzUserAgent,
-            FirstRunCompleted = false
+            FirstRunCompleted = false,
+            LastMode = "verification"
         };
     }
 
@@ -94,10 +94,7 @@ public class SettingsService : ISettingsService
                 settings.DefaultLanguage = GetDefaults().DefaultLanguage;
             }
 
-            if (settings.LogLevel != "Verbose" && settings.LogLevel != "Debug" && settings.LogLevel != "Information" && settings.LogLevel != "Warning" && settings.LogLevel != "Error")
-            {
-                settings.LogLevel = "Information";
-            }
+            settings.LastMode = settings.LastMode == "spectrum" ? "spectrum" : "verification";
 
             Current = settings;
             return Current;

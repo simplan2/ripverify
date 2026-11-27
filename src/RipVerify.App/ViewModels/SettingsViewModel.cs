@@ -3,13 +3,13 @@ namespace RipVerify.App.ViewModels;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RipVerify.App.Models;
 using RipVerify.App.Services;
 using RipVerify.Core.Models;
 using RipVerify.Core.Services;
-using System.Collections.ObjectModel;
 
 public partial class SettingsViewModel : ViewModelBase
 {
@@ -29,9 +29,6 @@ public partial class SettingsViewModel : ViewModelBase
     private string _defaultLanguage = "en";
 
     [ObservableProperty]
-    private string _logLevel = "Information";
-
-    [ObservableProperty]
     private string _musicBrainzUserAgent = string.Empty;
 
     [ObservableProperty]
@@ -48,9 +45,6 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _languageLabel = string.Empty;
-
-    [ObservableProperty]
-    private string _logLevelLabel = string.Empty;
 
     [ObservableProperty]
     private string _musicBrainzUserAgentLabel = string.Empty;
@@ -72,8 +66,6 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _spanishText = string.Empty;
-
-    public ObservableCollection<string> LogLevels { get; } = new() { "Verbose", "Debug", "Information", "Warning", "Error" };
 
     public List<LanguageOption> Languagaes { get; } = new()
     {
@@ -110,7 +102,6 @@ public partial class SettingsViewModel : ViewModelBase
         CueToolsPath = s.CueToolsPath;
         DriveOffset = s.DriveOffset;
         DefaultLanguage = s.DefaultLanguage;
-        LogLevel = s.LogLevel;
         MusicBrainzUserAgent = s.MusicBrainzUserAgent;
     }
 
@@ -120,7 +111,6 @@ public partial class SettingsViewModel : ViewModelBase
         CueToolsPathLabel = _localizationService.GetString("SettingsCueToolsPath");
         DriveOffsetLabel = _localizationService.GetString("SettingsDriveOffset");
         LanguageLabel = _localizationService.GetString("SettingsLanguage");
-        LogLevelLabel = _localizationService.GetString("SettingsLogLevel");
         MusicBrainzUserAgentLabel = _localizationService.GetString("SettingsMusicBrainzUserAgent");
         BrowseText = _localizationService.GetString("SettingsBrowse");
         CueToolsPathPlaceholder = _localizationService.GetString("SettingsCueToolsPlaceholder");
@@ -151,28 +141,25 @@ public partial class SettingsViewModel : ViewModelBase
             CueToolsPath = CueToolsPath?.Trim() ?? string.Empty,
             DriveOffset = DriveOffset,
             DefaultLanguage = DefaultLanguage,
-            LogLevel = LogLevel,
             MusicBrainzUserAgent = userAgent,
-            FirstRunCompleted = _settingsService.Current.FirstRunCompleted
+            FirstRunCompleted = _settingsService.Current.FirstRunCompleted,
+            LastMode = _settingsService.Current.LastMode
         };
 
         ValidationError = string.Empty;
         HasValidationError = false;
         // --- GUARDAR ---
         await _settingsService.SaveAsync(settings);
-        _localizationService.SetLanguage(settings.DefaultLanguage);
-      
-        // --- CIERRE ---
-        // Buscamos de forma segura la ventana actual de la aplicación
-        if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        Dispatcher.UIThread.Post(() =>
         {
-            // Si se abre como una ventana secundaria, buscar la ventana activa:
-            var settingsWindow = desktop.Windows.FirstOrDefault(w => w.DataContext == this);
-            if (settingsWindow != null)
+            _localizationService.SetLanguage(settings.DefaultLanguage);
+
+            if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
             {
-                settingsWindow.Close();
+                var settingsWindow = desktop.Windows.FirstOrDefault(w => w.DataContext == this);
+                settingsWindow?.Close();
             }
-        }
+        }, DispatcherPriority.Background);
     }
 
     [RelayCommand]

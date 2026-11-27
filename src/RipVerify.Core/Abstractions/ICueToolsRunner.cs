@@ -7,5 +7,6 @@ public interface ICueToolsRunner
     Task<CueToolsRunResult> RunAsync(
         CueSheet cue,
         string audioDirectory,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        VerificationOverrides? verificationOverrides = null);
 }
