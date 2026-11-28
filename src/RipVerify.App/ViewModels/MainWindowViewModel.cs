@@ -21,6 +21,11 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private readonly IBatchCoordinator _coordinator;
     private readonly AlbumDetailViewModel _albumDetailViewModel;
     private readonly ISettingsService _settingsService;
+    private readonly IVerificationPreflightService _preflightService;
+    private IReadOnlyList<VerificationPreflightIssue> _preflightIssues =
+        Array.Empty<VerificationPreflightIssue>();
+
+    public event EventHandler? OpenSettingsRequested;
 
     public SpectrumViewModel Spectrum { get; }
 
@@ -156,6 +161,21 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _backToolTip = string.Empty;
 
+    [ObservableProperty]
+    private string _preflightText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasPreflightMessage;
+
+    [ObservableProperty]
+    private bool _hasPreflightError;
+
+    [ObservableProperty]
+    private bool _canOpenSettingsFromPreflight;
+
+    [ObservableProperty]
+    private string _preflightOpenSettingsText = string.Empty;
+
 
     [ObservableProperty]
     private ObservableCollection<BatchItemViewModel> _items = new();
@@ -210,6 +230,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         UpdateBatchActionText();
         StartBatchCommand.NotifyCanExecuteChanged();
         CancelBatchCommand.NotifyCanExecuteChanged();
+        RemoveItemCommand.NotifyCanExecuteChanged();
+        if (value) ApplyPreflightIssues(Array.Empty<VerificationPreflightIssue>());
     }
 
     partial void OnIsBatchCancelRequestedChanged(bool value)
@@ -273,12 +295,14 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         IBatchCoordinator coordinator,
         AlbumDetailViewModel albumDetailViewModel,
         SpectrumViewModel spectrumViewModel,
-        ISettingsService settingsService)
+        ISettingsService settingsService,
+        IVerificationPreflightService preflightService)
     {
         _localizationService = localizationService;
         _coordinator = coordinator;
         _albumDetailViewModel = albumDetailViewModel;
         _settingsService = settingsService;
+        _preflightService = preflightService;
         Spectrum = spectrumViewModel;
         Spectrum.IsActive = !_isVerificationMode;
 
@@ -288,6 +312,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         UpdateStrings();
         _localizationService.LanguageChanged += (_, _) => UpdateStrings();
+        _ = RefreshPreflightAsync();
     }
 
     public void UpdateStrings()
@@ -305,6 +330,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         QueueHeaderItemText = _localizationService.GetString("MainQueueHeaderItem");
         QueueEmptyText = _localizationService.GetString("MainQueueEmpty");
         OpenSettingsText = _localizationService.GetString("MainOpenSettings");
+        PreflightOpenSettingsText = _localizationService.GetString("MainOpenSettings");
         CancelBatchText = _localizationService.GetString("Batch_Cancel");
         UpdateBatchActionText();
         DetailsText = _localizationService.GetString("Batch_Details");
@@ -325,6 +351,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         StatusLabelText = _localizationService.GetString("Batch_StatusLabel");
         UpdateVerificationSummary();
         UpdateBatchActionText();
+        ApplyPreflightIssues(_preflightIssues);
 
         foreach (var item in Items)
         {
@@ -557,6 +584,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             UpdateVerificationSummary();
             StartBatchCommand.NotifyCanExecuteChanged();
             OnItemsDropped(accepted.Count);
+            _ = RefreshPreflightAsync();
         }
 
         AddChunk(0);
@@ -655,6 +683,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         CanEditQueue = true;
         VerificationSummaryText = _localizationService.GetString("MainVerificationReady");
         StartBatchCommand.NotifyCanExecuteChanged();
+        _ = RefreshPreflightAsync();
     }
 
     [RelayCommand(CanExecute = nameof(CanRemoveItem))]
@@ -691,6 +720,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (!HasItems) { StatusText = string.Empty; VerificationSummaryText = _localizationService.GetString("MainVerificationReady"); }
         else UpdateVerificationSummary();
         StartBatchCommand.NotifyCanExecuteChanged();
+        _ = RefreshPreflightAsync();
     }
 
     private bool CanRemoveItem(BatchItemViewModel? item)
@@ -770,6 +800,43 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         IsDetailVisible = true;
     }
 
+    public async Task<VerificationPreflight> RefreshPreflightAsync()
+    {
+        if (IsBatchRunning) return new VerificationPreflight();
+
+        var paths = Items
+            .Where(item => item.State != BatchItemState.Completed)
+            .SelectMany(item => item.InputPaths is { Count: > 0 } ? item.InputPaths : new[] { item.InputPath })
+            .Where(path => !string.IsNullOrWhiteSpace(path))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var preflight = await _preflightService.CheckAsync(paths).ConfigureAwait(true);
+        PostToUi(() => ApplyPreflightIssues(preflight.Issues), DispatcherPriority.Background);
+        return preflight;
+    }
+
+    private void ApplyPreflightIssues(IReadOnlyList<VerificationPreflightIssue> issues)
+    {
+        _preflightIssues = issues;
+        var texts = issues.Select(LocalizePreflightIssue).ToArray();
+        PreflightText = string.Join(Environment.NewLine, texts);
+        HasPreflightMessage = texts.Length > 0;
+        HasPreflightError = issues.Any(i => i.Severity == VerificationPreflightSeverity.Error);
+        CanOpenSettingsFromPreflight = issues.Any(i => i.OpenSettings);
+    }
+
+    private string LocalizePreflightIssue(VerificationPreflightIssue issue)
+    {
+        var text = _localizationService.GetString(issue.Key);
+        return string.IsNullOrWhiteSpace(issue.Argument)
+            ? text
+            : string.Format(CultureInfo.CurrentCulture, text, issue.Argument);
+    }
+
+    [RelayCommand]
+    private void OpenPreflightSettings() => OpenSettingsRequested?.Invoke(this, EventArgs.Empty);
+
     [RelayCommand(CanExecute = nameof(CanStartBatch))]
     public async Task StartBatchAsync()
     {
@@ -802,6 +869,14 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         var pending = Items.Where(item => item.State != BatchItemState.Completed).ToList();
         if (pending.Count == 0) return;
+
+        var preflight = await RefreshPreflightAsync().ConfigureAwait(true);
+        if (preflight.HasErrors)
+        {
+            var firstError = preflight.Issues.First(i => i.Severity == VerificationPreflightSeverity.Error);
+            StatusText = LocalizePreflightIssue(firstError);
+            return;
+        }
 
         _itemsByPath = Items.ToDictionary(i => i.InputPath, StringComparer.OrdinalIgnoreCase);
         Interlocked.Exchange(ref _activeGeneration, -1L);
@@ -959,9 +1034,14 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             }
             UpdateVerificationSummary();
             StartBatchCommand.NotifyCanExecuteChanged();
+            _ = RefreshPreflightAsync();
         }
 
-        if (changes.Length == 0) UpdateVerificationSummary();
+        if (changes.Length == 0)
+        {
+            UpdateVerificationSummary();
+            _ = RefreshPreflightAsync();
+        }
         else PostToUi(() => ApplyChunk(0), DispatcherPriority.Background);
     }
 
@@ -1190,7 +1270,7 @@ public partial class BatchItemViewModel : ViewModelBase
         var localized = (localize is null ? Errors : Errors.Select(localize)).ToArray();
         ErrorTooltip = string.Join(Environment.NewLine, localized);
         var inline = localized.Select(e => e.Replace(Environment.NewLine, " ").Replace("\n", " ").Replace("\r", " ").Trim()).Where(e => e.Length > 0).ToArray();
-        ErrorMessage = inline.Length == 0 ? string.Empty : inline[0] + (inline.Length > 1 ? " (+)" : string.Empty);
+        ErrorMessage = inline.Length == 0 ? string.Empty : inline[0];
         HasError = Errors.Count > 0;
     }
 

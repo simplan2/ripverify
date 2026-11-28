@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 {
     private static readonly string[] SpectrumAudioPatterns = { "*.flac", "*.wav", "*.ape", "*.wv", "*.mp3" };
     private static readonly string[] AllFilesPatterns = { "*.*" };
+    private MainWindowViewModel? _subscribedViewModel;
 
     public MainWindow()
     {
@@ -32,6 +33,23 @@ public partial class MainWindow : Window
         if (this.FindControl<Border>("EmptyDropPlaceholder") is { } empty)
         {
             empty.PointerPressed += DropArea_PointerPressed;
+        }
+    }
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+
+        if (_subscribedViewModel is not null)
+        {
+            _subscribedViewModel.OpenSettingsRequested -= OnOpenSettingsRequested;
+            _subscribedViewModel = null;
+        }
+
+        if (DataContext is MainWindowViewModel viewModel)
+        {
+            _subscribedViewModel = viewModel;
+            viewModel.OpenSettingsRequested += OnOpenSettingsRequested;
         }
     }
 
@@ -234,6 +252,11 @@ public partial class MainWindow : Window
         return null;
     }
 
+    private async void OnOpenSettingsRequested(object? sender, EventArgs e)
+    {
+        await OpenSettingsAsync();
+    }
+
     private async Task OpenSettingsAsync()
     {
         if (Application.Current is not global::RipVerify.App.App app || app.ServiceProvider is null)
@@ -244,5 +267,10 @@ public partial class MainWindow : Window
         var viewModel = app.ServiceProvider.GetRequiredService<SettingsViewModel>();
         var window = new SettingsView { DataContext = viewModel };
         await window.ShowDialog(this);
+
+        if (DataContext is MainWindowViewModel mainViewModel)
+        {
+            await mainViewModel.RefreshPreflightAsync();
+        }
     }
 }

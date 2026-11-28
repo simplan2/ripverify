@@ -52,7 +52,7 @@ public partial class App : Application
         services.AddSingleton<AlbumDetailViewModel>();
         services.AddSingleton<SpectrumViewModel>();
         services.AddSingleton<MainWindowViewModel>();
-        services.AddSingleton<SettingsViewModel>();
+        services.AddTransient<SettingsViewModel>();
         services.AddSingleton<FirstRunWizardViewModel>();
         ServiceProvider = services.BuildServiceProvider();
 
@@ -81,9 +81,21 @@ public partial class App : Application
             }
             else
             {
+                var wizardViewModel = ServiceProvider.GetRequiredService<FirstRunWizardViewModel>();
+                wizardViewModel.Completed += (_, _) =>
+                {
+                    var wizardWindow = desktop.MainWindow;
+                    var mainWindow = new MainWindow
+                    {
+                        DataContext = ServiceProvider.GetRequiredService<MainWindowViewModel>()
+                    };
+                    desktop.MainWindow = mainWindow;
+                    mainWindow.Show();
+                    wizardWindow?.Close();
+                };
                 desktop.MainWindow = new FirstRunWizardView
                 {
-                    DataContext = ServiceProvider.GetRequiredService<FirstRunWizardViewModel>()
+                    DataContext = wizardViewModel
                 };
             }
         }
@@ -97,7 +109,7 @@ public partial class App : Application
         }
 
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop ||
-            ServiceProvider is null)
+            ServiceProvider is null || desktop.MainWindow is not MainWindow)
         {
             return;
         }

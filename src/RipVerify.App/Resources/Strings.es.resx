@@ -171,6 +171,9 @@
   <data name="FirstRunLanguage" xml:space="preserve">
     <value>Idioma</value>
   </data>
+  <data name="FirstRunLanguageHelp" xml:space="preserve">
+    <value>Selecciona el idioma que usará la aplicación.</value>
+  </data>
   <data name="FirstRunNext" xml:space="preserve">
     <value>Siguiente</value>
   </data>
@@ -179,6 +182,27 @@
   </data>
   <data name="FirstRunFinish" xml:space="preserve">
     <value>Finalizar</value>
+  </data>
+  <data name="FirstRunCueTools" xml:space="preserve">
+    <value>CUETools</value>
+  </data>
+  <data name="FirstRunCueToolsDescription" xml:space="preserve">
+    <value>Selecciona el ejecutable CUETools.ARCUE.exe usado para la verificación con AccurateRip. Podrás cambiarlo después en Ajustes.</value>
+  </data>
+  <data name="FirstRunCueToolsPath" xml:space="preserve">
+    <value>Ejecutable de CUETools</value>
+  </data>
+  <data name="FirstRunCueToolsPlaceholder" xml:space="preserve">
+    <value>No se seleccionó ningún ejecutable</value>
+  </data>
+  <data name="FirstRunBrowse" xml:space="preserve">
+    <value>Examinar...</value>
+  </data>
+  <data name="FirstRunSaveFailed" xml:space="preserve">
+    <value>No se pudieron guardar los ajustes. Revisa el registro de la aplicación e inténtalo de nuevo.</value>
+  </data>
+  <data name="FirstRunCueToolsReady" xml:space="preserve">
+    <value>CUETools está configurado y listo.</value>
   </data>
   <data name="Main_AddItems" xml:space="preserve">
     <value>Añadir carpeta</value>
@@ -303,17 +327,8 @@
   <data name="SettingsCueToolsPath" xml:space="preserve">
     <value>Ruta de la consola de CUETools</value>
   </data>
-  <data name="SettingsDriveOffset" xml:space="preserve">
-    <value>Ajuste de lectura</value>
-  </data>
   <data name="SettingsLanguage" xml:space="preserve">
     <value>Idioma</value>
-  </data>
-  <data name="SettingsMusicBrainzUserAgent" xml:space="preserve">
-    <value>User agent de MusicBrainz</value>
-  </data>
-  <data name="SettingsInvalidUserAgent" xml:space="preserve">
-    <value>El user agent de MusicBrainz no puede contener los caracteres &lt; o &gt;.</value>
   </data>
   <data name="SettingsBrowse" xml:space="preserve">
     <value>Examinar...</value>
@@ -324,8 +339,11 @@
   <data name="SettingsSave" xml:space="preserve">
     <value>Guardar</value>
   </data>
-  <data name="SettingsCancel" xml:space="preserve">
-    <value>Cancelar</value>
+  <data name="SettingsReset" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
+  <data name="SettingsBack" xml:space="preserve">
+    <value>Volver</value>
   </data>
   <data name="Batch_Details" xml:space="preserve">
     <value>Detalles</value>
@@ -790,7 +808,7 @@
     <value>Revisa la configuración de CUETools, asegúrate de que los archivos referenciados existan y sean legibles, y revisa las advertencias de prevalidación.</value>
   </data>
   <data name="AlbumDetail_Explain_Offset" xml:space="preserve">
-    <value>Desplazamiento de lectura informado: {0}. Un desplazamiento incorrecto puede desplazar muestras y causar diferencias.</value>
+    <value>Desplazamiento usado en la verificación: {0} muestras. Un valor incorrecto puede provocar diferencias en las pistas.</value>
   </data>
   <data name="AlbumDetail_Explain_Confidence" xml:space="preserve">
     <value>La confianza refleja cuántos envíos en la base de datos coincidieron; una confianza baja o ausente indica evidencia de comparación limitada.</value>
@@ -806,6 +824,9 @@
   </data>
   <data name="Scanner_MultipleCueSelected" xml:space="preserve">
     <value>Se encontraron varias hojas CUE; se seleccionó la más adecuada.</value>
+  </data>
+  <data name="Scanner_CueNotMatchingAudio" xml:space="preserve">
+    <value>La hoja CUE seleccionada no coincidía con los archivos de audio; se generó una de reemplazo.</value>
   </data>
   <data name="Scanner_NoAudioFound" xml:space="preserve">
     <value>No se encontraron archivos de audio en la carpeta.</value>
@@ -872,6 +893,24 @@
   </data>
   <data name="CueTools_InvalidStride" xml:space="preserve">
     <value>CUETools informó un "invalid stride". Esto puede ocurrir con hojas CUE muy grandes o multidisco; separa el lanzamiento en discos/carpetas independientes y verifica cada disco.</value>
+  </data>
+  <data name="Preflight_CueToolsNotConfigured" xml:space="preserve">
+    <value>CUETools no está configurado. Abre Ajustes y selecciona CUETools.ARCUE.exe.</value>
+  </data>
+  <data name="Preflight_CueToolsNotFound" xml:space="preserve">
+    <value>No se encontró CUETools en la ruta configurada: {0}</value>
+  </data>
+  <data name="Preflight_CueToolsUnexpectedName" xml:space="preserve">
+    <value>El ejecutable configurado no es CUETools.ARCUE.exe: {0}</value>
+  </data>
+  <data name="Preflight_InputMissing" xml:space="preserve">
+    <value>Una ruta en la cola ya no existe: {0}</value>
+  </data>
+  <data name="Preflight_FolderNotWritable" xml:space="preserve">
+    <value>RipVerify no puede escribir archivos CUE temporales en: {0}</value>
+  </data>
+  <data name="Preflight_NoInternet" xml:space="preserve">
+    <value>No se detectó conexión a internet. Las consultas AccurateRip/CTDB pueden no estar disponibles; la verificación continuará de todos modos.</value>
   </data>
   <data name="Mode_Verification" xml:space="preserve">
     <value>Verificación</value>

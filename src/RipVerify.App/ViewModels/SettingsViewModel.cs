@@ -23,31 +23,13 @@ public partial class SettingsViewModel : ViewModelBase
     private string _cueToolsPath = string.Empty;
 
     [ObservableProperty]
-    private int _driveOffset;
-
-    [ObservableProperty]
     private string _defaultLanguage = "en";
-
-    [ObservableProperty]
-    private string _musicBrainzUserAgent = string.Empty;
-
-    [ObservableProperty]
-    private string _validationError = string.Empty;
-
-    [ObservableProperty]
-    private bool _hasValidationError;
 
     [ObservableProperty]
     private string _cueToolsPathLabel = string.Empty;
 
     [ObservableProperty]
-    private string _driveOffsetLabel = string.Empty;
-
-    [ObservableProperty]
     private string _languageLabel = string.Empty;
-
-    [ObservableProperty]
-    private string _musicBrainzUserAgentLabel = string.Empty;
 
     [ObservableProperty]
     private string _browseText = string.Empty;
@@ -59,7 +41,10 @@ public partial class SettingsViewModel : ViewModelBase
     private string _saveText = string.Empty;
 
     [ObservableProperty]
-    private string _cancelText = string.Empty;
+    private string _resetText = string.Empty;
+
+    [ObservableProperty]
+    private string _backText = string.Empty;
 
     [ObservableProperty]
     private string _englishText = string.Empty;
@@ -100,22 +85,19 @@ public partial class SettingsViewModel : ViewModelBase
     {
         var s = _settingsService.Current;
         CueToolsPath = s.CueToolsPath;
-        DriveOffset = s.DriveOffset;
         DefaultLanguage = s.DefaultLanguage;
-        MusicBrainzUserAgent = s.MusicBrainzUserAgent;
     }
 
     private void UpdateStrings()
     {
         Title = _localizationService.GetString("SettingsTitle");
         CueToolsPathLabel = _localizationService.GetString("SettingsCueToolsPath");
-        DriveOffsetLabel = _localizationService.GetString("SettingsDriveOffset");
         LanguageLabel = _localizationService.GetString("SettingsLanguage");
-        MusicBrainzUserAgentLabel = _localizationService.GetString("SettingsMusicBrainzUserAgent");
         BrowseText = _localizationService.GetString("SettingsBrowse");
         CueToolsPathPlaceholder = _localizationService.GetString("SettingsCueToolsPlaceholder");
         SaveText = _localizationService.GetString("SettingsSave");
-        CancelText = _localizationService.GetString("SettingsCancel");
+        ResetText = _localizationService.GetString("SettingsReset");
+        BackText = _localizationService.GetString("SettingsBack");
         EnglishText = _localizationService.GetString("CommonEnglish");
         SpanishText = _localizationService.GetString("CommonSpanish");
     }
@@ -123,42 +105,19 @@ public partial class SettingsViewModel : ViewModelBase
     [RelayCommand]
     private async Task SaveAsync()
     {
-        var userAgent = MusicBrainzUserAgent?.Trim() ?? string.Empty;
-        if (userAgent.Contains('<', StringComparison.Ordinal) || userAgent.Contains('>', StringComparison.Ordinal))
-        {
-            ValidationError = _localizationService.GetString("SettingsInvalidUserAgent");
-            HasValidationError = true;
-            return;
-        }
-
-        if (!AppSettings.IsValidMusicBrainzUserAgent(userAgent))
-        {
-            userAgent = AppSettings.DefaultMusicBrainzUserAgent;
-        }
-
         var settings = new AppSettings
         {
             CueToolsPath = CueToolsPath?.Trim() ?? string.Empty,
-            DriveOffset = DriveOffset,
             DefaultLanguage = DefaultLanguage,
-            MusicBrainzUserAgent = userAgent,
             FirstRunCompleted = _settingsService.Current.FirstRunCompleted,
             LastMode = _settingsService.Current.LastMode
         };
 
-        ValidationError = string.Empty;
-        HasValidationError = false;
-        // --- GUARDAR ---
         await _settingsService.SaveAsync(settings);
         Dispatcher.UIThread.Post(() =>
         {
             _localizationService.SetLanguage(settings.DefaultLanguage);
-
-            if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
-            {
-                var settingsWindow = desktop.Windows.FirstOrDefault(w => w.DataContext == this);
-                settingsWindow?.Close();
-            }
+            CloseWindow();
         }, DispatcherPriority.Background);
     }
 
@@ -166,14 +125,11 @@ public partial class SettingsViewModel : ViewModelBase
     private async Task SetCueToolsPath()
     {
         var path = await PromptUserForExecutableAsync();
-        if (path is not null) CueToolsPath = path;
+        if (path is not null)
+        {
+            CueToolsPath = path;
+        }
     }
-
-    //[RelayCommand]
-    //private void Cancel()
-    //{
-    //    Load();
-    //}
 
     [RelayCommand]
     private void Reset()
@@ -181,41 +137,53 @@ public partial class SettingsViewModel : ViewModelBase
         Load();
     }
 
+    [RelayCommand]
+    private void Close()
+    {
+        CloseWindow();
+    }
+
+    private void CloseWindow()
+    {
+        if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Windows.FirstOrDefault(w => w.DataContext == this)?.Close();
+        }
+    }
+
     partial void OnDefaultLanguageChanged(string value)
     {
         OnPropertyChanged(nameof(SelectedLanguage));
     }
 
-    // Método genérico y reutilizable para abrir el diálogo
     private async Task<string?> PromptUserForExecutableAsync()
     {
         var topLevel = TopLevel.GetTopLevel(
             Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop
             ? desktop.MainWindow : null);
 
-        if (topLevel is null) return null;
+        if (topLevel is null)
+        {
+            return null;
+        }
 
         var windowTitle = _localizationService.GetString("SelectExecutable") ?? "Select Executable";
-        var fileterName = _localizationService.GetString("ExecutableFiles") ?? "Executable Files";
-         
+        var filterName = _localizationService.GetString("ExecutableFiles") ?? "Executable Files";
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             Title = windowTitle,
             AllowMultiple = false,
             FileTypeFilter = new List<FilePickerFileType>
             {
-                new($"{fileterName} (.exe)") // Corregido el typo "Ejectutables"
+                new($"{filterName} (.exe)")
                 {
                     Patterns = new List<string> { "*.exe" }
                 }
             }
         });
 
-        if (files.Count > 0 && files[0] is not null)
-        {
-            return files[0].Path.LocalPath;
-        }
-
-        return null;
+        return files.Count > 0 && files[0] is not null
+            ? files[0].Path.LocalPath
+            : null;
     }
 }

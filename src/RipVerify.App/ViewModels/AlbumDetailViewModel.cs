@@ -23,6 +23,9 @@ public partial class AlbumDetailViewModel : ViewModelBase
     private readonly ICueToolsRunner _cueToolsRunner;
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localizationService;
+    private readonly IVerificationPreflightService _preflightService;
+    private IReadOnlyList<VerificationPreflightIssue> _preflightIssues =
+        Array.Empty<VerificationPreflightIssue>();
     private readonly object _verificationSync = new();
     private CancellationTokenSource? _verificationCts;
     private Task? _verificationTask;
@@ -31,6 +34,7 @@ public partial class AlbumDetailViewModel : ViewModelBase
     private byte[]? _coverArtBytes;
     private string? _coverArtSourcePath;
     private string _extraTextBase = string.Empty;
+    private static readonly char[] LineSeparators = ['\r', '\n'];
 
     [ObservableProperty] private AlbumMetadata? _album;
     [ObservableProperty] private CueSheet? _cueSheet;
@@ -171,6 +175,8 @@ public partial class AlbumDetailViewModel : ViewModelBase
     [ObservableProperty] private string _backToolTip = string.Empty;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _busyText = string.Empty;
+    [ObservableProperty] private string _verificationNoticeText = string.Empty;
+    [ObservableProperty] private bool _hasVerificationNotice;
 
     [ObservableProperty] private string _extraText = string.Empty;
     [ObservableProperty] private string _extraPregapLabel = string.Empty;
@@ -202,11 +208,13 @@ public partial class AlbumDetailViewModel : ViewModelBase
     public AlbumDetailViewModel(
         ICueToolsRunner cueToolsRunner,
         ISettingsService settingsService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        IVerificationPreflightService preflightService)
     {
         _cueToolsRunner = cueToolsRunner;
         _settingsService = settingsService;
         _localizationService = localizationService;
+        _preflightService = preflightService;
 
         UpdateStrings();
         UpdateResultTexts();
@@ -230,6 +238,7 @@ public partial class AlbumDetailViewModel : ViewModelBase
             CueSheet = cueSheet;
             CueWarnings = cueWarnings ?? Array.Empty<string>();
             ResetExtra();
+            ApplyPreflightIssues(Array.Empty<VerificationPreflightIssue>());
 
             var enrichOrigin = cueSheet.WasGenerated || (result.CueOrigin == CueOrigin.Original && cueSheet.Origin != CueOrigin.Original);
             var enrichedCueOrigin = enrichOrigin
@@ -315,6 +324,7 @@ public partial class AlbumDetailViewModel : ViewModelBase
         CueOriginLabel = _localizationService.GetString("Report_CueOrigin");
         ExplanationTitle = _localizationService.GetString("AlbumDetail_ExplanationTitle");
         NextStepsTitle = _localizationService.GetString("AlbumDetail_NextStepsTitle");
+        ApplyPreflightIssues(_preflightIssues);
     }
 
     partial void OnExtraPregapTextChanged(string value)
@@ -557,8 +567,9 @@ public partial class AlbumDetailViewModel : ViewModelBase
                 CtdbMatchesSummaryText = string.Empty;
                 CtdbConfidenceSummaryText = string.Empty;
             }
-            DriveOffsetValueText = (Result.DriveOffset ?? 0).ToString(CultureInfo.CurrentCulture);
-            DriveOffsetText = string.Format(CultureInfo.CurrentCulture, _localizationService.GetString("AlbumDetail_DriveOffset"), Result.DriveOffset);
+            var driveOffsetText = Result.DriveOffset?.ToString(CultureInfo.CurrentCulture) ?? NoDataValueText;
+            DriveOffsetValueText = driveOffsetText;
+            DriveOffsetText = string.Format(CultureInfo.CurrentCulture, _localizationService.GetString("AlbumDetail_DriveOffset"), driveOffsetText);
             CtdbParityValueText = _localizationService.GetString(Result.CtdbParityAvailable ? "AlbumDetail_CtdbParityAvailable" : "AlbumDetail_CtdbParityUnavailable");
             CtdbParityText = string.Format(CultureInfo.CurrentCulture, _localizationService.GetString("AlbumDetail_CtdbParity"), CtdbParityValueText);
             CtdbDetailText = BuildCtdbDetail(Result, trackCount, CtdbParityValueText);
@@ -899,12 +910,13 @@ public partial class AlbumDetailViewModel : ViewModelBase
         ExplanationText = _localizationService.GetString(summaryKey);
 
         var cause = _localizationService.GetString(causeKey);
-        if (overallStatus is AccurateRipStatus.Inaccurate or AccurateRipStatus.Unprocessable)
+        if (overallStatus is AccurateRipStatus.Inaccurate or AccurateRipStatus.Unprocessable
+            && result.DriveOffset is int driveOffset)
         {
             var offsetText = string.Format(
                 CultureInfo.CurrentCulture,
                 _localizationService.GetString("AlbumDetail_Explain_Offset"),
-                result.DriveOffset?.ToString(CultureInfo.CurrentCulture) ?? "0");
+                driveOffset.ToString(CultureInfo.CurrentCulture));
             cause = string.Concat(cause, " ", offsetText);
         }
         ExplanationCauseText = cause;
@@ -1086,11 +1098,31 @@ public partial class AlbumDetailViewModel : ViewModelBase
             comparison.RawLine);
     }
 
+    private void ApplyPreflightIssues(IReadOnlyList<VerificationPreflightIssue> issues)
+    {
+        _preflightIssues = issues;
+        var texts = issues.Select(LocalizePreflightIssue).ToArray();
+        VerificationNoticeText = string.Join(Environment.NewLine, texts);
+        HasVerificationNotice = texts.Length > 0;
+    }
+
+    private string LocalizePreflightIssue(VerificationPreflightIssue issue)
+    {
+        var text = _localizationService.GetString(issue.Key);
+        return string.IsNullOrWhiteSpace(issue.Argument)
+            ? text
+            : string.Format(CultureInfo.CurrentCulture, text, issue.Argument);
+    }
+
     [RelayCommand(AllowConcurrentExecutions = false)]
     public async Task VerifyAgainAsync(CancellationToken cancellationToken)
     {
         var cueSheet = CueSheet;
         if (cueSheet is null || string.IsNullOrEmpty(cueSheet.FilePath)) return;
+
+        var preflight = await _preflightService.CheckAsync(new[] { cueSheet.FilePath }, cancellationToken).ConfigureAwait(true);
+        ApplyPreflightIssues(preflight.Issues);
+        if (preflight.HasErrors) return;
 
         var overrides = BuildOverrides();
         if (!string.IsNullOrEmpty(ExtraInvalidText)) return;
@@ -1137,6 +1169,19 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
         if (runResult.Process.WasCancelled)
             throw new OperationCanceledException(cancellationToken);
+
+        if (!runResult.Succeeded)
+        {
+            var detail = (runResult.Process.StandardError + "\n" + runResult.Process.StandardOutput)
+                .Split(LineSeparators, StringSplitOptions.RemoveEmptyEntries)
+                .Select(line => line.Trim())
+                .FirstOrDefault(line => line.Length > 0);
+            VerificationNoticeText = string.IsNullOrWhiteSpace(detail)
+                ? _localizationService.GetString("CueTools_VerificationFailed")
+                : detail;
+            HasVerificationNotice = true;
+            return CueToolsOutputParser.Parse(runResult, cueSheet, _settingsService.Current);
+        }
 
         cancellationToken.ThrowIfCancellationRequested();
         var parsed = CueToolsOutputParser.Parse(runResult, cueSheet, _settingsService.Current);

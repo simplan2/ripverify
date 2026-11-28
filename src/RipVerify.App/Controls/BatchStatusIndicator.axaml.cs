@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
@@ -52,8 +52,8 @@ public partial class BatchStatusIndicator : UserControl
         _cancelledIcon = this.FindControl<Viewbox>("CancelledIcon")!;
 
         _rotateTransform = (RotateTransform)_spinnerHost.RenderTransform!;
-        _rotateTransform.CenterX = 16;
-        _rotateTransform.CenterY = 16;
+        _rotateTransform.CenterX = 14;
+        _rotateTransform.CenterY = 14;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _timer.Tick += OnTimerTick;
 

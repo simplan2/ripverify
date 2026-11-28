@@ -1,37 +1,117 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:RipVerify.App.ViewModels"
-        x:Class="RipVerify.App.Views.FirstRunWizardView"
-        x:DataType="vm:FirstRunWizardViewModel"
-        Title="{Binding Title}"
-        Width="700" Height="400"
-        Background="{StaticResource RvCardBrush}">
-    <Grid Margin="20">
+<Window
+    x:Class="RipVerify.App.Views.FirstRunWizardView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:RipVerify.App.ViewModels"
+    Title="{Binding Title}"
+    Width="700"
+    Height="480"
+    x:DataType="vm:FirstRunWizardViewModel"
+    Background="{StaticResource RvCardBrush}"
+    CanResize="False"
+    WindowStartupLocation="CenterScreen">
+    <Grid Margin="28,20,28,20">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock Grid.Row="0" Text="{Binding Title}" FontSize="20" Foreground="{StaticResource RvAccentBrush}"/>
-        <Carousel Grid.Row="1" SelectedIndex="{Binding CurrentStep}">
-            <StackPanel Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="{Binding WelcomeText}" Foreground="{StaticResource RvTextPrimaryBrush}" TextWrapping="Wrap" FontSize="14"/>
+        <!--  Title  -->
+      <Grid ColumnDefinitions="*, 98">
+        <StackPanel Spacing="8">
+          <TextBlock
+              Grid.Row="0"
+              FontSize="20"
+              Foreground="{StaticResource RvAccentBrush}"
+              Text="{Binding Title}" />
+          <TextBlock 
+              FontSize="12"
+              Foreground="{StaticResource RvTextPrimaryBrush}"
+              Text="{Binding WelcomeText}"
+              TextWrapping="Wrap" />
+        </StackPanel>
+        <Image Grid.Column="1" Margin="8,0,0,0" Source="/Assets/rv-logo-medium.png" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+      </Grid>
+
+        <!--  Content  -->
+        <ScrollViewer
+            Grid.Row="1"
+            Margin="0,22,0,16"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource RvAccentBrush}"
+                        Text="{Binding LanguageText}" />
+                    <TextBlock
+                        FontSize="11"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        Text="{Binding LanguageHelpText}" />
+                    <ComboBox SelectedIndex="{Binding SelectedLanguageIndex}">
+                        <ComboBoxItem Content="{Binding EnglishText}" />
+                        <ComboBoxItem Content="{Binding SpanishText}" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Margin="0,10,0,0" Spacing="8">
+                    <TextBlock
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource RvAccentBrush}"
+                        Text="{Binding CueToolsText}" />
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        Text="{Binding CueToolsDescriptionText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        FontSize="11"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        Text="{Binding CueToolsPathLabelText}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox
+                            Grid.Column="0"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            IsReadOnly="True"
+                            PlaceholderText="{Binding CueToolsPathPlaceholderText}"
+                            Text="{Binding CueToolsPath}" />
+                        <Button
+                            Grid.Column="1"
+                            Height="38"
+                            Padding="12,0"
+                            Command="{Binding SetCueToolsPathCommand}"
+                            Content="{Binding BrowseText}" />
+                    </Grid>
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        IsVisible="{Binding HasCueToolsStatus}"
+                        Text="{Binding CueToolsStatusText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        IsVisible="{Binding HasFinishError}"
+                        Text="{Binding FinishErrorText}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
             </StackPanel>
-            <StackPanel Spacing="10" VerticalAlignment="Center">
-                <TextBlock Text="{Binding LanguageText}" Foreground="{StaticResource RvTextPrimaryBrush}"/>
-                <ComboBox SelectedIndex="{Binding SelectedLanguageIndex}">
-                    <ComboBoxItem Content="{Binding EnglishText}"/>
-                    <ComboBoxItem Content="{Binding SpanishText}"/>
-                </ComboBox>
-            </StackPanel>
-        </Carousel>
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
-            <Button Content="{Binding BackText}" Command="{Binding BackCommand}" IsVisible="{Binding IsLastStep}"
-                    ToolTip.Tip="{Binding BackText}" AutomationProperties.Name="{Binding BackText}"/>
-            <Button Content="{Binding NextText}" Command="{Binding NextCommand}" IsVisible="{Binding IsFirstStep}"
-                    ToolTip.Tip="{Binding NextText}" AutomationProperties.Name="{Binding NextText}"/>
-            <Button Content="{Binding FinishText}" Command="{Binding FinishCommand}" IsVisible="{Binding IsLastStep}"
-                    ToolTip.Tip="{Binding FinishText}" AutomationProperties.Name="{Binding FinishText}"/>
+        </ScrollViewer>
+        <!--  Finish Button  -->
+        <StackPanel
+            Grid.Row="2"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="10">
+            <Button
+                AutomationProperties.Name="{Binding FinishText}"
+                Command="{Binding FinishCommand}"
+                Content="{Binding FinishText}"
+                ToolTip.Tip="{Binding FinishText}" />
         </StackPanel>
     </Grid>
 </Window>

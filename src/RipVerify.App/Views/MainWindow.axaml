@@ -189,7 +189,7 @@
                     Grid.Row="1"
                     Classes="queueWorkspace"
                     DragDrop.AllowDrop="True">
-                    <Grid RowDefinitions="Auto,*,Auto">
+                    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
                         <Border
                             Grid.Row="0"
                             Padding="20,14,20,12"
@@ -269,13 +269,7 @@
                                                 Fill="{StaticResource RvTextMutedBrush}"
                                                 Stroke="Transparent"
                                                 StrokeThickness="0" />
-                                        </Viewbox>
-                                        <!--<TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontSize="28" Margin="6,0,0,0"
-                                            Foreground="{StaticResource RvAccentBrush}"
-                                            Text="&#x1F4C2;" />-->
+                                        </Viewbox>                                   
                                     </Border>
                                     <TextBlock
                                         HorizontalAlignment="Center"
@@ -449,7 +443,7 @@
                         </Grid>
 
                         <ProgressBar
-                            Grid.Row="1"
+                            Grid.Row="2"
                             Height="2"
                             Margin="0"
                             VerticalAlignment="Bottom"
@@ -459,9 +453,35 @@
                             Maximum="{Binding BatchTotal}"
                             Value="{Binding BatchProcessed}" />
 
+                        <Border
+                            Grid.Row="3"
+                            Margin="20,8,20,0"
+                            Padding="12,8"
+                            Background="{StaticResource RvWarningSurfaceBrush}"
+                            BorderBrush="{StaticResource RvWarningBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            IsVisible="{Binding HasPreflightMessage}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{StaticResource RvWarningBrush}"
+                                    Text="{Binding PreflightText}"
+                                    TextWrapping="Wrap" />
+                                <Button
+                                    Grid.Column="1"
+                                    Margin="12,0,0,0"
+                                    Padding="10,5"
+                                    Classes="ghost"
+                                    Command="{Binding OpenPreflightSettingsCommand}"
+                                    Content="{Binding PreflightOpenSettingsText}"
+                                    IsVisible="{Binding CanOpenSettingsFromPreflight}" />
+                            </Grid>
+                        </Border>
+
                         <!--  Workspace footer  -->
                         <Border
-                            Grid.Row="2"
+                            Grid.Row="4"
                             Padding="20,14"
                             BorderBrush="{StaticResource RvBorderBrush}"
                             BorderThickness="0,1,0,0">

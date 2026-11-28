@@ -29,16 +29,16 @@
 
     <!--  ==================== ACCENT ====================  -->
     <SolidColorBrush x:Key="AccentFocusBrush" Color="#89B4FA" />
-    <SolidColorBrush x:Key="RvAccentBrush" Color="#81a9eb" />
+    <SolidColorBrush x:Key="RvAccentBrush" Color="#81A9EB" />
     <SolidColorBrush x:Key="RvAccentHoverBrush" Color="#A5C8FF" />
     <SolidColorBrush x:Key="RvAccentPressedBrush" Color="#6C9EF0" />
     <SolidColorBrush x:Key="RvAccentTextBrush" Color="#11111B" />
-    <SolidColorBrush x:Key="RvAccentDisabledTextBrush" Color="#A6ADC8" />
+    <SolidColorBrush x:Key="RvAccentDisabledTextBrush" Color="#9DA3BD" />
 
     <!--  ==================== TEXT ====================  -->
     <SolidColorBrush x:Key="RvTextPrimaryBrush" Color="#CDD6F4" />
     <SolidColorBrush x:Key="RvTextSecondaryBrush" Color="#BAC2DE" />
-    <SolidColorBrush x:Key="RvTextMutedBrush" Color="#A6ADC8" />
+    <SolidColorBrush x:Key="RvTextMutedBrush" Color="#9DA3BD" />
     <SolidColorBrush x:Key="RvFieldLabelBrush" Color="#CDD6F4" />
     <SolidColorBrush x:Key="RvOnStatusBrush" Color="#11111B" />
     <SolidColorBrush x:Key="RvOnStatusMutedBrush" Color="#1E1E2E" />

@@ -158,7 +158,6 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
         {
             Album = album,
             Artist = artist,
-            MusicBrainzReleaseId = null,
             Tracks = tracks,
             MetadataFallbackUsed = metadataFallbackUsed,
             DbPoweramp = dbPoweramp,

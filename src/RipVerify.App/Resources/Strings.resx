@@ -171,6 +171,9 @@
   <data name="FirstRunLanguage" xml:space="preserve">
     <value>Language</value>
   </data>
+  <data name="FirstRunLanguageHelp" xml:space="preserve">
+    <value>Choose the language used by the application.</value>
+  </data>
   <data name="FirstRunNext" xml:space="preserve">
     <value>Next</value>
   </data>
@@ -179,6 +182,27 @@
   </data>
   <data name="FirstRunFinish" xml:space="preserve">
     <value>Finish</value>
+  </data>
+  <data name="FirstRunCueTools" xml:space="preserve">
+    <value>CUETools</value>
+  </data>
+  <data name="FirstRunCueToolsDescription" xml:space="preserve">
+    <value>Select the CUETools.ARCUE.exe executable used for AccurateRip verification. You can change it later in Settings.</value>
+  </data>
+  <data name="FirstRunCueToolsPath" xml:space="preserve">
+    <value>CUETools executable</value>
+  </data>
+  <data name="FirstRunCueToolsPlaceholder" xml:space="preserve">
+    <value>No executable selected</value>
+  </data>
+  <data name="FirstRunBrowse" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="FirstRunSaveFailed" xml:space="preserve">
+    <value>Settings could not be saved. Check the application log and try again.</value>
+  </data>
+  <data name="FirstRunCueToolsReady" xml:space="preserve">
+    <value>CUETools is configured and ready.</value>
   </data>
   <data name="Main_AddItems" xml:space="preserve">
     <value>Add folder</value>
@@ -303,17 +327,8 @@
   <data name="SettingsCueToolsPath" xml:space="preserve">
     <value>CUETools console path</value>
   </data>
-  <data name="SettingsDriveOffset" xml:space="preserve">
-    <value>Drive offset</value>
-  </data>
   <data name="SettingsLanguage" xml:space="preserve">
     <value>Language</value>
-  </data>
-  <data name="SettingsMusicBrainzUserAgent" xml:space="preserve">
-    <value>MusicBrainz user agent</value>
-  </data>
-  <data name="SettingsInvalidUserAgent" xml:space="preserve">
-    <value>MusicBrainz user agent cannot contain the characters &lt; or &gt;.</value>
   </data>
   <data name="SettingsBrowse" xml:space="preserve">
     <value>Browse...</value>
@@ -324,8 +339,11 @@
   <data name="SettingsSave" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="SettingsCancel" xml:space="preserve">
-    <value>Cancel</value>
+  <data name="SettingsReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="SettingsBack" xml:space="preserve">
+    <value>Back</value>
   </data>
   <data name="Batch_Details" xml:space="preserve">
     <value>Details</value>
@@ -790,7 +808,7 @@
     <value>Check CUETools settings, ensure referenced files exist and are readable, and review preflight warnings.</value>
   </data>
   <data name="AlbumDetail_Explain_Offset" xml:space="preserve">
-    <value>Reported drive/read offset: {0}. A mismatched offset can shift samples and cause mismatches.</value>
+    <value>Offset used for verification: {0} samples. An incorrect value can cause track mismatches.</value>
   </data>
   <data name="AlbumDetail_Explain_Confidence" xml:space="preserve">
     <value>Confidence reflects how many database submissions matched; low or absent confidence means limited comparison evidence.</value>
@@ -806,6 +824,9 @@
   </data>
   <data name="Scanner_MultipleCueSelected" xml:space="preserve">
     <value>Multiple CUE sheets found; the best match was selected.</value>
+  </data>
+  <data name="Scanner_CueNotMatchingAudio" xml:space="preserve">
+    <value>The selected CUE sheet did not match the audio files; a replacement CUE was generated.</value>
   </data>
   <data name="Scanner_NoAudioFound" xml:space="preserve">
     <value>No supported audio files were found.</value>
@@ -872,6 +893,24 @@
   </data>
   <data name="CueTools_InvalidStride" xml:space="preserve">
     <value>CUETools reported an invalid stride. This can happen with very large or multi-disc cuesheets; split the release into separate discs/folders and verify each disc.</value>
+  </data>
+  <data name="Preflight_CueToolsNotConfigured" xml:space="preserve">
+    <value>CUETools is not configured. Open Settings and select CUETools.ARCUE.exe.</value>
+  </data>
+  <data name="Preflight_CueToolsNotFound" xml:space="preserve">
+    <value>CUETools was not found at the configured path: {0}</value>
+  </data>
+  <data name="Preflight_CueToolsUnexpectedName" xml:space="preserve">
+    <value>The configured executable is not CUETools.ARCUE.exe: {0}</value>
+  </data>
+  <data name="Preflight_InputMissing" xml:space="preserve">
+    <value>A queued album path no longer exists: {0}</value>
+  </data>
+  <data name="Preflight_FolderNotWritable" xml:space="preserve">
+    <value>RipVerify cannot write temporary CUE files in: {0}</value>
+  </data>
+  <data name="Preflight_NoInternet" xml:space="preserve">
+    <value>No internet connection detected. AccurateRip/CTDB lookups may be unavailable; verification will continue anyway.</value>
   </data>
   <data name="Mode_Verification" xml:space="preserve">
     <value>Verification</value>

@@ -88,12 +88,12 @@ public sealed class CueToolsOutputParser
 
         if (process.WasCancelled)
         {
-            return CreateUnprocessable(cueSheet, settings, diagnostics, parserWarnings, fullOutput, "Parser_Cancelled");
+            return CreateUnprocessable(cueSheet, diagnostics, parserWarnings, fullOutput, "Parser_Cancelled");
         }
 
         if (process.TimedOut)
         {
-            return CreateUnprocessable(cueSheet, settings, diagnostics, parserWarnings, fullOutput, "Parser_TimedOut");
+            return CreateUnprocessable(cueSheet, diagnostics, parserWarnings, fullOutput, "Parser_TimedOut");
         }
 
         if (process.ExitCode != 0)
@@ -102,7 +102,7 @@ public sealed class CueToolsOutputParser
             var diagnostic = detail is null
                 ? $"Parser_ExitCodeNonZero:{process.ExitCode}"
                 : $"Parser_ExitCodeNonZero:{process.ExitCode}:{detail}";
-            return CreateUnprocessable(cueSheet, settings, diagnostics, parserWarnings, fullOutput, diagnostic);
+            return CreateUnprocessable(cueSheet, diagnostics, parserWarnings, fullOutput, diagnostic);
         }
 
         var section = Section.None;
@@ -494,7 +494,7 @@ public sealed class CueToolsOutputParser
                 $"CTDBConfidence={ctdbConfidence}");
         }
 
-        var finalDriveOffset = driveOffset ?? settings.DriveOffset;
+        var finalDriveOffset = appliedOffsetSamples ?? driveOffset;
 
         return new VerificationResult
         {
@@ -585,7 +585,6 @@ public sealed class CueToolsOutputParser
 
     private static VerificationResult CreateUnprocessable(
         CueSheet cueSheet,
-        AppSettings settings,
         List<string> diagnostics,
         List<string> parserWarnings,
         string rawLog,
@@ -600,7 +599,6 @@ public sealed class CueToolsOutputParser
             AccurateRipStatus = AccurateRipStatus.Unprocessable,
             ConfidenceScore = 0,
             CtdbStatus = CtdbStatus.Unprocessable,
-            DriveOffset = settings.DriveOffset,
             CtdbParityAvailable = false,
             Diagnostics = diagnostics,
             VerifiedAt = DateTimeOffset.UtcNow,

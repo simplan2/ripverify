@@ -28,12 +28,3 @@ public interface ICueMetadataReader
         IReadOnlyList<string> filePaths,
         CancellationToken cancellationToken);
 }
-
-public interface IMusicBrainzClient
-{
-    Task<AlbumMetadata?> FindReleaseByTocAsync(
-        string toc,
-        CancellationToken cancellationToken);
-    Task<AlbumMetadata?> FindReleaseByDiscIdAsync(string discId, CancellationToken cancellationToken);
-    Task<AlbumMetadata?> GetReleaseAsync(string releaseId, CancellationToken cancellationToken);
-}

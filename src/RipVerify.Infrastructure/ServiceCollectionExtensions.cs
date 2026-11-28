@@ -7,8 +7,9 @@ using Microsoft.Extensions.DependencyInjection;
 using RipVerify.Infrastructure.Batch;
 using RipVerify.Infrastructure.Cue;
 using RipVerify.Infrastructure.FileSystem;
-using RipVerify.Infrastructure.MusicBrainz;
 using RipVerify.Infrastructure.Process;
+using RipVerify.Infrastructure.Verification;
+
 
 public static class ServiceCollectionExtensions
 {
@@ -22,10 +23,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IProcessRunner, ProcessRunner>();
         services.AddSingleton<ICueVerifyOverlayService, CueVerifyOverlayService>();
         services.AddSingleton<ICueToolsRunner, CueToolsRunner>();
+        services.AddSingleton<IVerificationPreflightService, VerificationPreflightService>();
         services.AddSingleton<CueToolsOutputParser>();
-        services.AddSingleton<IMusicBrainzClient, MusicBrainzClient>();
-        services.AddSingleton<MusicBrainzRateLimiter>();
-        services.AddSingleton<MusicBrainzCache>();
         services.AddSingleton<IBatchProcessor, BatchProcessor>();
         services.AddSingleton<IBatchCoordinator, BatchCoordinator>();
         services.AddSingleton<ISpectrumAnalysisService, SpectrumAnalysisService>();

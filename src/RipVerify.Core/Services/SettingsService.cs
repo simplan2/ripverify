@@ -44,9 +44,7 @@ public class SettingsService : ISettingsService
         return new AppSettings
         {
             CueToolsPath = string.Empty,
-            DriveOffset = 0,
             DefaultLanguage = culture == "es" ? "es" : "en",
-            MusicBrainzUserAgent = AppSettings.DefaultMusicBrainzUserAgent,
             FirstRunCompleted = false,
             LastMode = "verification"
         };
@@ -79,16 +77,6 @@ public class SettingsService : ISettingsService
                 return Current;
             }
 
-            if (!AppSettings.IsValidMusicBrainzUserAgent(settings.MusicBrainzUserAgent))
-            {
-                settings.MusicBrainzUserAgent = AppSettings.DefaultMusicBrainzUserAgent;
-            }
-
-            if (settings.DriveOffset < 0)
-            {
-                settings.DriveOffset = 0;
-            }
-
             if (settings.DefaultLanguage != "en" && settings.DefaultLanguage != "es")
             {
                 settings.DefaultLanguage = GetDefaults().DefaultLanguage;
@@ -111,11 +99,6 @@ public class SettingsService : ISettingsService
     {
         try
         {
-            if (!AppSettings.IsValidMusicBrainzUserAgent(settings.MusicBrainzUserAgent))
-            {
-                settings.MusicBrainzUserAgent = AppSettings.DefaultMusicBrainzUserAgent;
-            }
-
             var directory = Path.GetDirectoryName(SettingsFilePath);
             if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
             {

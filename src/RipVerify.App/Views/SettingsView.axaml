@@ -5,8 +5,8 @@
     xmlns:vm="using:RipVerify.App.ViewModels"
     Title="{Binding Title}"
     Width="600"
-    Height="570"
-    x:DataType="vm:SettingsViewModel"    
+    Height="420"
+    x:DataType="vm:SettingsViewModel"
     Background="{StaticResource RvBgBrush}">
 
   <Grid RowDefinitions="*,Auto">
@@ -19,7 +19,6 @@
               Foreground="{StaticResource RvAccentBrush}"
               Text="{Binding Title}" />
 
-          <!-- Ruta del CUETools.ARCUE.exe -->
           <StackPanel Spacing="8">
             <TextBlock Classes="fieldLabel" Text="{Binding CueToolsPathLabel}" />
             <Grid ColumnDefinitions="*,Auto">
@@ -44,13 +43,6 @@
             </Grid>
           </StackPanel>
 
-          <!-- Drive Offset -->
-          <StackPanel Spacing="8">
-            <TextBlock Classes="fieldLabel" Text="{Binding DriveOffsetLabel}" />
-            <NumericUpDown Maximum="1000" Minimum="-1000" Value="{Binding DriveOffset}" />
-          </StackPanel>
-
-          <!-- Idioma -->
           <StackPanel Spacing="8">
             <TextBlock Classes="fieldLabel" Text="{Binding LanguageLabel}" />
             <ComboBox
@@ -58,49 +50,31 @@
                 ItemsSource="{Binding Languagaes}"
                 SelectedValue="{Binding SelectedLanguage}" />
           </StackPanel>
-
-          <!-- User Agent -->
-          <StackPanel Spacing="8">
-            <TextBlock Classes="fieldLabel" Text="{Binding MusicBrainzUserAgentLabel}" />
-            <TextBox Height="80" AcceptsReturn="True" Text="{Binding MusicBrainzUserAgent}" PlaceholderText="Mozilla/5.0..." />
-          </StackPanel>
-
         </StackPanel>
       </Border>
     </ScrollViewer>
 
-    <!-- Barra inferior de acciones fija -->
-    <Grid Grid.Row="1" Margin="20" ColumnDefinitions="*, Auto">
-
-      <!-- Mensaje de error (Alineado a la izquierda) -->
-      <TextBlock
-          Grid.Column="0"
-          Foreground="{StaticResource RvDangerBrush}"
-          VerticalAlignment="Center"
-          IsVisible="{Binding HasValidationError}"
-          Text="{Binding ValidationError}"
-          TextWrapping="Wrap" />
-
-      <!-- Bloque de botones agrupado a la derecha -->
-      <StackPanel Grid.Column="1"
-                  Orientation="Horizontal"
-                  Spacing="12"
-                  HorizontalAlignment="Right">
-
-        <!-- Restablecer: Usamos la clase ghost para que se vea discreto -->
-        <Button Classes="ghost"
-                Content="{Binding CancelText}"
-                Command="{Binding ResetCommand}"
-                MinWidth="110" />
-
-        <!-- Guardar: Destaca con el color de acento -->
-        <Button Classes="accent"
-                Content="{Binding SaveText}"
-                Command="{Binding SaveCommand}"
-                MinWidth="110" />
+    <Grid Grid.Row="1" Margin="20">
+      <StackPanel
+          Orientation="Horizontal"
+          Spacing="12"
+          HorizontalAlignment="Right">
+        <Button
+            Classes="ghost"
+            Command="{Binding ResetCommand}"
+            Content="{Binding ResetText}"
+            MinWidth="100" />
+        <Button
+            Classes="ghost"
+            Command="{Binding CloseCommand}"
+            Content="{Binding BackText}"
+            MinWidth="100" />
+        <Button
+            Classes="accent"
+            Command="{Binding SaveCommand}"
+            Content="{Binding SaveText}"
+            MinWidth="110" />
       </StackPanel>
     </Grid>
-
-
   </Grid>
 </Window>
