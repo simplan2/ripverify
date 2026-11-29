@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -28,6 +30,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     private readonly object _computeLock = new();
     private string _currentFilePath = string.Empty;
     private bool _suppressOptionRecompute;
+    private SpectrumChannelMode _preferredChannelMode = SpectrumChannelMode.Left;
 
     [ObservableProperty] private string _titleText = string.Empty;
     [ObservableProperty] private string _dropHintTitle = string.Empty;
@@ -91,7 +94,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _timeTick6Label = string.Empty;
     [ObservableProperty] private string _timeTick7Label = string.Empty;
     [ObservableProperty] private string _dbMaxLabel = "0 dB";
-    [ObservableProperty] private string _dbMinLabel = "-90 dB";
+    [ObservableProperty] private string _dbMinLabel = "-100 dB";
     [ObservableProperty] private string _fftSizeLabel = "W";
     [ObservableProperty] private string _channelLabel = "Canal";
     [ObservableProperty] private string _channelMixText = "Mix";
@@ -99,8 +102,23 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _channelRightText = "R";
     [ObservableProperty] private int _selectedFftSize = 2048;
     [ObservableProperty] private SpectrumChannelMode _selectedChannelMode = SpectrumChannelMode.Left;
-    [ObservableProperty] private double _selectedMinDb = -90.0;
+    [ObservableProperty] private double _selectedMinDb = -100.0;
     [ObservableProperty] private double _selectedGamma = 1.0;
+    [ObservableProperty] private SpectrumPalette _selectedPalette = SpectrumPalette.Mako;
+    [ObservableProperty] private string _paletteToolTip = string.Empty;
+    [ObservableProperty] private string _paletteAuroraText = string.Empty;
+    [ObservableProperty] private string _paletteMakoText = string.Empty;
+    [ObservableProperty] private string _paletteBatlowText = string.Empty;
+    [ObservableProperty] private string _paletteInfernoText = string.Empty;
+    [ObservableProperty] private IBrush? _selectedPaletteBrush;
+    [ObservableProperty] private IBrush? _levelLegendBrush;
+    [ObservableProperty] private string _legendDb0Text = "0 dB";
+    [ObservableProperty] private string _legendDb1Text = "-15 dB";
+    [ObservableProperty] private string _legendDb2Text = "-30 dB";
+    [ObservableProperty] private string _legendDb3Text = "-45 dB";
+    [ObservableProperty] private string _legendDb4Text = "-60 dB";
+    [ObservableProperty] private string _legendDb5Text = "-75 dB";
+    [ObservableProperty] private string _legendDb6Text = "-100 dB";
     [ObservableProperty] private bool _isStereoSource;
     [ObservableProperty] private string _exportNoticeText = string.Empty;
     [ObservableProperty] private bool _hasExportNotice;
@@ -122,6 +140,9 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         _spectrumService = spectrumService;
         _localizationService = localizationService;
         UpdateStrings();
+        LevelLegendBrush = BuildPaletteGradient(SelectedPalette);
+        SelectedPaletteBrush = BuildPaletteSwatchBrush(SelectedPalette);
+        UpdateLegendDbLabels();
         _localizationService.LanguageChanged += (_, _) => UpdateStrings();
     }
 
@@ -155,6 +176,11 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         ChannelToolTip = _localizationService.GetString("Spectrum_ChannelTooltip");
         RangeToolTip = _localizationService.GetString("Spectrum_RangeTooltip");
         GammaToolTip = _localizationService.GetString("Spectrum_GammaTooltip");
+        PaletteToolTip = _localizationService.GetString("Spectrum_PaletteTooltip");
+        PaletteAuroraText = GetPaletteDisplayName(SpectrumPalette.Aurora);
+        PaletteMakoText = GetPaletteDisplayName(SpectrumPalette.Mako);
+        PaletteBatlowText = GetPaletteDisplayName(SpectrumPalette.Batlow);
+        PaletteInfernoText = GetPaletteDisplayName(SpectrumPalette.Inferno);
         CodecLabel = _localizationService.GetString("Spectrum_Codec");
         SampleRateLabel = _localizationService.GetString("Spectrum_SampleRate");
         BitDepthLabel = _localizationService.GetString("Spectrum_BitDepth");
@@ -207,6 +233,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SelectedChannelDisplayText));
         UpdateFftParamsText();
         if (_suppressOptionRecompute) return;
+        _preferredChannelMode = value;
         if (HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
         {
             _ = RecomputeAsync();
@@ -216,6 +243,8 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     partial void OnSelectedMinDbChanged(double value)
     {
         OnPropertyChanged(nameof(SelectedRangeDisplayText));
+        DbMinLabel = FormatDb(value) + " dB";
+        UpdateLegendDbLabels();
         UpdateFftParamsText();
         if (_suppressOptionRecompute) return;
         if (HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
@@ -235,6 +264,72 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         }
     }
 
+    partial void OnSelectedPaletteChanged(SpectrumPalette value)
+    {
+        LevelLegendBrush = BuildPaletteGradient(value);
+        SelectedPaletteBrush = BuildPaletteSwatchBrush(value);
+        UpdateFftParamsText();
+        if (_suppressOptionRecompute) return;
+        if (HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
+        {
+            _ = RecomputeAsync();
+        }
+    }
+
+    private static LinearGradientBrush BuildPaletteGradient(SpectrumPalette palette)
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative)
+        };
+        var stops = SpectrumPalettes.GetStops(palette);
+        for (var i = stops.Count - 1; i >= 0; i--)
+        {
+            var stop = stops[i];
+            brush.GradientStops.Add(new GradientStop(Color.FromRgb(stop.R, stop.G, stop.B), 1.0 - stop.Offset));
+        }
+        return brush;
+    }
+
+    private static LinearGradientBrush BuildPaletteSwatchBrush(SpectrumPalette palette)
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative)
+        };
+        foreach (var stop in SpectrumPalettes.GetStops(palette))
+        {
+            brush.GradientStops.Add(new GradientStop(Color.FromRgb(stop.R, stop.G, stop.B), stop.Offset));
+        }
+        return brush;
+    }
+
+    private void UpdateLegendDbLabels()
+    {
+        var range = -SelectedMinDb;
+        var step = range / 6.0;
+        string Label(int index) => FormatDb(index == 0 ? 0.0 : index == 6 ? SelectedMinDb : -step * index) + " dB";
+
+        LegendDb0Text = Label(0);
+        LegendDb1Text = Label(1);
+        LegendDb2Text = Label(2);
+        LegendDb3Text = Label(3);
+        LegendDb4Text = Label(4);
+        LegendDb5Text = Label(5);
+        LegendDb6Text = Label(6);
+    }
+
+    private string GetPaletteDisplayName(SpectrumPalette palette)
+        => _localizationService.GetString(palette switch
+        {
+            SpectrumPalette.Mako => "Spectrum_PaletteMako",
+            SpectrumPalette.Batlow => "Spectrum_PaletteBatlow",
+            SpectrumPalette.Inferno => "Spectrum_PaletteInferno",
+            _ => "Spectrum_PaletteAurora"
+        });
+
     partial void OnIsStereoSourceChanged(bool value)
     {
         OnPropertyChanged(nameof(CanSelectLeftRight));
@@ -248,8 +343,12 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         SetChannelCommand.NotifyCanExecuteChanged();
         SetMinDbCommand.NotifyCanExecuteChanged();
         SetGammaCommand.NotifyCanExecuteChanged();
+        SetPaletteCommand.NotifyCanExecuteChanged();
         CycleFftSizeCommand.NotifyCanExecuteChanged();
         CycleChannelCommand.NotifyCanExecuteChanged();
+        CycleMinDbCommand.NotifyCanExecuteChanged();
+        CycleGammaCommand.NotifyCanExecuteChanged();
+        CyclePaletteCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand]
@@ -328,6 +427,16 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(CanRecompute))]
+    private Task SetPaletteAsync(object? value)
+    {
+        if (!Enum.TryParse<SpectrumPalette>(value?.ToString(), ignoreCase: true, out var parsed)) return Task.CompletedTask;
+        if (Array.IndexOf(SpectrumPalettes.Supported, parsed) < 0) return Task.CompletedTask;
+        if (SelectedPalette == parsed) return Task.CompletedTask;
+        SelectedPalette = parsed; // triggers recompute via OnSelectedPaletteChanged
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecompute))]
     private Task CycleFftSizeAsync()
     {
         var sizes = SpectrumAnalysisOptions.SupportedFftSizes;
@@ -355,6 +464,33 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
             SpectrumChannelMode.Left => SpectrumChannelMode.Right,
             _ => SpectrumChannelMode.Mix
         };
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecompute))]
+    private Task CycleMinDbAsync()
+    {
+        var values = SpectrumAnalysisOptions.SupportedMinDbValues;
+        var idx = Array.IndexOf(values, SelectedMinDb);
+        SelectedMinDb = values[(idx + 1 + values.Length) % values.Length];
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecompute))]
+    private Task CycleGammaAsync()
+    {
+        var values = SpectrumAnalysisOptions.SupportedGammaValues;
+        var idx = Array.IndexOf(values, SelectedGamma);
+        SelectedGamma = values[(idx + 1 + values.Length) % values.Length];
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecompute))]
+    private Task CyclePaletteAsync()
+    {
+        var palettes = SpectrumPalettes.Supported;
+        var idx = Array.IndexOf(palettes, SelectedPalette);
+        SelectedPalette = palettes[(idx + 1 + palettes.Length) % palettes.Length];
         return Task.CompletedTask;
     }
 
@@ -419,15 +555,9 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
             FilePathText = filePath;
             AnalysisParamsText = string.Empty;
             SpectrogramImage = null;
-            _suppressOptionRecompute = true;
-            SelectedFftSize = 2048;
-            SelectedChannelMode = SpectrumChannelMode.Left;
-            SelectedMinDb = -90.0;
-            SelectedGamma = 1.0;
             IsStereoSource = false;
-            _suppressOptionRecompute = false;
             DbMaxLabel = FormatDb(0.0) + " dB";
-            DbMinLabel = FormatDb(-90.0) + " dB";
+            DbMinLabel = FormatDb(SelectedMinDb) + " dB";
             UpdateFftParamsText();
         });
 
@@ -472,7 +602,8 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
                 Channel = SelectedChannelMode,
                 MinDb = SelectedMinDb,
                 MaxDb = 0.0,
-                Gamma = SelectedGamma
+                Gamma = SelectedGamma,
+                Palette = SelectedPalette
             };
 
             var progress = new Progress<double>(p =>
@@ -523,13 +654,6 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
                 }
 
                 var applied = result.AppliedOptions ?? options.Normalize(result.FileInfo?.Channels ?? 1);
-                _suppressOptionRecompute = true;
-                SelectedFftSize = applied.FftSize;
-                SelectedChannelMode = applied.Channel;
-                SelectedMinDb = applied.MinDb;
-                SelectedGamma = applied.Gamma;
-                IsStereoSource = (result.FileInfo?.Channels ?? 0) > 1;
-                _suppressOptionRecompute = false;
 
                 SpectrogramImage = CreateBitmap(result.Spectrogram);
                 ApplyAxisLabels(result.Spectrogram, result.FileInfo);
@@ -595,7 +719,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     private string BuildParamsText(SpectrumAnalysisOptions options)
     {
         var ch = GetChannelShortLabel(options.Channel);
-        return string.Format(CultureInfo.InvariantCulture, "W:{0}  F:{1}  C:{2}  R:{3}  γ:{4}", options.FftSize, options.WindowFunction, ch, FormatDb(options.MinDb), FormatGamma(options.Gamma));
+        return string.Format(CultureInfo.InvariantCulture, "W:{0}  F:{1}  C:{2}  R:{3}  γ:{4}  P:{5}", options.FftSize, options.WindowFunction, ch, FormatDb(options.MinDb), FormatGamma(options.Gamma), GetPaletteDisplayName(options.Palette));
     }
 
     private void UpdateFftParamsText()
@@ -613,7 +737,8 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
             Channel = SelectedChannelMode,
             MinDb = SelectedMinDb,
             MaxDb = 0.0,
-            Gamma = SelectedGamma
+            Gamma = SelectedGamma,
+            Palette = SelectedPalette
         });
     }
 
@@ -650,10 +775,9 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         };
         DurationText = info.Duration > TimeSpan.Zero ? FormatDuration(info.Duration) : "-";
         IsStereoSource = info.Channels > 1;
-        if (!IsStereoSource)
-        {
-            SelectedChannelMode = SpectrumChannelMode.Mix;
-        }
+        _suppressOptionRecompute = true;
+        SelectedChannelMode = IsStereoSource ? _preferredChannelMode : SpectrumChannelMode.Mix;
+        _suppressOptionRecompute = false;
         UpdateFftParamsText();
     }
 

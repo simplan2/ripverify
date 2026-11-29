@@ -298,7 +298,6 @@
                                      </StackPanel>
                                  </Border>
 
-
                             <ListBox
                                 Name="BatchList"
                                 Padding="14,12,14,12"

@@ -613,7 +613,7 @@
             Grid.Row="2"
             Background="{StaticResource RvSurfaceBrush}"
             BorderBrush="{StaticResource RvBorderBrush}"
-            BorderThickness="1,0,0,0">
+            BorderThickness="0,1,0,0">
             <Grid RowDefinitions="2,Auto">
                 <ProgressBar
                     Grid.Row="0"
@@ -622,11 +622,16 @@
                     Foreground="{StaticResource RvAccentBrush}"
                     IsIndeterminate="True"
                     IsVisible="{Binding IsBusy}" />
+              <!--<Border VerticalAlignment="Top" Grid.Row="1"
+                                Height="1"
+                                Margin="0,0,0,0"
+                                Background="{StaticResource RvBorderBrush}" />-->
                 <Grid
                     Grid.Row="1"
                     Margin="24,12"
                     ColumnDefinitions="Auto,*,Auto,Auto"
                     ColumnSpacing="10">
+                  
                     <Button
                         Grid.Column="0"
                         Classes="ghost"

@@ -304,11 +304,13 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         _settingsService = settingsService;
         _preflightService = preflightService;
         Spectrum = spectrumViewModel;
+        _isVerificationMode = _settingsService.Current.LastMode != "spectrum";
         Spectrum.IsActive = !_isVerificationMode;
+        OnPropertyChanged(nameof(IsVerificationMode));
+        OnPropertyChanged(nameof(IsSpectrumMode));
 
         _coordinator.Progress += OnCoordinatorProgress;
         _albumDetailViewModel.CloseRequested += (_, _) => IsDetailVisible = false;
-        _isVerificationMode = _settingsService.Current.LastMode != "spectrum";
 
         UpdateStrings();
         _localizationService.LanguageChanged += (_, _) => UpdateStrings();

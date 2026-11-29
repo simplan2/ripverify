@@ -12,11 +12,13 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
 {
     private const string NativeFormatLibrary = "avformat-63.dll";
     private const int ErrorEagain = -11;
+    private const int PaletteLutSize = 4096;
     private static readonly object InitializationLock = new();
     private static bool _initialized;
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CachedAudio? _cache;
+    private CachedSpectrogram? _spectrogramCache;
 
     public Task<SpectrumAnalysisResult> AnalyzeAsync(
         string filePath,
@@ -37,7 +39,6 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
 
         try
         {
-            progress?.Report(0);
             return await Task.Run(() => AnalyzeCore(filePath, options ?? new SpectrumAnalysisOptions(), progress, cancellationToken), cancellationToken)
                 .ConfigureAwait(false);
         }
@@ -81,11 +82,21 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
 
             var effectiveChannels = Math.Max(_cache.Info.Channels, _cache.SourceChannels);
             var normalized = options.Normalize(effectiveChannels);
-            var mono = SelectChannelSamples(_cache, normalized.Channel);
             cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report(0.58);
 
-            var spectrogram = ComputeSpectrogram(mono, _cache.Info.SampleRate, normalized, progress, cancellationToken);
+            SpectrogramData spectrogram;
+            if (CanReuseSpectrogram(filePath, normalized))
+            {
+                progress?.Report(0.58);
+                spectrogram = ColorizeSpectrogram(_spectrogramCache!, normalized, cancellationToken);
+            }
+            else
+            {
+                var mono = SelectChannelSamples(_cache, normalized.Channel);
+                progress?.Report(0.58);
+                spectrogram = ComputeSpectrogram(filePath, mono, _cache.Info.SampleRate, normalized, progress, cancellationToken);
+            }
+
             progress?.Report(1.0);
 
             return new SpectrumAnalysisResult
@@ -112,6 +123,7 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
         }
 
         _cache = null;
+        _spectrogramCache = null;
         cancellationToken.ThrowIfCancellationRequested();
 
         var probe = Probe(filePath);
@@ -547,13 +559,6 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
                 return default;
             }
 
-            long totalBytesRead = 0;
-            long durationBytes = formatContext->duration > 0
-                ? (long)(formatContext->duration / (double)ffmpeg.AV_TIME_BASE * inputSampleRate *
-                         ffmpeg.av_get_bytes_per_sample(codecContext->sample_fmt) *
-                         Math.Max(1, codecContext->ch_layout.nb_channels))
-                : 0;
-
             double durationSeconds = 0;
             if (formatContext->duration > 0)
             {
@@ -572,6 +577,12 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
             var buffer = new float[estimatedFrames * outputChannels];
             var sampleCount = 0;
 
+            void ReportDecodeProgress()
+            {
+                var fraction = Math.Min(1.0, sampleCount / (double)estimatedFrames);
+                progress?.Report(0.05 + 0.45 * fraction);
+            }
+
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -579,13 +590,6 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
                 if (readResult < 0)
                 {
                     break;
-                }
-
-                totalBytesRead += packet->size;
-                if (durationBytes > 0)
-                {
-                    var p = 0.05 + 0.45 * Math.Min(1.0, totalBytesRead / (double)durationBytes);
-                    progress?.Report(p);
                 }
 
                 if (packet->stream_index == audioStreamIndex)
@@ -604,6 +608,7 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
                         ffmpeg.av_packet_unref(packet);
                         return default;
                     }
+                    ReportDecodeProgress();
                 }
 
                 ffmpeg.av_packet_unref(packet);
@@ -615,8 +620,10 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
                 errorDetail ??= "Failed to decode audio frames.";
                 return default;
             }
+            ReportDecodeProgress();
 
             FlushFloatResampler(swrContext, outputChannels, ref buffer, ref sampleCount, cancellationToken);
+            ReportDecodeProgress();
 
             if (sampleCount == 0)
             {
@@ -828,7 +835,15 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
         }
     }
 
-    private static SpectrogramData ComputeSpectrogram(
+    private bool CanReuseSpectrogram(string filePath, SpectrumAnalysisOptions options)
+        => _spectrogramCache is not null
+           && string.Equals(_spectrogramCache.FilePath, filePath, StringComparison.OrdinalIgnoreCase)
+           && _spectrogramCache.FftSize == options.FftSize
+           && _spectrogramCache.Channel == options.Channel
+           && string.Equals(_spectrogramCache.WindowFunction, options.WindowFunction, StringComparison.OrdinalIgnoreCase);
+
+    private SpectrogramData ComputeSpectrogram(
+        string filePath,
         float[] samples,
         int sampleRate,
         SpectrumAnalysisOptions options,
@@ -848,21 +863,14 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
             Array.Resize(ref samples, fftSize);
         }
 
-        var hop = Math.Max(1, fftSize / 2);
+        var hop = Math.Max(1, fftSize - fftSize / 4);
         var frameCount = Math.Max(1, (samples.Length - fftSize) / hop + 1);
         var width = Math.Max(1, Math.Min(maxWidth, frameCount));
         var framesPerColumn = Math.Max(1, (int)Math.Ceiling(frameCount / (double)width));
         width = Math.Max(1, (int)Math.Ceiling(frameCount / (double)framesPerColumn));
 
         var binCount = fftSize / 2 + 1;
-        var pixels = new byte[width * height * 4];
-
-        var maxDbVis = options.MaxDb;
-        var minDbVis = options.MinDb;
-        var gamma = options.Gamma;
-        if (!(maxDbVis > minDbVis)) maxDbVis = minDbVis + 1.0;
-        if (!(gamma > 0)) gamma = 1.0;
-        var invRange = 1.0 / (maxDbVis - minDbVis);
+        var dbValues = new float[width * height];
 
         var rowBin = new int[height];
         for (var y = 0; y < height; y++)
@@ -915,19 +923,9 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
             {
                 var srcBin = rowBin[y];
                 var p = columnPower[srcBin] / framesInCol;
-
                 var db = 10.0 * Math.Log10(p + 1e-12);
-                var norm = (db - minDbVis) * invRange;
-                if (norm < 0) norm = 0; else if (norm > 1) norm = 1;
-                norm = Math.Pow(norm, gamma);
-
-                ColorMap(norm, out var r, out var g, out var bl);
-                var imgY = (height - 1 - y);
-                var idxPx = (imgY * width + col) * 4;
-                pixels[idxPx + 0] = bl;
-                pixels[idxPx + 1] = g;
-                pixels[idxPx + 2] = r;
-                pixels[idxPx + 3] = 255;
+                var imgY = height - 1 - y;
+                dbValues[imgY * width + col] = (float)db;
             }
 
             if ((col & 31) == 0)
@@ -936,20 +934,94 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
             }
         }
 
-        return new SpectrogramData
+        _spectrogramCache = new CachedSpectrogram
         {
+            FilePath = filePath,
+            FftSize = fftSize,
+            WindowFunction = options.WindowFunction ?? "Hann",
+            Channel = options.Channel,
             Width = width,
             Height = height,
+            DbValues = dbValues,
+            MaxFrequency = nyquist,
+            DurationSeconds = durationSeconds
+        };
+
+        return ColorizeSpectrogram(_spectrogramCache, options, cancellationToken);
+    }
+
+    private static SpectrogramData ColorizeSpectrogram(
+        CachedSpectrogram cache,
+        SpectrumAnalysisOptions options,
+        CancellationToken cancellationToken)
+    {
+        var maxDbVis = options.MaxDb;
+        var minDbVis = options.MinDb;
+        var gamma = options.Gamma;
+        if (!(maxDbVis > minDbVis)) maxDbVis = minDbVis + 1.0;
+        if (!(gamma > 0)) gamma = 1.0;
+        var invRange = 1.0 / (maxDbVis - minDbVis);
+        var palette = Array.IndexOf(SpectrumPalettes.Supported, options.Palette) >= 0 ? options.Palette : SpectrumPalette.Mako;
+        var lut = BuildPaletteLut(gamma, palette);
+        var pixels = new byte[cache.Width * cache.Height * 4];
+
+        for (var i = 0; i < cache.DbValues.Length; i++)
+        {
+            if ((i & 16383) == 0) cancellationToken.ThrowIfCancellationRequested();
+            var norm = (cache.DbValues[i] - minDbVis) * invRange;
+            var idx = norm <= 0 ? 0 : norm >= 1 ? PaletteLutSize - 1 : (int)(norm * (PaletteLutSize - 1) + 0.5);
+            var pixel = i * 4;
+            var color = idx * 3;
+            pixels[pixel + 0] = lut[color + 2];
+            pixels[pixel + 1] = lut[color + 1];
+            pixels[pixel + 2] = lut[color];
+            pixels[pixel + 3] = 255;
+        }
+
+        return new SpectrogramData
+        {
+            Width = cache.Width,
+            Height = cache.Height,
             PixelsBgra = pixels,
             MinDb = minDbVis,
             MaxDb = maxDbVis,
             Gamma = gamma,
-            MaxFrequency = nyquist,
-            DurationSeconds = durationSeconds,
-            FftSize = fftSize,
-            WindowFunction = options.WindowFunction ?? "Hann",
-            ChannelMode = options.Channel
+            MaxFrequency = cache.MaxFrequency,
+            DurationSeconds = cache.DurationSeconds,
+            FftSize = cache.FftSize,
+            WindowFunction = cache.WindowFunction,
+            ChannelMode = cache.Channel,
+            Palette = palette
         };
+    }
+
+    private static byte[] BuildPaletteLut(double gamma, SpectrumPalette palette)
+    {
+        var stops = SpectrumPalettes.GetStops(palette);
+        var lut = new byte[PaletteLutSize * 3];
+        for (var i = 0; i < PaletteLutSize; i++)
+        {
+            var t = Math.Pow(i / (double)(PaletteLutSize - 1), gamma);
+            var from = stops[0];
+            var to = stops[^1];
+            for (var s = 1; s < stops.Count; s++)
+            {
+                if (t <= stops[s].Offset)
+                {
+                    from = stops[s - 1];
+                    to = stops[s];
+                    break;
+                }
+            }
+
+            var k = to.Offset > from.Offset ? (t - from.Offset) / (to.Offset - from.Offset) : 0.0;
+            k = k <= 0 ? 0 : k >= 1 ? 1 : k;
+            lut[i * 3 + 0] = (byte)Math.Clamp((int)Math.Round(Lerp(from.R, to.R, k)), 0, 255);
+            lut[i * 3 + 1] = (byte)Math.Clamp((int)Math.Round(Lerp(from.G, to.G, k)), 0, 255);
+            lut[i * 3 + 2] = (byte)Math.Clamp((int)Math.Round(Lerp(from.B, to.B, k)), 0, 255);
+        }
+
+        return lut;
     }
 
     private static double[] CreateHannWindow(int length)
@@ -969,61 +1041,9 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
         return window;
     }
 
-    private static void ColorMap(double t, out byte r, out byte g, out byte b)
-    {
-        t = t <= 0 ? 0 : (t >= 1 ? 1 : t);
-
-        // Stops aligned with legend: 0 #060A14 (-90), 1/6 #1F66CC (-75), 1/3 #2585C7 (-60), 1/2 #16BFC2 (-45), 2/3 #55D69A (-30), 5/6 #D8E86A (-15), 1 #FFFFF5 (0)
-        double rf, gf, bf;
-        if (t < 1.0 / 6.0)
-        {
-            var k = t / (1.0 / 6.0);
-            rf = Lerp(6, 31, k);
-            gf = Lerp(10, 102, k);
-            bf = Lerp(20, 204, k);
-        }
-        else if (t < 2.0 / 6.0)
-        {
-            var k = (t - 1.0 / 6.0) / (1.0 / 6.0);
-            rf = Lerp(31, 37, k);
-            gf = Lerp(102, 133, k);
-            bf = Lerp(204, 199, k);
-        }
-        else if (t < 3.0 / 6.0)
-        {
-            var k = (t - 2.0 / 6.0) / (1.0 / 6.0);
-            rf = Lerp(37, 22, k);
-            gf = Lerp(133, 191, k);
-            bf = Lerp(199, 194, k);
-        }
-        else if (t < 4.0 / 6.0)
-        {
-            var k = (t - 3.0 / 6.0) / (1.0 / 6.0);
-            rf = Lerp(22, 85, k);
-            gf = Lerp(191, 214, k);
-            bf = Lerp(194, 154, k);
-        }
-        else if (t < 5.0 / 6.0)
-        {
-            var k = (t - 4.0 / 6.0) / (1.0 / 6.0);
-            rf = Lerp(85, 216, k);
-            gf = Lerp(214, 232, k);
-            bf = Lerp(154, 106, k);
-        }
-        else
-        {
-            var k = (t - 5.0 / 6.0) / (1.0 / 6.0);
-            rf = Lerp(216, 255, k);
-            gf = Lerp(232, 255, k);
-            bf = Lerp(106, 245, k);
-        }
-
-        r = (byte)Math.Clamp((int)Math.Round(rf), 0, 255);
-        g = (byte)Math.Clamp((int)Math.Round(gf), 0, 255);
-        b = (byte)Math.Clamp((int)Math.Round(bf), 0, 255);
-    }
-
     private static double Lerp(double a, double b, double k) => a + (b - a) * k;
+
+    private static double Lerp(byte a, byte b, double k) => a + (b - a) * k;
 
     private static bool EnsureInitialized()
     {
@@ -1100,6 +1120,7 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
     public void Dispose()
     {
         _cache = null;
+        _spectrogramCache = null;
         _gate.Dispose();
     }
 
@@ -1112,6 +1133,19 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
         public int SourceChannels { get; init; }
         public string? DecodeErrorKey { get; init; }
         public string? DecodeErrorDetail { get; init; }
+    }
+
+    private sealed class CachedSpectrogram
+    {
+        public string FilePath { get; init; } = string.Empty;
+        public int FftSize { get; init; }
+        public string WindowFunction { get; init; } = "Hann";
+        public SpectrumChannelMode Channel { get; init; }
+        public int Width { get; init; }
+        public int Height { get; init; }
+        public float[] DbValues { get; init; } = Array.Empty<float>();
+        public double MaxFrequency { get; init; }
+        public double DurationSeconds { get; init; }
     }
 
     private readonly record struct DecodedAudio(float[]? Samples, int SampleCount, int Channels);

@@ -29,9 +29,7 @@ public partial class SpectrumView : UserControl
     private SpectrumViewModel? _hookedVm;
     private bool _isUpdatingFreqLabels;
     private bool _freqLabelsUpdatePending;
-    private bool _legendUpdatePending;
     private string _lastFreqState = string.Empty;
-    private readonly List<(TextBlock Label, Rectangle Tick, double Frequency)> _dynamicFreqMarkers = new();
 
     public SpectrumView()
     {
@@ -65,12 +63,14 @@ public partial class SpectrumView : UserControl
         if (freqAxisHost != null)
         {
             freqAxisHost.SizeChanged += (_, _) => ScheduleFreqLabelUpdate();
+            freqAxisHost.LayoutUpdated += (_, _) => ScheduleFreqLabelUpdate();
         }
 
         var imageBorder = this.FindControl<Border>("SpectrogramImageBorder");
         if (imageBorder != null)
         {
             imageBorder.SizeChanged += (_, _) => ScheduleFreqLabelUpdate();
+            imageBorder.LayoutUpdated += (_, _) => ScheduleFreqLabelUpdate();
         }
 
         DataContextChanged += (_, _) => HookVm();
@@ -86,18 +86,17 @@ public partial class SpectrumView : UserControl
         if (!IsSpectrumActive) return;
         _lastFreqState = string.Empty;
         ScheduleFreqLabelUpdate();
-        ScheduleLegendUpdate();
     }
 
-    private void ScheduleLegendUpdate()
+    private void ScheduleFreqLabelUpdate()
     {
-        if (!IsSpectrumActive || _legendUpdatePending) return;
-        _legendUpdatePending = true;
+        if (_freqLabelsUpdatePending) return;
+        _freqLabelsUpdatePending = true;
         Dispatcher.UIThread.Post(() =>
         {
-            _legendUpdatePending = false;
-            UpdateLegendLabels();
-        }, DispatcherPriority.Background);
+            _freqLabelsUpdatePending = false;
+            UpdateFreqLabelPositions();
+        }, DispatcherPriority.Normal);
     }
 
     private void HookVm()
@@ -127,30 +126,13 @@ public partial class SpectrumView : UserControl
         if (!IsSpectrumActive) return;
 
         if (e.PropertyName is nameof(SpectrumViewModel.SpectrogramMaxFrequency)
+            or nameof(SpectrumViewModel.SpectrogramImage)
             or nameof(SpectrumViewModel.HasResult)
             or nameof(SpectrumViewModel.FreqTopLabel)
             or nameof(SpectrumViewModel.FreqBottomLabel))
         {
             ScheduleFreqLabelUpdate();
         }
-
-        if (e.PropertyName is nameof(SpectrumViewModel.SelectedMinDb)
-            or nameof(SpectrumViewModel.HasResult))
-        {
-            ScheduleLegendUpdate();
-        }
-    }
-
-    private void ScheduleFreqLabelUpdate()
-    {
-        if (!IsSpectrumActive || _freqLabelsUpdatePending) return;
-        _freqLabelsUpdatePending = true;
-        Dispatcher.UIThread.Post(() =>
-        {
-            _freqLabelsUpdatePending = false;
-            if (!IsSpectrumActive) return;
-            UpdateFreqLabelPositions();
-        }, DispatcherPriority.Background);
     }
 
     private bool IsDropInSpectrogramArea(object? source)
@@ -278,12 +260,12 @@ public partial class SpectrumView : UserControl
         }
     }
 
-    private RenderTargetBitmap? RenderExportBitmap()
+    private RenderTargetBitmap? RenderExportBitmap(double widthReduction = 0.0)
     {
         var vm = ViewModel;
         if (vm is null || !vm.HasResult || vm.SpectrogramImage is null) return null;
 
-        var exportRoot = BuildExportVisual(vm);
+        var exportRoot = BuildExportVisual(vm, widthReduction);
         if (exportRoot is null) return null;
 
         exportRoot.Measure(Size.Infinity);
@@ -314,13 +296,11 @@ public partial class SpectrumView : UserControl
         return rtb;
     }
 
-    private static Border? BuildExportVisual(SpectrumViewModel vm)
+    private static Border? BuildExportVisual(SpectrumViewModel vm, double widthReduction)
     {
         if (vm.SpectrogramImage is null) return null;
 
         var bg = Color.Parse("#11111B");
-        var card = Color.Parse("#181825");
-        var border = Color.Parse("#313244");
         var textPrimary = Color.Parse("#CDD6F4");
         var textSecondary = Color.Parse("#BAC2DE");
 
@@ -378,19 +358,11 @@ public partial class SpectrumView : UserControl
             TextWrapping = TextWrapping.Wrap
         });
 
-        var graph = BuildExportSpectrogramPanel(vm, vm.SpectrogramImage);
+        var graph = BuildExportSpectrogramPanel(vm, vm.SpectrogramImage, widthReduction);
 
         var content = new StackPanel { Spacing = 12 };
         content.Children.Add(headerPanel);
-        content.Children.Add(new Border
-        {
-            Background = new SolidColorBrush(card),
-            BorderBrush = new SolidColorBrush(border),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(12),
-            Child = graph
-        });
+        content.Children.Add(graph);
 
         return new Border
         {
@@ -400,17 +372,15 @@ public partial class SpectrumView : UserControl
         };
     }
 
-    private static Grid BuildExportSpectrogramPanel(SpectrumViewModel vm, Bitmap spectrogram)
+    private static Grid BuildExportSpectrogramPanel(SpectrumViewModel vm, Bitmap spectrogram, double widthReduction)
     {
         var textSecondary = new SolidColorBrush(Color.Parse("#BAC2DE"));
-        var inputBg = new SolidColorBrush(Color.Parse("#11111B"));
-        var borderBrush = new SolidColorBrush(Color.Parse("#313244"));
 
         var pxW = Math.Max(1, spectrogram.PixelSize.Width);
         var pxH = Math.Max(1, spectrogram.PixelSize.Height);
         var displayH = 512.0;
         var naturalW = displayH * pxW / (double)pxH;
-        var displayW = Math.Clamp(Math.Round(naturalW), 640.0, 1080.0);
+        var displayW = Math.Clamp(Math.Round(naturalW), 640.0, 1080.0) - widthReduction;
         var borderH = displayH + 2.0;
 
         var grid = new Grid
@@ -446,25 +416,19 @@ public partial class SpectrumView : UserControl
         };
         RenderOptions.SetBitmapInterpolationMode(image, BitmapInterpolationMode.HighQuality);
 
-        var imageGrid = new Grid { Width = displayW, Height = displayH };
-        imageGrid.Children.Add(image);
-
-        var imageBorder = new Border
+        var imageGrid = new Grid
         {
-            Background = inputBg,
-            BorderBrush = borderBrush,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8),
-            ClipToBounds = true,
-            Child = imageGrid,
-            Width = displayW + 2,
-            Height = borderH
+            Width = displayW,
+            Height = displayH,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Center
         };
-        Grid.SetRow(imageBorder, 1);
-        Grid.SetColumn(imageBorder, 1);
-        grid.Children.Add(imageBorder);
+        imageGrid.Children.Add(image);
+        Grid.SetRow(imageGrid, 1);
+        Grid.SetColumn(imageGrid, 1);
+        grid.Children.Add(imageGrid);
 
-        var legend = BuildExportLevelLegend(vm.SelectedMinDb, textSecondary);
+        var legend = BuildExportLevelLegend(vm, textSecondary);
         Grid.SetRow(legend, 1);
         Grid.SetColumn(legend, 2);
         grid.Children.Add(legend);
@@ -529,7 +493,7 @@ public partial class SpectrumView : UserControl
         AddLabel(string.IsNullOrWhiteSpace(vm.FreqTopLabel) ? FormatFrequencyLabel(maxF) : vm.FreqTopLabel, 0, false);
         AddLabel(string.IsNullOrWhiteSpace(vm.FreqBottomLabel) ? "0 Hz" : vm.FreqBottomLabel, Math.Max(0, hostH - labelH), false);
 
-        var desired = ComputeDesiredFreqTicks(maxF, hostH, insetTop, contentH);
+        var desired = ComputeDesiredFreqTicks(maxF);
         foreach (var f in desired)
         {
             var y = insetTop + (1.0 - (f / maxF)) * contentH;
@@ -540,7 +504,7 @@ public partial class SpectrumView : UserControl
         return host;
     }
 
-    private static Grid BuildExportLevelLegend(double minDb, IBrush textBrush)
+    private static Grid BuildExportLevelLegend(SpectrumViewModel vm, IBrush textBrush)
     {
         var legend = new Grid
         {
@@ -548,26 +512,13 @@ public partial class SpectrumView : UserControl
             ColumnDefinitions = new ColumnDefinitions("16,Auto")
         };
 
-        var gradient = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative)
-        };
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FFFFFFF5"), 0.000));
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FFD8E86A"), 0.167));
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FF55D69A"), 0.333));
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FF16BFC2"), 0.500));
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FF2585C7"), 0.667));
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FF1F66CC"), 0.833));
-        gradient.GradientStops.Add(new GradientStop(Color.Parse("#FF060A14"), 1.000));
-
         var bar = new Border
         {
             Width = 14,
             HorizontalAlignment = HorizontalAlignment.Left,
             CornerRadius = new CornerRadius(4),
             Margin = new Thickness(0, 7, 0, 7),
-            Background = gradient
+            Background = vm.LevelLegendBrush
         };
         Grid.SetColumn(bar, 0);
         legend.Children.Add(bar);
@@ -578,55 +529,23 @@ public partial class SpectrumView : UserControl
             MinWidth = 40,
             RowDefinitions = new RowDefinitions("*,*,*,*,*,*")
         };
-        var values = GetLegendDbValues(minDb, 0.0);
         void AddDb(string text, int row, VerticalAlignment va)
         {
             var tb = new TextBlock { Text = text, Foreground = textBrush, FontSize = 11, VerticalAlignment = va };
             Grid.SetRow(tb, row);
             labels.Children.Add(tb);
         }
-        AddDb(FormatDbLabel(values[0]) + " dB", 0, VerticalAlignment.Top);
-        AddDb(FormatDbLabel(values[1]) + " dB", 1, VerticalAlignment.Top);
-        AddDb(FormatDbLabel(values[2]) + " dB", 2, VerticalAlignment.Top);
-        AddDb(FormatDbLabel(values[3]) + " dB", 3, VerticalAlignment.Top);
-        AddDb(FormatDbLabel(values[4]) + " dB", 4, VerticalAlignment.Top);
-        AddDb(FormatDbLabel(values[5]) + " dB", 5, VerticalAlignment.Top);
-        AddDb(FormatDbLabel(values[6]) + " dB", 5, VerticalAlignment.Bottom);
+        AddDb(vm.LegendDb0Text, 0, VerticalAlignment.Top);
+        AddDb(vm.LegendDb1Text, 1, VerticalAlignment.Top);
+        AddDb(vm.LegendDb2Text, 2, VerticalAlignment.Top);
+        AddDb(vm.LegendDb3Text, 3, VerticalAlignment.Top);
+        AddDb(vm.LegendDb4Text, 4, VerticalAlignment.Top);
+        AddDb(vm.LegendDb5Text, 5, VerticalAlignment.Top);
+        AddDb(vm.LegendDb6Text, 5, VerticalAlignment.Bottom);
         Grid.SetColumn(labels, 1);
         legend.Children.Add(labels);
 
         return legend;
-    }
-
-    private void UpdateLegendLabels()
-    {
-        if (!IsSpectrumActive || DataContext is not SpectrumViewModel vm) return;
-        var values = GetLegendDbValues(vm.SelectedMinDb, 0.0);
-        void Set(string name, string text)
-        {
-            if (this.FindControl<TextBlock>(name) is { } tb) tb.Text = text;
-        }
-        Set("LegendDb0", FormatDbLabel(values[0]) + " dB");
-        Set("LegendDb1", FormatDbLabel(values[1]) + " dB");
-        Set("LegendDb2", FormatDbLabel(values[2]) + " dB");
-        Set("LegendDb3", FormatDbLabel(values[3]) + " dB");
-        Set("LegendDb4", FormatDbLabel(values[4]) + " dB");
-        Set("LegendDb5", FormatDbLabel(values[5]) + " dB");
-        Set("LegendDb6", FormatDbLabel(values[6]) + " dB");
-    }
-
-    private static double[] GetLegendDbValues(double minDb, double maxDb)
-    {
-        var range = maxDb - minDb;
-        var step = range / 6.0;
-        var values = new double[7];
-        for (var i = 0; i < 7; i++)
-        {
-            values[i] = maxDb - step * i;
-        }
-        values[0] = maxDb;
-        values[6] = minDb;
-        return values;
     }
 
     private static string FormatDbLabel(double db)
@@ -742,7 +661,7 @@ public partial class SpectrumView : UserControl
 
         try
         {
-            using var rtb = RenderExportBitmap();
+            using var rtb = RenderExportBitmap(100.0);
             if (rtb is null)
             {
                 vm.SetExportNotice(vm.SaveImageFailedText, isError: true);
@@ -803,6 +722,21 @@ public partial class SpectrumView : UserControl
             e.Handled = true;
             _ = vm.CycleChannelCommand.ExecuteAsync(null);
         }
+        else if (e.Key == Key.R)
+        {
+            e.Handled = true;
+            _ = vm.CycleMinDbCommand.ExecuteAsync(null);
+        }
+        else if (e.Key == Key.Y)
+        {
+            e.Handled = true;
+            _ = vm.CycleGammaCommand.ExecuteAsync(null);
+        }
+        else if (e.Key == Key.P)
+        {
+            e.Handled = true;
+            _ = vm.CyclePaletteCommand.ExecuteAsync(null);
+        }
     }
 
     private static string SanitizeFileName(string name)
@@ -816,7 +750,7 @@ public partial class SpectrumView : UserControl
 
     private void UpdateFreqLabelPositions()
     {
-        if (!IsSpectrumActive || _isUpdatingFreqLabels) return;
+        if (_isUpdatingFreqLabels) return;
         if (DataContext is not SpectrumViewModel vm) return;
 
         var host = this.FindControl<Grid>("FreqAxisHost");
@@ -828,18 +762,17 @@ public partial class SpectrumView : UserControl
         var maxF = vm.SpectrogramMaxFrequency;
         if (hostH <= 1 || borderH <= 1 || maxF <= 1) return;
 
-        // Align labels/ticks to the spectrogram image content inside the 1px border.
         var contentInsetTop = 1.0;
         var contentHeight = Math.Max(1.0, borderH - 2.0);
-        var desiredFreqs = ComputeDesiredFreqTicks(maxF, hostH, contentInsetTop, contentHeight);
+        var desiredFreqs = ComputeDesiredFreqTicks(maxF);
         var freqKey = desiredFreqs.Count == 0 ? "-" : string.Join(",", desiredFreqs.Select(f => f.ToString("0", CultureInfo.InvariantCulture)));
         var state = FormattableString.Invariant($"{hostH:F2}|{borderH:F2}|{maxF:F3}|{vm.HasResult}|{vm.FreqTopLabel}|{vm.FreqBottomLabel}|{freqKey}");
         if (state == _lastFreqState) return;
         _lastFreqState = state;
 
-        static double FreqToY(double f, double max, double contentHeight, double insetTop)
+        static double FreqToY(double f, double max, double contentHeightValue, double insetTop)
         {
-            return insetTop + (1.0 - (f / max)) * contentHeight;
+            return insetTop + (1.0 - (f / max)) * contentHeightValue;
         }
 
         static void SetLabel(TextBlock? lbl, double y, bool visible, double hostHeight)
@@ -854,13 +787,14 @@ public partial class SpectrumView : UserControl
             if (lbl.Margin != margin) lbl.Margin = margin;
         }
 
-        static void SetTick(Rectangle? tick, double y, bool visible)
+        static void SetTick(Rectangle? tick, double y, bool visible, double hostHeight)
         {
             if (tick == null) return;
             if (tick.IsVisible != visible) tick.IsVisible = visible;
             if (!visible) return;
 
-            var margin = new Thickness(tick.Margin.Left, Math.Max(0, y - 0.5), tick.Margin.Right, tick.Margin.Bottom);
+            var top = Math.Clamp(y - 0.5, 0, Math.Max(0, hostHeight - 1));
+            var margin = new Thickness(tick.Margin.Left, top, tick.Margin.Right, tick.Margin.Bottom);
             if (tick.Margin != margin) tick.Margin = margin;
         }
 
@@ -872,9 +806,6 @@ public partial class SpectrumView : UserControl
             var tTop = this.FindControl<Rectangle>("FreqTickTop");
             var tBottom = this.FindControl<Rectangle>("FreqTickBottom");
 
-            var yTop = contentInsetTop;
-            var yBottom = contentInsetTop + contentHeight;
-
             if (topLabel != null)
             {
                 if (!topLabel.IsVisible) topLabel.IsVisible = true;
@@ -885,27 +816,42 @@ public partial class SpectrumView : UserControl
             {
                 bottomLabel.IsVisible = true;
             }
-            SetTick(tTop, yTop, true);
-            SetTick(tBottom, yBottom, true);
+            SetTick(tTop, contentInsetTop, true, hostH);
+            SetTick(tBottom, contentInsetTop + contentHeight, true, hostH);
 
-            EnsureDynamicFreqMarkerCount(host, desiredFreqs.Count, topLabel, bottomLabel, tTop, tBottom);
-
-            for (var i = 0; i < _dynamicFreqMarkers.Count; i++)
+            var labels = new[]
             {
-                var marker = _dynamicFreqMarkers[i];
+                this.FindControl<TextBlock>("FreqMarkerLabel0"),
+                this.FindControl<TextBlock>("FreqMarkerLabel1"),
+                this.FindControl<TextBlock>("FreqMarkerLabel2"),
+                this.FindControl<TextBlock>("FreqMarkerLabel3"),
+                this.FindControl<TextBlock>("FreqMarkerLabel4"),
+                this.FindControl<TextBlock>("FreqMarkerLabel5")
+            };
+            var ticks = new[]
+            {
+                this.FindControl<Rectangle>("FreqMarkerTick0"),
+                this.FindControl<Rectangle>("FreqMarkerTick1"),
+                this.FindControl<Rectangle>("FreqMarkerTick2"),
+                this.FindControl<Rectangle>("FreqMarkerTick3"),
+                this.FindControl<Rectangle>("FreqMarkerTick4"),
+                this.FindControl<Rectangle>("FreqMarkerTick5")
+            };
+
+            for (var i = 0; i < labels.Length; i++)
+            {
                 if (i >= desiredFreqs.Count)
                 {
-                    SetLabel(marker.Label, 0, false, hostH);
-                    SetTick(marker.Tick, 0, false);
+                    SetLabel(labels[i], 0, false, hostH);
+                    SetTick(ticks[i], 0, false, hostH);
                     continue;
                 }
 
                 var freq = desiredFreqs[i];
                 var y = FreqToY(freq, maxF, contentHeight, contentInsetTop);
-                marker.Label.Text = FormatFrequencyLabel(freq);
-                _dynamicFreqMarkers[i] = (marker.Label, marker.Tick, freq);
-                SetLabel(marker.Label, y, true, hostH);
-                SetTick(marker.Tick, y, true);
+                if (labels[i] is { } label) label.Text = FormatFrequencyLabel(freq);
+                SetLabel(labels[i], y, true, hostH);
+                SetTick(ticks[i], y, true, hostH);
             }
         }
         finally
@@ -914,42 +860,7 @@ public partial class SpectrumView : UserControl
         }
     }
 
-    private void EnsureDynamicFreqMarkerCount(Grid host, int count, TextBlock? topLabel, TextBlock? bottomLabel, Rectangle? topTick, Rectangle? bottomTick)
-    {
-        while (_dynamicFreqMarkers.Count < count)
-        {
-            var labelTemplate = topLabel ?? bottomLabel;
-            var tickTemplate = topTick ?? bottomTick;
-
-            var label = new TextBlock
-            {
-                Margin = new Thickness(0, 0, 4, 0),
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
-                FontSize = 11,
-                Foreground = labelTemplate?.Foreground ?? Brushes.Gray,
-                IsVisible = false
-            };
-
-            var tick = new Rectangle
-            {
-                Width = 6,
-                Height = 1,
-                Fill = tickTemplate?.Fill ?? Brushes.Gray,
-                Opacity = 0.55,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
-                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-                IsVisible = false
-            };
-            Grid.SetColumn(tick, 1);
-
-            host.Children.Add(label);
-            host.Children.Add(tick);
-            _dynamicFreqMarkers.Add((label, tick, 0));
-        }
-    }
-
-    private static List<double> ComputeDesiredFreqTicks(double maxF, double hostH, double contentInsetTop, double contentHeight)
+    private static List<double> ComputeDesiredFreqTicks(double maxF)
     {
         var result = new List<double>();
         if (maxF <= 1000) return result;
@@ -962,32 +873,11 @@ public partial class SpectrumView : UserControl
             _ => 25000
         };
 
-        var candidates = new List<double>();
-        for (var f = step; f < maxF - 1; f += step)
+        for (var f = step; f < maxF - 1 && result.Count < 6; f += step)
         {
-            candidates.Add(f);
-        }
-        candidates.Sort((a, b) => b.CompareTo(a)); // high freq first (near top)
-
-        const double labelH = 14.0;
-        const double minGap = 16.0;
-        var topBoundary = 14.0 + 2.0;
-        var bottomBoundary = hostH - labelH - 2.0;
-        var nextAllowedY = topBoundary;
-
-        foreach (var f in candidates)
-        {
-            var y = contentInsetTop + (1.0 - (f / maxF)) * contentHeight;
-            if (y < nextAllowedY) continue;
-            if (y > bottomBoundary) continue;
-
-            var top = y - (labelH / 2.0);
-            if (top < 0 || top + labelH > hostH) continue;
-
             result.Add(f);
-            nextAllowedY = y + minGap;
         }
-
+        result.Sort((a, b) => b.CompareTo(a));
         return result;
     }
 

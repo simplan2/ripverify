@@ -171,9 +171,6 @@
   <data name="FirstRunLanguage" xml:space="preserve">
     <value>Idioma</value>
   </data>
-  <data name="FirstRunLanguageHelp" xml:space="preserve">
-    <value>Selecciona el idioma que usará la aplicación.</value>
-  </data>
   <data name="FirstRunNext" xml:space="preserve">
     <value>Siguiente</value>
   </data>
@@ -922,7 +919,7 @@
     <value>Espectro</value>
   </data>
   <data name="Spectrum_DropTitle" xml:space="preserve">
-    <value>Espectro de audio</value>
+    <value>Espectro</value>
   </data>
   <data name="Spectrum_FileName" xml:space="preserve">
     <value>Nombre</value>
@@ -998,6 +995,21 @@
   </data>
   <data name="Spectrum_GammaTooltip" xml:space="preserve">
     <value>γ: Curva de brillo del color. Más bajo = niveles bajos más brillantes; más alto = niveles bajos más oscuros.</value>
+  </data>
+  <data name="Spectrum_PaletteTooltip" xml:space="preserve">
+    <value>Paleta de colores usada en el espectrograma.</value>
+  </data>
+  <data name="Spectrum_PaletteAurora" xml:space="preserve">
+    <value>Aurora</value>
+  </data>
+  <data name="Spectrum_PaletteMako" xml:space="preserve">
+    <value>Mako</value>
+  </data>
+  <data name="Spectrum_PaletteBatlow" xml:space="preserve">
+    <value>Batlow</value>
+  </data>
+  <data name="Spectrum_PaletteInferno" xml:space="preserve">
+    <value>Inferno</value>
   </data>
   <data name="Spectrum_Codec" xml:space="preserve">
     <value>Códec</value>
@@ -1295,5 +1307,8 @@
   </data>
   <data name="AlbumDetail_AppliedOffset" xml:space="preserve">
     <value>Offset {0}</value>
+  </data>
+  <data name="FirstRunLanguageHelp" xml:space="preserve">
+    <value>Selecciona el idioma que usará la aplicación.</value>
   </data>
 </root>
