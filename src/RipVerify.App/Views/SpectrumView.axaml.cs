@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -71,6 +71,13 @@ public partial class SpectrumView : UserControl
         {
             imageBorder.SizeChanged += (_, _) => ScheduleFreqLabelUpdate();
             imageBorder.LayoutUpdated += (_, _) => ScheduleFreqLabelUpdate();
+
+        var legendBar = this.FindControl<Border>("LegendGradientBorder");
+        if (legendBar != null)
+        {
+            legendBar.SizeChanged += (_, _) => ScheduleFreqLabelUpdate();
+            legendBar.LayoutUpdated += (_, _) => ScheduleFreqLabelUpdate();
+        }
         }
 
         DataContextChanged += (_, _) => HookVm();
@@ -372,6 +379,27 @@ public partial class SpectrumView : UserControl
         };
     }
 
+    private static Grid BuildExportLevelLegend(SpectrumViewModel vm, IBrush textBrush, double borderH)
+    {
+        var legend = new Grid { Margin = new Thickness(10, 0, 0, 0), ColumnDefinitions = new ColumnDefinitions("16,Auto"), Height = borderH };
+        var legendH = Math.Max(1, borderH - 14);
+        var bar = new Border { Width = 14, Height = legendH, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 7, 0, 0), Background = vm.LevelLegendBrush };
+        Grid.SetColumn(bar, 0); legend.Children.Add(bar);
+        var labelsHost = new Grid { Margin = new Thickness(6, 0, 0, 0), MinWidth = 40, Height = borderH, VerticalAlignment = VerticalAlignment.Top };
+        var tickCount = ComputeDbTickCount(vm.SelectedMinDb, legendH);
+        const double labelH = 14.0;
+        for (var i = 0; i < tickCount; i++)
+        {
+            var t = tickCount == 1 ? 0.0 : (double)i / (tickCount - 1);
+            var db = vm.SelectedMinDb + (0.0 - vm.SelectedMinDb) * (1.0 - t);
+            var y = 7 + t * legendH;
+            var top = Math.Clamp(y - (labelH / 2.0), 0, Math.Max(0, borderH - labelH));
+            labelsHost.Children.Add(new TextBlock { Text = FormatDbLabel(db) + " dB", Foreground = textBrush, FontSize = 11, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, top, 0, 0) });
+        }
+        Grid.SetColumn(labelsHost, 1); legend.Children.Add(labelsHost);
+        return legend;
+    }
+
     private static Grid BuildExportSpectrogramPanel(SpectrumViewModel vm, Bitmap spectrogram, double widthReduction)
     {
         var textSecondary = new SolidColorBrush(Color.Parse("#BAC2DE"));
@@ -428,12 +456,12 @@ public partial class SpectrumView : UserControl
         Grid.SetColumn(imageGrid, 1);
         grid.Children.Add(imageGrid);
 
-        var legend = BuildExportLevelLegend(vm, textSecondary);
+        var legend = BuildExportLevelLegend(vm, textSecondary, borderH);
         Grid.SetRow(legend, 1);
         Grid.SetColumn(legend, 2);
         grid.Children.Add(legend);
 
-        var timeAxis = BuildExportTimeAxis(vm, textSecondary);
+        var timeAxis = BuildExportTimeAxis(vm, textSecondary, displayW);
         timeAxis.Margin = new Thickness(0, 4, 0, 0);
         Grid.SetRow(timeAxis, 2);
         Grid.SetColumn(timeAxis, 1);
@@ -493,7 +521,7 @@ public partial class SpectrumView : UserControl
         AddLabel(string.IsNullOrWhiteSpace(vm.FreqTopLabel) ? FormatFrequencyLabel(maxF) : vm.FreqTopLabel, 0, false);
         AddLabel(string.IsNullOrWhiteSpace(vm.FreqBottomLabel) ? "0 Hz" : vm.FreqBottomLabel, Math.Max(0, hostH - labelH), false);
 
-        var desired = ComputeDesiredFreqTicks(maxF);
+        var desired = ComputeDesiredFreqTicks(maxF, contentH);
         foreach (var f in desired)
         {
             var y = insetTop + (1.0 - (f / maxF)) * contentH;
@@ -504,48 +532,24 @@ public partial class SpectrumView : UserControl
         return host;
     }
 
-    private static Grid BuildExportLevelLegend(SpectrumViewModel vm, IBrush textBrush)
+    private static int ComputeDbTickCount(double minDb, double heightPx)
     {
-        var legend = new Grid
+        var range = Math.Abs(minDb);
+        if (range <= 0.001) return 2;
+        var small = heightPx < 360;
+        var target = small ? 7 : (Math.Abs(minDb + 120) < 0.01 ? 13 : 11);
+        int best = target; var bestScore = int.MaxValue; var bestStep = double.MaxValue;
+        for (var n = 3; n <= 13; n++)
         {
-            Margin = new Thickness(10, 0, 0, 0),
-            ColumnDefinitions = new ColumnDefinitions("16,Auto")
-        };
-
-        var bar = new Border
-        {
-            Width = 14,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            CornerRadius = new CornerRadius(4),
-            Margin = new Thickness(0, 7, 0, 7),
-            Background = vm.LevelLegendBrush
-        };
-        Grid.SetColumn(bar, 0);
-        legend.Children.Add(bar);
-
-        var labels = new Grid
-        {
-            Margin = new Thickness(6, 0, 0, 0),
-            MinWidth = 40,
-            RowDefinitions = new RowDefinitions("*,*,*,*,*,*")
-        };
-        void AddDb(string text, int row, VerticalAlignment va)
-        {
-            var tb = new TextBlock { Text = text, Foreground = textBrush, FontSize = 11, VerticalAlignment = va };
-            Grid.SetRow(tb, row);
-            labels.Children.Add(tb);
+            var step = range / (n - 1);
+            if (Math.Abs(step - Math.Round(step)) > 0.001) continue; // integer dB only
+            var score = Math.Abs(n - target);
+            if (score < bestScore || (score == bestScore && Math.Abs(step - 10) < Math.Abs(bestStep - 10)) || (score == bestScore && Math.Abs(step - 10) == Math.Abs(bestStep - 10) && n > best))
+            { best = n; bestScore = score; bestStep = step; }
         }
-        AddDb(vm.LegendDb0Text, 0, VerticalAlignment.Top);
-        AddDb(vm.LegendDb1Text, 1, VerticalAlignment.Top);
-        AddDb(vm.LegendDb2Text, 2, VerticalAlignment.Top);
-        AddDb(vm.LegendDb3Text, 3, VerticalAlignment.Top);
-        AddDb(vm.LegendDb4Text, 4, VerticalAlignment.Top);
-        AddDb(vm.LegendDb5Text, 5, VerticalAlignment.Top);
-        AddDb(vm.LegendDb6Text, 5, VerticalAlignment.Bottom);
-        Grid.SetColumn(labels, 1);
-        legend.Children.Add(labels);
-
-        return legend;
+        if (bestScore == int.MaxValue) { best = target; }
+        if (small && best > 9) best = 7; // keep small view compact when no nice fit
+        return Math.Max(2, best);
     }
 
     private static string FormatDbLabel(double db)
@@ -558,70 +562,78 @@ public partial class SpectrumView : UserControl
         return rounded.ToString("0.#", CultureInfo.InvariantCulture);
     }
 
-    private static Grid BuildExportTimeAxis(SpectrumViewModel vm, IBrush textBrush)
+    private static Grid BuildExportTimeAxis(SpectrumViewModel vm, IBrush textBrush, double widthPx)
     {
-        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto") };
-
-        var ticks = new Grid
+        var root = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto"), Width = widthPx, HorizontalAlignment = HorizontalAlignment.Left };
+        var ticks = new Canvas { Height = 6, Width = widthPx, Margin = new Thickness(0, 0, 0, 4) };
+        var labels = new Canvas { Height = 16, Width = widthPx };
+        void AddTick(double x, bool rightEdge = false)
         {
-            Height = 6,
-            Margin = new Thickness(0, 0, 0, 4),
-            ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*,*")
-        };
-        void AddTick(int col, HorizontalAlignment ha)
-        {
-            var r = new Rectangle
-            {
-                Width = 1,
-                Height = 5,
-                Fill = textBrush,
-                Opacity = 0.85,
-                HorizontalAlignment = ha,
-                VerticalAlignment = VerticalAlignment.Bottom
-            };
-            Grid.SetColumn(r, col);
+            var tickX = Math.Clamp(rightEdge ? x - 1 : x - 0.5, 0, Math.Max(0, widthPx - 1));
+            var r = new Rectangle { Width = 1, Height = 5, Fill = textBrush, Opacity = 0.85 };
+            Canvas.SetLeft(r, tickX);
+            Canvas.SetTop(r, 1);
             ticks.Children.Add(r);
         }
-        AddTick(0, HorizontalAlignment.Left);
-        AddTick(0, HorizontalAlignment.Right);
-        AddTick(1, HorizontalAlignment.Right);
-        AddTick(2, HorizontalAlignment.Right);
-        AddTick(3, HorizontalAlignment.Right);
-        AddTick(4, HorizontalAlignment.Right);
-        AddTick(5, HorizontalAlignment.Right);
-        AddTick(6, HorizontalAlignment.Right);
-        AddTick(7, HorizontalAlignment.Right);
-        Grid.SetRow(ticks, 0);
-        root.Children.Add(ticks);
-
-        var labels = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*,*,*") };
-        void AddTime(string text, int col, int span, HorizontalAlignment ha)
+        void AddLabel(string text, double x, HorizontalAlignment ha)
         {
-            var tb = new TextBlock
+            var tb = new TextBlock { Text = text ?? string.Empty, Foreground = textBrush, FontSize = 11 };
+            tb.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var w = tb.DesiredSize.Width > 0 ? tb.DesiredSize.Width : (text?.Length ?? 0) * 7;
+            double left = ha switch
             {
-                Text = text ?? string.Empty,
-                Foreground = textBrush,
-                FontSize = 11,
-                HorizontalAlignment = ha
+                HorizontalAlignment.Left => 0,
+                HorizontalAlignment.Right => Math.Max(0, widthPx - w),
+                _ => Math.Clamp(x - (w / 2.0), 0, Math.Max(0, widthPx - w))
             };
-            Grid.SetColumn(tb, col);
-            if (span > 1) Grid.SetColumnSpan(tb, span);
+            Canvas.SetLeft(tb, left);
+            Canvas.SetTop(tb, 0);
             labels.Children.Add(tb);
         }
-        AddTime(vm.TimeStartLabel, 0, 1, HorizontalAlignment.Left);
-        AddTime(vm.TimeTick1Label, 0, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeTick2Label, 1, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeTick3Label, 2, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeTick4Label, 3, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeTick5Label, 4, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeTick6Label, 5, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeTick7Label, 6, 2, HorizontalAlignment.Center);
-        AddTime(vm.TimeEndLabel, 7, 1, HorizontalAlignment.Right);
-        Grid.SetRow(labels, 1);
-        root.Children.Add(labels);
 
-        return root;
+        var dur = Math.Max(0, vm.SpectrogramDurationSeconds);
+        AddTick(0); AddLabel(vm.TimeStartLabel, 0, HorizontalAlignment.Left);
+        foreach (var sec in ComputeDesiredTimeTicks(dur, widthPx))
+        {
+            var x = dur <= 0 ? 0 : (sec / dur) * widthPx;
+            AddTick(x);
+            AddLabel(FormatTimeLabel(sec), x, HorizontalAlignment.Center);
+        }
+        AddTick(widthPx, true); AddLabel(vm.TimeEndLabel, widthPx, HorizontalAlignment.Right);
+        Grid.SetRow(ticks, 0); Grid.SetRow(labels, 1); root.Children.Add(ticks); root.Children.Add(labels); return root;
     }
+
+    private static List<double> ComputeDesiredTimeTicks(double durationSeconds, double widthPx)
+    {
+        var result = new List<double>(); if (durationSeconds <= 0 || widthPx <= 1) return result;
+        if (durationSeconds <= 6.001)
+        {
+            var edgeGuardShort = Math.Min(18.0, widthPx * 0.08);
+            var minSpacingShort = 24.0;
+            double lastXShort = -9999;
+            for (var sec = 1; sec < durationSeconds - 0.001; sec++)
+            {
+                var t = (double)sec;
+                var x = t / durationSeconds * widthPx;
+                if (x < edgeGuardShort || x > widthPx - edgeGuardShort) continue;
+                if (x - lastXShort < minSpacingShort) continue;
+                result.Add(t); lastXShort = x;
+            }
+            return result;
+        }
+
+        var targetCount = widthPx < 420 ? 4 : (widthPx < 700 ? 8 : 10); var minSpacingPx = 52.0; var edgeGuardPx = 34.0;
+        var nice = new double[] { 1,2,5,10,15,20,30,60,120,180,300,600,900,1200,1800,3600 };
+        var chosenStep = 0.0; var chosenCount = -1;
+        foreach (var step in nice) { var spacingPx = step / durationSeconds * widthPx; if (spacingPx < minSpacingPx) continue; var count=0; for (var t=step; t<durationSeconds-0.001; t+=step){ var x=t/durationSeconds*widthPx; if (x<edgeGuardPx || x>widthPx-edgeGuardPx) continue; count++; } if (count<=0 || count>targetCount+2) continue; if (chosenStep<=0 || Math.Abs(count-targetCount) < Math.Abs(chosenCount-targetCount) || (count==chosenCount && step<chosenStep)) { chosenStep=step; chosenCount=count; } }
+        if (chosenStep<=0) { foreach (var step in nice){ if (step/durationSeconds*widthPx < 36.0) continue; chosenStep=step; break; } }
+        if (chosenStep<=0) return result;
+        double lastX=-9999; for (var t=chosenStep; t<durationSeconds-0.001; t+=chosenStep){ var x=t/durationSeconds*widthPx; if (x<edgeGuardPx || x>widthPx-edgeGuardPx) continue; if (x-lastX < minSpacingPx) continue; result.Add(t); lastX=x; }
+        return result;
+    }
+
+    private static string FormatTimeLabel(double seconds)
+    { if (seconds < 0) seconds = 0; var ts = TimeSpan.FromSeconds(seconds); return ts.TotalHours >= 1 ? ts.ToString(@"h\:mm\:ss", CultureInfo.InvariantCulture) : ts.ToString(@"m\:ss", CultureInfo.InvariantCulture); }
 
     private async void CopyImage_Click(object? sender, RoutedEventArgs e)
     {
@@ -752,145 +764,122 @@ public partial class SpectrumView : UserControl
     {
         if (_isUpdatingFreqLabels) return;
         if (DataContext is not SpectrumViewModel vm) return;
-
         var host = this.FindControl<Grid>("FreqAxisHost");
         var imageBorder = this.FindControl<Border>("SpectrogramImageBorder");
         if (host is null || imageBorder is null) return;
-
-        var hostH = host.Bounds.Height;
-        var borderH = imageBorder.Bounds.Height;
-        var maxF = vm.SpectrogramMaxFrequency;
+        var hostH = host.Bounds.Height; var borderH = imageBorder.Bounds.Height; var maxF = vm.SpectrogramMaxFrequency;
         if (hostH <= 1 || borderH <= 1 || maxF <= 1) return;
-
-        var contentInsetTop = 1.0;
-        var contentHeight = Math.Max(1.0, borderH - 2.0);
-        var desiredFreqs = ComputeDesiredFreqTicks(maxF);
+        var contentInsetTop = 1.0; var contentHeight = Math.Max(1.0, borderH - 2.0);
+        var desiredFreqs = ComputeDesiredFreqTicks(maxF, contentHeight);
+        var timeW = imageBorder.Bounds.Width;
+        var legendBarH = this.FindControl<Border>("LegendGradientBorder")?.Bounds.Height ?? 0;
+        if (legendBarH <= 1) legendBarH = Math.Max(1, borderH - 14);
+        var timeTicksKey = vm.SpectrogramDurationSeconds > 0 && timeW > 1 ? string.Join(",", ComputeDesiredTimeTicks(vm.SpectrogramDurationSeconds, timeW).Select(t => t.ToString("0.###", CultureInfo.InvariantCulture))) : "-";
         var freqKey = desiredFreqs.Count == 0 ? "-" : string.Join(",", desiredFreqs.Select(f => f.ToString("0", CultureInfo.InvariantCulture)));
-        var state = FormattableString.Invariant($"{hostH:F2}|{borderH:F2}|{maxF:F3}|{vm.HasResult}|{vm.FreqTopLabel}|{vm.FreqBottomLabel}|{freqKey}");
-        if (state == _lastFreqState) return;
-        _lastFreqState = state;
-
-        static double FreqToY(double f, double max, double contentHeightValue, double insetTop)
-        {
-            return insetTop + (1.0 - (f / max)) * contentHeightValue;
-        }
-
-        static void SetLabel(TextBlock? lbl, double y, bool visible, double hostHeight)
-        {
-            if (lbl == null) return;
-            if (lbl.IsVisible != visible) lbl.IsVisible = visible;
-            if (!visible) return;
-
-            const double labelH = 14.0;
-            var top = Math.Clamp(y - (labelH / 2.0), 0, Math.Max(0, hostHeight - labelH));
-            var margin = new Thickness(lbl.Margin.Left, top, lbl.Margin.Right, lbl.Margin.Bottom);
-            if (lbl.Margin != margin) lbl.Margin = margin;
-        }
-
-        static void SetTick(Rectangle? tick, double y, bool visible, double hostHeight)
-        {
-            if (tick == null) return;
-            if (tick.IsVisible != visible) tick.IsVisible = visible;
-            if (!visible) return;
-
-            var top = Math.Clamp(y - 0.5, 0, Math.Max(0, hostHeight - 1));
-            var margin = new Thickness(tick.Margin.Left, top, tick.Margin.Right, tick.Margin.Bottom);
-            if (tick.Margin != margin) tick.Margin = margin;
-        }
-
+        var state = FormattableString.Invariant($"{hostH:F2}|{borderH:F2}|{legendBarH:F2}|{maxF:F3}|{timeW:F2}|{vm.SpectrogramDurationSeconds:F3}|{vm.SelectedMinDb:F2}|{vm.HasResult}|{freqKey}|{timeTicksKey}");
+        if (state == _lastFreqState) return; _lastFreqState = state;
+        static double FreqToY(double f, double max, double contentHeightValue, double insetTop) => insetTop + (1.0 - (Math.Clamp(f, 0, max) / max)) * contentHeightValue;
+        static void SetLabel(TextBlock? label, double y, bool visible, double hostHeight) { if (label is null) return; label.IsVisible = visible; if (!visible) return; var h = label.Bounds.Height > 1 ? label.Bounds.Height : 14.0; var top = Math.Clamp(y - (h / 2.0), 0, Math.Max(0, hostHeight - h)); label.Margin = new Thickness(label.Margin.Left, top, label.Margin.Right, label.Margin.Bottom); }
+        static void SetTick(Rectangle? tick, double y, bool visible, double hostHeight) { if (tick is null) return; tick.IsVisible = visible; if (!visible) return; var top = Math.Clamp(y - 0.5, 0, Math.Max(0, hostHeight - 1)); tick.Margin = new Thickness(tick.Margin.Left, top, tick.Margin.Right, tick.Margin.Bottom); }
         _isUpdatingFreqLabels = true;
-        try
-        {
+        try {
             var topLabel = this.FindControl<TextBlock>("FreqLabelTop");
             var bottomLabel = this.FindControl<TextBlock>("FreqLabelBottom");
             var tTop = this.FindControl<Rectangle>("FreqTickTop");
             var tBottom = this.FindControl<Rectangle>("FreqTickBottom");
-
-            if (topLabel != null)
-            {
-                if (!topLabel.IsVisible) topLabel.IsVisible = true;
-                var m = topLabel.Margin;
-                if (m.Top != 0) topLabel.Margin = new Thickness(m.Left, 0, m.Right, m.Bottom);
-            }
-            if (bottomLabel != null && !bottomLabel.IsVisible)
-            {
-                bottomLabel.IsVisible = true;
-            }
+            if (topLabel != null && !topLabel.IsVisible) topLabel.IsVisible = true;
+            if (bottomLabel != null && !bottomLabel.IsVisible) bottomLabel.IsVisible = true;
             SetTick(tTop, contentInsetTop, true, hostH);
             SetTick(tBottom, contentInsetTop + contentHeight, true, hostH);
+            for (var i = host.Children.Count - 1; i >= 0; i--) if (host.Children[i] is Control c && Equals(c.Tag, "FreqDynMarker")) host.Children.RemoveAt(i);
+            var markerBrush = (IBrush?)this.FindResource("RvTextSecondaryBrush") ?? Brushes.Gray;
+            foreach (var freq in desiredFreqs) { var y = FreqToY(freq, maxF, contentHeight, contentInsetTop); var tick = new Rectangle { Width = 6, Height = 1, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Fill = markerBrush, Opacity = 0.55, IsHitTestVisible = false, Tag = "FreqDynMarker" }; Grid.SetColumn(tick, 1); host.Children.Add(tick); SetTick(tick, y, true, hostH); var label = new TextBlock { Text = FormatFrequencyLabel(freq), Margin = new Thickness(0, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, FontSize = 11, Foreground = markerBrush, IsHitTestVisible = false, Tag = "FreqDynMarker" }; host.Children.Add(label); SetLabel(label, y, true, hostH); }
 
-            var labels = new[]
-            {
-                this.FindControl<TextBlock>("FreqMarkerLabel0"),
-                this.FindControl<TextBlock>("FreqMarkerLabel1"),
-                this.FindControl<TextBlock>("FreqMarkerLabel2"),
-                this.FindControl<TextBlock>("FreqMarkerLabel3"),
-                this.FindControl<TextBlock>("FreqMarkerLabel4"),
-                this.FindControl<TextBlock>("FreqMarkerLabel5")
-            };
-            var ticks = new[]
-            {
-                this.FindControl<Rectangle>("FreqMarkerTick0"),
-                this.FindControl<Rectangle>("FreqMarkerTick1"),
-                this.FindControl<Rectangle>("FreqMarkerTick2"),
-                this.FindControl<Rectangle>("FreqMarkerTick3"),
-                this.FindControl<Rectangle>("FreqMarkerTick4"),
-                this.FindControl<Rectangle>("FreqMarkerTick5")
-            };
-
-            for (var i = 0; i < labels.Length; i++)
-            {
-                if (i >= desiredFreqs.Count)
-                {
-                    SetLabel(labels[i], 0, false, hostH);
-                    SetTick(ticks[i], 0, false, hostH);
-                    continue;
+            var legendHost = this.FindControl<Grid>("LegendLabelsHost");
+            var legendBar = this.FindControl<Border>("LegendGradientBorder");
+            if (legendHost is not null && legendBar is not null) {
+                for (var i = legendHost.Children.Count - 1; i >= 0; i--) if (legendHost.Children[i] is Control lc && Equals(lc.Tag, "DbDynMarker")) legendHost.Children.RemoveAt(i);
+                var legendH = legendBar.Bounds.Height; if (legendH <= 1) legendH = Math.Max(1, borderH - 14);
+                var dbTickCount = ComputeDbTickCount(vm.SelectedMinDb, legendH);
+                for (var i = 0; i < dbTickCount; i++) {
+                    var t = dbTickCount == 1 ? 0.0 : (double)i / (dbTickCount - 1);
+                    var db = vm.SelectedMinDb + (0.0 - vm.SelectedMinDb) * (1.0 - t);
+                    var y = 7 + t * legendH;
+                    var tb = new TextBlock { Text = FormatDbLabel(db) + " dB", FontSize = 11, Foreground = markerBrush, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false, Tag = "DbDynMarker" };
+                    legendHost.Children.Add(tb); SetLabel(tb, y, true, legendH + 14);
                 }
-
-                var freq = desiredFreqs[i];
-                var y = FreqToY(freq, maxF, contentHeight, contentInsetTop);
-                if (labels[i] is { } label) label.Text = FormatFrequencyLabel(freq);
-                SetLabel(labels[i], y, true, hostH);
-                SetTick(ticks[i], y, true, hostH);
             }
-        }
-        finally
-        {
-            _isUpdatingFreqLabels = false;
-        }
+
+            var timeTicksHost = this.FindControl<Grid>("TimeTicksHost");
+            var timeLabelsHost = this.FindControl<Grid>("TimeLabelsHost");
+            if (timeTicksHost is not null && timeLabelsHost is not null) {
+                for (var i = timeTicksHost.Children.Count - 1; i >= 0; i--) if (timeTicksHost.Children[i] is Control tc && Equals(tc.Tag, "TimeDynMarker")) timeTicksHost.Children.RemoveAt(i);
+                for (var i = timeLabelsHost.Children.Count - 1; i >= 0; i--) if (timeLabelsHost.Children[i] is Control lc && Equals(lc.Tag, "TimeDynMarker")) timeLabelsHost.Children.RemoveAt(i);
+                var timeW2 = imageBorder.Bounds.Width;
+                if (timeW2 > 1 && vm.SpectrogramDurationSeconds > 0) {
+                    var tBrush = (IBrush?)this.FindResource("RvTextSecondaryBrush") ?? Brushes.Gray;
+                    foreach (var sec in ComputeDesiredTimeTicks(vm.SpectrogramDurationSeconds, timeW2)) {
+                        var x = sec / vm.SpectrogramDurationSeconds * timeW2;
+                        timeTicksHost.Children.Add(new Rectangle { Width = 1, Height = 5, Fill = tBrush, Opacity = 0.85, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(Math.Max(0, x - 0.5), 0, 0, 0), Tag = "TimeDynMarker", IsHitTestVisible = false });
+                        timeLabelsHost.Children.Add(new TextBlock { Text = FormatTimeLabel(sec), FontSize = 11, Foreground = tBrush, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(Math.Max(0, x - 16), 0, 0, 0), Tag = "TimeDynMarker", IsHitTestVisible = false });
+                    }
+                }
+            }
+        } finally { _isUpdatingFreqLabels = false; }
     }
 
-    private static List<double> ComputeDesiredFreqTicks(double maxF)
+    private static List<double> ComputeDesiredFreqTicks(double maxF, double contentHeightPx)
     {
         var result = new List<double>();
-        if (maxF <= 1000) return result;
-
-        double step = maxF switch
+        if (maxF <= 1000 || contentHeightPx <= 1) return result;
+        var maxLabels = contentHeightPx < 360 ? 5 : 11;
+        var targetLabels = contentHeightPx < 360 ? 5 : 10;
+        var minSpacingPx = 22.0; var edgeGuardPx = 14.0;
+        var candidates = new double[] { 1000, 2000, 4000, 5000, 10000, 20000 };
+        var chosenStep = 0.0; var chosenCount = -1; var chosenScore = int.MaxValue;
+        foreach (var step in candidates)
         {
-            <= 30000 => 5000,
-            <= 60000 => 10000,
-            <= 120000 => 20000,
-            _ => 25000
-        };
-
-        for (var f = step; f < maxF - 1 && result.Count < 6; f += step)
+            if (step >= maxF) continue;
+            var spacingPx = step / maxF * contentHeightPx;
+            if (spacingPx < minSpacingPx) continue;
+            var count = 0;
+            for (var f = step; f < maxF - 1; f += step)
+            {
+                var y = (1.0 - (f / maxF)) * contentHeightPx;
+                if (y < edgeGuardPx || y > contentHeightPx - edgeGuardPx) continue;
+                count++;
+            }
+            if (count <= 0 || count > maxLabels) continue;
+            var score = Math.Abs(count - targetLabels);
+            if (chosenStep <= 0 || score < chosenScore || (score == chosenScore && count > chosenCount) || (score == chosenScore && count == chosenCount && step < chosenStep))
+            { chosenStep = step; chosenCount = count; chosenScore = score; }
+        }
+        if (chosenStep <= 0)
         {
+            foreach (var step in candidates.Reverse()) { if (step >= maxF) continue; if (step / maxF * contentHeightPx < 18.0) continue; chosenStep = step; break; }
+        }
+        if (chosenStep <= 0) chosenStep = maxF <= 30000 ? 5000 : 10000;
+        for (var f = chosenStep; f < maxF - 1; f += chosenStep)
+        {
+            var y = (1.0 - (f / maxF)) * contentHeightPx;
+            if (y < edgeGuardPx || y > contentHeightPx - edgeGuardPx) continue;
             result.Add(f);
         }
         result.Sort((a, b) => b.CompareTo(a));
+        if (result.Count > maxLabels) result = result.Take(maxLabels).ToList();
         return result;
     }
 
     private static string FormatFrequencyLabel(double hz)
     {
-        var khz = hz / 1000.0;
-        if (Math.Abs(khz - Math.Round(khz)) < 0.01)
-        {
-            return string.Format(CultureInfo.InvariantCulture, "{0:0} kHz", khz);
-        }
-
-        return khz >= 10
-            ? string.Format(CultureInfo.InvariantCulture, "{0:0.#} kHz", khz)
-            : string.Format(CultureInfo.InvariantCulture, "{0:0.##} kHz", khz);
+        var khz = Math.Round(hz / 1000.0);
+        return string.Format(CultureInfo.InvariantCulture, "{0:0} kHz", khz);
     }
 }
+
+
+
+
+
+
+

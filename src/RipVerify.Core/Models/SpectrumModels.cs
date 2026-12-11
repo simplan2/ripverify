@@ -1,4 +1,4 @@
-﻿namespace RipVerify.Core.Models;
+namespace RipVerify.Core.Models;
 
 public enum SpectrumChannelMode
 {
@@ -11,7 +11,7 @@ public enum SpectrumPalette
 {
     Aurora,
     Mako,
-    Batlow,
+    Phoenix,
     Inferno
 }
 
@@ -23,7 +23,7 @@ public static class SpectrumPalettes
     [
         SpectrumPalette.Aurora,
         SpectrumPalette.Mako,
-        SpectrumPalette.Batlow,
+        SpectrumPalette.Phoenix,
         SpectrumPalette.Inferno
     ];
 
@@ -32,33 +32,56 @@ public static class SpectrumPalettes
         new(0.0, 7, 10, 24),
         new(1.0 / 6.0, 27, 40, 88),
         new(2.0 / 6.0, 52, 76, 140),
-        new(3.0 / 6.0, 78, 126, 150),
-        new(4.0 / 6.0, 126, 166, 143),
+        new(3.0 / 6.0, 88, 140, 158),
+        new(4.0 / 6.0, 110, 175, 140),
         new(5.0 / 6.0, 190, 203, 168),
         new(1.0, 240, 238, 222)
     ];
 
+   // private static readonly SpectrumPaletteStop[] AuroraStops =
+   //[
+   //    new(0.0, 7, 10, 24),
+   //     new(1.0 / 6.0, 27, 40, 88),
+   //     new(2.0 / 6.0, 52, 76, 140),
+   //     new(3.0 / 6.0, 80, 128, 152),
+   //     new(4.0 / 6.0, 126, 168, 144),
+   //     new(5.0 / 6.0, 190, 203, 168),
+   //     new(1.0, 240, 238, 222)
+   //];
+
     private static readonly SpectrumPaletteStop[] MakoStops =
     [
-        new(0.0, 8, 13, 28),
+        new(0.0, 8, 10, 26),
         new(1.0 / 6.0, 24, 59, 99),
-        new(2.0 / 6.0, 39, 107, 131),
+        new(2.0 / 6.0, 45, 100, 128), //new(2.0 / 6.0, 39, 107, 131)
         new(3.0 / 6.0, 41, 154, 145),
         new(4.0 / 6.0, 100, 190, 145),
         new(5.0 / 6.0, 181, 217, 154),
         new(1.0, 240, 232, 197)
     ];
 
-    private static readonly SpectrumPaletteStop[] BatlowStops =
-    [
-        new(0.0, 16, 27, 54),
-        new(1.0 / 6.0, 36, 70, 107),
-        new(2.0 / 6.0, 54, 122, 128),
-        new(3.0 / 6.0, 85, 166, 138),
-        new(4.0 / 6.0, 160, 189, 121),
-        new(5.0 / 6.0, 215, 198, 107),
-        new(1.0, 245, 230, 160)
-    ];
+
+    private static readonly SpectrumPaletteStop[] PhoenixStops =
+[
+    new(0.0, 6, 8, 20),              // Fondo con más profundidad
+    new(1.0 / 6.0, 12, 6, 86),       // Índigo profundo (sin cambios)
+    new(2.0 / 6.0, 110, 28, 114),    // Púrpura magenta (sin cambios)
+    new(3.0 / 6.0, 225, 35, 40),     // Rojo ligeramente suavizado
+    new(3.5 / 6.0, 228, 70, 52),     // Stop intermedio (opcional)
+    new(4.0 / 6.0, 217, 111, 65),    // Naranja tostado (sin cambios)
+    new(5.0 / 6.0, 232, 186, 96),    // Amarillo dorado (sin cambios)
+    new(1.0, 248, 236, 214)          // Blanco crema (sin cambios)
+];
+    //private static readonly SpectrumPaletteStop[] PhoenixStops =
+    //[
+    //    new(0.0, 6, 8, 20),
+    //    new(1.0 / 6.0, 12, 6, 86),
+    //    new(2.0 / 6.0, 110, 28, 114),
+    //    new(3.0 / 6.0, 225, 35, 40),
+    //    new(4.0 / 6.0, 217, 111, 65),
+    //    new(5.0 / 6.0, 232, 186, 96),
+    //    new(1.0, 248, 236, 214)
+    //];
 
     private static readonly SpectrumPaletteStop[] InfernoStops =
     [
@@ -75,7 +98,7 @@ public static class SpectrumPalettes
         => palette switch
         {
             SpectrumPalette.Mako => MakoStops,
-            SpectrumPalette.Batlow => BatlowStops,
+            SpectrumPalette.Phoenix => PhoenixStops,
             SpectrumPalette.Inferno => InfernoStops,
             _ => AuroraStops
         };

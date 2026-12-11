@@ -1,11 +1,11 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--  ==================== SURFACES ====================  -->
-    <SolidColorBrush x:Key="RvBgBrush" Color="#11111B" />
-    <SolidColorBrush x:Key="RvSurfaceBrush" Color="#171724" />
+    <SolidColorBrush x:Key="RvBgBrush" Color="#0f1019" />
+    <SolidColorBrush x:Key="RvSurfaceBrush" Color="#161723" />
     <SolidColorBrush x:Key="RvSurfaceAltBrush" Color="#1A1A2A" />
     <SolidColorBrush x:Key="RvSurfaceHoverBrush" Color="#202033" />
-    <SolidColorBrush x:Key="RvCardBrush" Color="#1E1E2E" />
+    <SolidColorBrush x:Key="RvCardBrush" Color="#1d1e2e" />
     <SolidColorBrush x:Key="RvCardHoverBrush" Color="#252538" />
     <SolidColorBrush x:Key="RvSelectionBrush" Color="#242438" />
     <SolidColorBrush x:Key="RvSelectionPressedBrush" Color="#2B2B40" />

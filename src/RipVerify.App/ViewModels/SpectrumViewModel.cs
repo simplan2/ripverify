@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -86,13 +86,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private double _spectrogramMaxFrequency;
     [ObservableProperty] private string _timeStartLabel = "0:00";
     [ObservableProperty] private string _timeEndLabel = string.Empty;
-    [ObservableProperty] private string _timeTick1Label = string.Empty;
-    [ObservableProperty] private string _timeTick2Label = string.Empty;
-    [ObservableProperty] private string _timeTick3Label = string.Empty;
-    [ObservableProperty] private string _timeTick4Label = string.Empty;
-    [ObservableProperty] private string _timeTick5Label = string.Empty;
-    [ObservableProperty] private string _timeTick6Label = string.Empty;
-    [ObservableProperty] private string _timeTick7Label = string.Empty;
+    [ObservableProperty] private double _spectrogramDurationSeconds;
     [ObservableProperty] private string _dbMaxLabel = "0 dB";
     [ObservableProperty] private string _dbMinLabel = "-100 dB";
     [ObservableProperty] private string _fftSizeLabel = "W";
@@ -108,17 +102,10 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _paletteToolTip = string.Empty;
     [ObservableProperty] private string _paletteAuroraText = string.Empty;
     [ObservableProperty] private string _paletteMakoText = string.Empty;
-    [ObservableProperty] private string _paletteBatlowText = string.Empty;
+    [ObservableProperty] private string _palettePhoenixText = string.Empty;
     [ObservableProperty] private string _paletteInfernoText = string.Empty;
     [ObservableProperty] private IBrush? _selectedPaletteBrush;
     [ObservableProperty] private IBrush? _levelLegendBrush;
-    [ObservableProperty] private string _legendDb0Text = "0 dB";
-    [ObservableProperty] private string _legendDb1Text = "-15 dB";
-    [ObservableProperty] private string _legendDb2Text = "-30 dB";
-    [ObservableProperty] private string _legendDb3Text = "-45 dB";
-    [ObservableProperty] private string _legendDb4Text = "-60 dB";
-    [ObservableProperty] private string _legendDb5Text = "-75 dB";
-    [ObservableProperty] private string _legendDb6Text = "-100 dB";
     [ObservableProperty] private bool _isStereoSource;
     [ObservableProperty] private string _exportNoticeText = string.Empty;
     [ObservableProperty] private bool _hasExportNotice;
@@ -142,7 +129,6 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         UpdateStrings();
         LevelLegendBrush = BuildPaletteGradient(SelectedPalette);
         SelectedPaletteBrush = BuildPaletteSwatchBrush(SelectedPalette);
-        UpdateLegendDbLabels();
         _localizationService.LanguageChanged += (_, _) => UpdateStrings();
     }
 
@@ -179,7 +165,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         PaletteToolTip = _localizationService.GetString("Spectrum_PaletteTooltip");
         PaletteAuroraText = GetPaletteDisplayName(SpectrumPalette.Aurora);
         PaletteMakoText = GetPaletteDisplayName(SpectrumPalette.Mako);
-        PaletteBatlowText = GetPaletteDisplayName(SpectrumPalette.Batlow);
+        PalettePhoenixText = GetPaletteDisplayName(SpectrumPalette.Phoenix);
         PaletteInfernoText = GetPaletteDisplayName(SpectrumPalette.Inferno);
         CodecLabel = _localizationService.GetString("Spectrum_Codec");
         SampleRateLabel = _localizationService.GetString("Spectrum_SampleRate");
@@ -244,7 +230,6 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(SelectedRangeDisplayText));
         DbMinLabel = FormatDb(value) + " dB";
-        UpdateLegendDbLabels();
         UpdateFftParamsText();
         if (_suppressOptionRecompute) return;
         if (HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
@@ -306,26 +291,11 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         return brush;
     }
 
-    private void UpdateLegendDbLabels()
-    {
-        var range = -SelectedMinDb;
-        var step = range / 6.0;
-        string Label(int index) => FormatDb(index == 0 ? 0.0 : index == 6 ? SelectedMinDb : -step * index) + " dB";
-
-        LegendDb0Text = Label(0);
-        LegendDb1Text = Label(1);
-        LegendDb2Text = Label(2);
-        LegendDb3Text = Label(3);
-        LegendDb4Text = Label(4);
-        LegendDb5Text = Label(5);
-        LegendDb6Text = Label(6);
-    }
-
     private string GetPaletteDisplayName(SpectrumPalette palette)
         => _localizationService.GetString(palette switch
         {
             SpectrumPalette.Mako => "Spectrum_PaletteMako",
-            SpectrumPalette.Batlow => "Spectrum_PaletteBatlow",
+            SpectrumPalette.Phoenix => "Spectrum_PalettePhoenix",
             SpectrumPalette.Inferno => "Spectrum_PaletteInferno",
             _ => "Spectrum_PaletteAurora"
         });
@@ -546,16 +516,10 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
             HasExportNotice = false;
             ExportNoticeText = string.Empty;
             IsExportNoticeError = false;
-            HasResult = false;
             HasFileLoaded = true;
             Progress = 0;
             IsIndeterminateProgress = false;
             StatusText = _localizationService.GetString("Spectrum_Analyzing");
-            FileNameText = Path.GetFileName(filePath);
-            FilePathText = filePath;
-            AnalysisParamsText = string.Empty;
-            SpectrogramImage = null;
-            IsStereoSource = false;
             DbMaxLabel = FormatDb(0.0) + " dB";
             DbMinLabel = FormatDb(SelectedMinDb) + " dB";
             UpdateFftParamsText();
@@ -719,7 +683,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     private string BuildParamsText(SpectrumAnalysisOptions options)
     {
         var ch = GetChannelShortLabel(options.Channel);
-        return string.Format(CultureInfo.InvariantCulture, "W:{0}  F:{1}  C:{2}  R:{3}  γ:{4}  P:{5}", options.FftSize, options.WindowFunction, ch, FormatDb(options.MinDb), FormatGamma(options.Gamma), GetPaletteDisplayName(options.Palette));
+        return string.Format(CultureInfo.InvariantCulture, "W:{0}  F:{1}  C:{2}  R:{3}  Y:{4}  P:{5}", options.FftSize, options.WindowFunction, ch, FormatDb(options.MinDb), FormatGamma(options.Gamma), GetPaletteDisplayName(options.Palette));
     }
 
     private void UpdateFftParamsText()
@@ -881,15 +845,9 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         {
             DurationText = FormatDuration(dur);
         }
+        SpectrogramDurationSeconds = Math.Max(0, dur.TotalSeconds);
         TimeStartLabel = "0:00";
-        TimeEndLabel = FormatDuration(dur);
-        TimeTick1Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 1.0 / 8.0));
-        TimeTick2Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 2.0 / 8.0));
-        TimeTick3Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 3.0 / 8.0));
-        TimeTick4Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 4.0 / 8.0));
-        TimeTick5Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 5.0 / 8.0));
-        TimeTick6Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 6.0 / 8.0));
-        TimeTick7Label = FormatDuration(TimeSpan.FromSeconds(dur.TotalSeconds * 7.0 / 8.0));
+        TimeEndLabel = dur > TimeSpan.Zero ? FormatDuration(dur) : string.Empty;
     }
 
     private static string FormatFreq(double hz)
@@ -955,3 +913,5 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         GC.SuppressFinalize(this);
     }
 }
+
+

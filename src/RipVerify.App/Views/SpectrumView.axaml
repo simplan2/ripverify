@@ -14,12 +14,12 @@
         RowDefinitions="Auto,*"
         RowSpacing="0">
 
-        <!--  Top: unified header, actions and metadata  -->        
+        <!--  Top: unified header, actions and metadata  -->
         <Grid
             Grid.Row="0"
             RowDefinitions="Auto,Auto"
             RowSpacing="0">
-          
+
             <!--  Header and actions  -->
             <Grid
                 Grid.Row="0"
@@ -35,9 +35,9 @@
                         FontSize="22"
                         FontWeight="SemiBold"
                         Foreground="{StaticResource RvTextPrimaryBrush}"
-                        Text="{Binding DropHintTitle}" />           
+                        Text="{Binding DropHintTitle}" />
                 </StackPanel>
-              
+
                 <!--  Configurations  -->
                 <StackPanel
                     Grid.Column="1"
@@ -168,11 +168,13 @@
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
+                      
                         <TextBlock
                             VerticalAlignment="Center"
                             FontSize="11"
                             Foreground="{StaticResource RvTextMutedBrush}"
                             Text="&#x00B7;" />
+                      
                         <Button
                             MinHeight="0"
                             Padding="8,2"
@@ -180,7 +182,7 @@
                             IsEnabled="{Binding HasResult}"
                             ToolTip.Tip="{Binding GammaToolTip}">
                             <TextBlock FontSize="11" Foreground="{StaticResource RvTextSecondaryBrush}">
-                                <Run Text="γ: " />
+                                <Run Text="Y: " />
                                 <Run Text="{Binding SelectedGammaDisplayText}" />
                                 <Run Text=" &#x25BE;" />
                             </TextBlock>
@@ -213,14 +215,14 @@
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
-                      <!-- Separator -->
+                        <!--  Separator  -->
                         <TextBlock
                             VerticalAlignment="Center"
                             FontSize="11"
                             Foreground="{StaticResource RvTextMutedBrush}"
                             Text="&#x00B7;" />
 
-                      <!-- Palette colors-->
+                        <!--  Palette colors  -->
                         <Button
                             MinHeight="0"
                             Padding="8,2"
@@ -228,18 +230,21 @@
                             Classes="ghost"
                             IsEnabled="{Binding HasResult}"
                             ToolTip.Tip="{Binding PaletteToolTip}">
-                          <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Rectangle
-                                Width="18"
-                                Height="10"
-                                Fill="{Binding SelectedPaletteBrush}"
-                                RadiusX="2"
-                                RadiusY="2"
-                                Stroke="{StaticResource RvBorderBrush}"
-                                StrokeThickness="1" />
-                            <TextBlock FontSize="11" Foreground="{StaticResource RvTextSecondaryBrush}" Text=" &#x25BE;"/>
-                          </StackPanel>
-                            
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Rectangle
+                                    Width="18"
+                                    Height="10"
+                                    Fill="{Binding SelectedPaletteBrush}"
+                                    RadiusX="2"
+                                    RadiusY="2"
+                                    Stroke="{StaticResource RvBorderBrush}"
+                                    StrokeThickness="1" />
+                                <TextBlock
+                                    FontSize="11"
+                                    Foreground="{StaticResource RvTextSecondaryBrush}"
+                                    Text=" &#x25BE;" />
+                            </StackPanel>
+
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                     <MenuItem
@@ -252,8 +257,8 @@
                                         Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).PaletteMakoText}" />
                                     <MenuItem
                                         Command="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).SetPaletteCommand}"
-                                        CommandParameter="Batlow"
-                                        Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).PaletteBatlowText}" />
+                                        CommandParameter="Phoenix"
+                                        Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).PalettePhoenixText}" />
                                     <MenuItem
                                         Command="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).SetPaletteCommand}"
                                         CommandParameter="Inferno"
@@ -321,11 +326,14 @@
                 </StackPanel>
             </Grid>
 
+           <!--<Border Height="1" Grid.Row="1" VerticalAlignment="Top"  Background="{StaticResource RvBorderBrush}" Opacity="0.7" />-->
             <!--  Information  -->
             <Border
                 Grid.Row="1"
                 Margin="0,16,0,0"
                 Padding="20,10"
+                BorderBrush="{StaticResource RvBorderBrush}"
+                BorderThickness="1"
                 Classes="card"
                 IsVisible="{Binding HasFileLoaded}">
 
@@ -334,90 +342,85 @@
                     Margin="0,0,0,0"
                     IsVisible="{Binding HasFileLoaded}"
                     Spacing="12">
-                    <!--<Border Height="1" Background="{StaticResource RvBorderBrush}" Opacity="0.7" />-->
-                    <Grid ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*" ColumnSpacing="16">
-                        <StackPanel Spacing="4">
-                            <TextBlock
+                    
+                  <Grid RowDefinitions="Auto, Auto" RowSpacing="4">
+                    
+                      <Grid Grid.Row="0" ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*" ColumnSpacing="16">
+                        <TextBlock Grid.Column="0"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding CodecLabel}" />
-                            <TextBlock
+                                Text="{Binding CodecLabel}" />                        
+                       <TextBlock Grid.Column="1"
+                                FontSize="11"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding SampleRateLabel}"
+                                TextTrimming="CharacterEllipsis" />                        
+                         <TextBlock Grid.Column="2"
+                                FontSize="11"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding BitDepthLabel}"
+                                TextTrimming="CharacterEllipsis" />                        
+                        <TextBlock Grid.Column="3"
+                                FontSize="11"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding BitrateLabel}" />                        
+                        <TextBlock Grid.Column="4"
+                                FontSize="11"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding ChannelsLabel}" />                        
+                        <TextBlock Grid.Column="5"
+                                FontSize="11"
+                                Foreground="{StaticResource RvTextMutedBrush}"
+                                Text="{Binding DurationLabel}" />
+                    </Grid>                    
+                   
+                    
+                    <Grid Grid.Row="1" ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*" ColumnSpacing="16">
+                         <TextBlock Grid.Column="0"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding CodecText}"
-                                TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <TextBlock
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding SampleRateLabel}"
-                                TextTrimming="CharacterEllipsis" />
-                            <TextBlock
+                                TextTrimming="CharacterEllipsis" />                      
+                        <TextBlock Grid.Column="1"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding SampleRateText}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="4">
-                            <TextBlock
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding BitDepthLabel}"
-                                TextTrimming="CharacterEllipsis" />
-                            <TextBlock
+                         <TextBlock Grid.Column="2"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding BitDepthText}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="3" Spacing="4">
-                            <TextBlock
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding BitrateLabel}" />
-                            <TextBlock
+                                Text="{Binding BitDepthText}" />                      
+                        <TextBlock Grid.Column="3"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding BitrateText}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="4" Spacing="4">
-                            <TextBlock
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding ChannelsLabel}" />
-                            <TextBlock
+                         <TextBlock Grid.Column="4"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding ChannelsText}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="5" Spacing="4">
-                            <TextBlock
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding DurationLabel}" />
-                            <TextBlock
+                        <TextBlock Grid.Column="5"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding DurationText}" />
-                        </StackPanel>
                     </Grid>
+                  </Grid>
+       
                 </StackPanel>
             </Border>
-
         </Grid>
-      
 
-        <!--  Spectrogram area  -->
+
+        <!--  Spectrogram area    Classes="queueWorkspace"  -->
         <Border
             Name="SpectrogramArea"
             Grid.Row="1"
-            Margin="0,18,0,0"
             Classes="queueWorkspace"
+            Margin="0,18,0,0"
             ClipToBounds="True"
             DragDrop.AllowDrop="True">
             <Grid>
@@ -498,18 +501,18 @@
                     <Grid
                         Grid.Row="0"
                         Grid.Column="1"
-                        Margin="0,0,0,12"
+                        Margin="0,0,0,10"
                         HorizontalAlignment="Center">
                         <TextBlock
                             VerticalAlignment="Top"
-                            FontSize="13"
+                            FontSize="13.4"
                             FontWeight="SemiBold"
                             Foreground="{StaticResource RvTextPrimaryBrush}"
                             Text="{Binding FileNameText}"
                             TextTrimming="CharacterEllipsis"
                             ToolTip.Tip="{Binding FilePathText}" />
                     </Grid>
-                  
+
                     <!--<TextBlock
                         Grid.Row="0"
                         Grid.Column="2"
@@ -564,118 +567,9 @@
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextSecondaryBrush}"
                                 Text="{Binding FreqBottomLabel}" />
-
-                            <TextBlock
-                                x:Name="FreqMarkerLabel0"
-                                Margin="0,0,4,0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False" />
-                            <TextBlock
-                                x:Name="FreqMarkerLabel1"
-                                Margin="0,0,4,0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False" />
-                            <TextBlock
-                                x:Name="FreqMarkerLabel2"
-                                Margin="0,0,4,0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False" />
-                            <TextBlock
-                                x:Name="FreqMarkerLabel3"
-                                Margin="0,0,4,0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False" />
-                            <TextBlock
-                                x:Name="FreqMarkerLabel4"
-                                Margin="0,0,4,0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False" />
-                            <TextBlock
-                                x:Name="FreqMarkerLabel5"
-                                Margin="0,0,4,0"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False" />
-
-                            <Rectangle
-                                x:Name="FreqMarkerTick0"
-                                Grid.Column="1"
-                                Width="6"
-                                Height="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False"
-                                Opacity="0.55" />
-                            <Rectangle
-                                x:Name="FreqMarkerTick1"
-                                Grid.Column="1"
-                                Width="6"
-                                Height="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False"
-                                Opacity="0.55" />
-                            <Rectangle
-                                x:Name="FreqMarkerTick2"
-                                Grid.Column="1"
-                                Width="6"
-                                Height="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False"
-                                Opacity="0.55" />
-                            <Rectangle
-                                x:Name="FreqMarkerTick3"
-                                Grid.Column="1"
-                                Width="6"
-                                Height="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False"
-                                Opacity="0.55" />
-                            <Rectangle
-                                x:Name="FreqMarkerTick4"
-                                Grid.Column="1"
-                                Width="6"
-                                Height="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False"
-                                Opacity="0.55" />
-                            <Rectangle
-                                x:Name="FreqMarkerTick5"
-                                Grid.Column="1"
-                                Width="6"
-                                Height="1"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Top"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                IsVisible="False"
-                                Opacity="0.55" />
                         </Grid>
                     </Grid>
+
 
                     <!--  spectrogram image  -->
                     <Border
@@ -685,8 +579,7 @@
                         Background="{StaticResource RvInputBrush}"
                         BorderBrush="{StaticResource RvBorderBrush}"
                         BorderThickness="1"
-                        ClipToBounds="True"
-                        CornerRadius="8">
+                        ClipToBounds="True">
                         <Grid>
                             <Image
                                 x:Name="SpectrogramImageControl"
@@ -701,7 +594,7 @@
                         Grid.Row="1"
                         Grid.Column="2"
                         Margin="10,0,0,0"
-                        ColumnDefinitions="16,48">
+                        ColumnDefinitions="16,44">
 
                         <Border
                             x:Name="LegendGradientBorder"
@@ -713,77 +606,22 @@
                             CornerRadius="4" />
 
                         <Grid
-                            x:Name="LegendLabelsGrid"
+                            x:Name="LegendLabelsHost"
                             Grid.Column="1"
                             Width="48"
-                            Margin="6,0,0,0"
-                            RowDefinitions="*,*,*,*,*,*">
-                            <TextBlock
-                                x:Name="LegendDb0"
-                                Grid.Row="0"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb0Text}" />
-                            <TextBlock
-                                x:Name="LegendDb1"
-                                Grid.Row="1"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb1Text}" />
-                            <TextBlock
-                                x:Name="LegendDb2"
-                                Grid.Row="2"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb2Text}" />
-                            <TextBlock
-                                x:Name="LegendDb3"
-                                Grid.Row="3"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb3Text}" />
-                            <TextBlock
-                                x:Name="LegendDb4"
-                                Grid.Row="4"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb4Text}" />
-                            <TextBlock
-                                x:Name="LegendDb5"
-                                Grid.Row="5"
-                                VerticalAlignment="Top"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb5Text}" />
-                            <TextBlock
-                                x:Name="LegendDb6"
-                                Grid.Row="5"
-                                VerticalAlignment="Bottom"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding LegendDb6Text}" />
-
-                        </Grid>
+                            Margin="6,0,0,0" />
                     </Grid>
 
                     <!--  time axis bottom  -->
                     <Grid
+                        x:Name="TimeAxisHost"
                         Grid.Row="2"
                         Grid.Column="1"
                         Margin="0,4,0,0"
                         RowDefinitions="Auto,Auto">
-                        <Grid
-                            Grid.Row="0"
-                            Height="6"
-                            Margin="0,0,0,4"
-                            ColumnDefinitions="*,*,*,*,*,*,*,*">
+                        <Grid x:Name="TimeTicksHost" Grid.Row="0" Height="6" Margin="0,0,0,4">
                             <Rectangle
-                                Grid.Column="0"
+                                x:Name="TimeTickStart"
                                 Width="1"
                                 Height="5"
                                 HorizontalAlignment="Left"
@@ -791,63 +629,7 @@
                                 Fill="{StaticResource RvTextSecondaryBrush}"
                                 Opacity="0.85" />
                             <Rectangle
-                                Grid.Column="0"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="1"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="2"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="3"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="4"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="5"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="6"
-                                Width="1"
-                                Height="5"
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Bottom"
-                                Fill="{StaticResource RvTextSecondaryBrush}"
-                                Opacity="0.85" />
-                            <Rectangle
-                                Grid.Column="7"
+                                x:Name="TimeTickEnd"
                                 Width="1"
                                 Height="5"
                                 HorizontalAlignment="Right"
@@ -855,99 +637,25 @@
                                 Fill="{StaticResource RvTextSecondaryBrush}"
                                 Opacity="0.85" />
                         </Grid>
-                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*,*,*">
+                        <Grid x:Name="TimeLabelsHost" Grid.Row="1">
                             <TextBlock
-                                Grid.Column="0"
+                                x:Name="TimeLabelStart"
                                 HorizontalAlignment="Left"
+                                VerticalAlignment="Top"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextSecondaryBrush}"
                                 Text="{Binding TimeStartLabel}" />
                             <TextBlock
-                                Grid.Column="0"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick1Label}" />
-                            <TextBlock
-                                Grid.Column="1"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick2Label}" />
-                            <TextBlock
-                                Grid.Column="2"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick3Label}" />
-                            <TextBlock
-                                Grid.Column="3"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick4Label}" />
-                            <TextBlock
-                                Grid.Column="4"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick5Label}" />
-                            <TextBlock
-                                Grid.Column="5"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick6Label}" />
-                            <TextBlock
-                                Grid.Column="6"
-                                Grid.ColumnSpan="2"
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="{Binding TimeTick7Label}" />
-                            <TextBlock
-                                Grid.Column="7"
+                                x:Name="TimeLabelEnd"
                                 HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextSecondaryBrush}"
                                 Text="{Binding TimeEndLabel}" />
                         </Grid>
                     </Grid>
-                </Grid>
 
-                <!--  Busy overlay  -->
-                <Border Background="#CC11111B" IsVisible="{Binding IsBusy}" CornerRadius="18">
-                    <StackPanel
-                        Width="360"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="12">
-                        <TextBlock
-                            HorizontalAlignment="Center"
-                            FontSize="13"
-                            FontWeight="Medium"
-                            Foreground="{StaticResource RvTextPrimaryBrush}"
-                            Text="{Binding StatusText}" />
-                        <ProgressBar
-                            Height="8"
-                            Background="{StaticResource RvBorderBrush}"
-                            Foreground="{StaticResource RvAccentBrush}"
-                            Maximum="1"
-                            Minimum="0"
-                            Value="{Binding Progress}" />
-                        <Button Margin="0,8"
-                            HorizontalAlignment="Center"
-                            Classes="ghost"
-                            Command="{Binding CancelCommand}"
-                            Content="{Binding CancelText}" />
-                    </StackPanel>
-                </Border>
+                </Grid>
 
                 <!--  Error overlay  -->
                 <Border
@@ -980,6 +688,32 @@
                         FontSize="12"
                         Foreground="{StaticResource RvTextPrimaryBrush}"
                         Text="{Binding ExportNoticeText}" />
+                </Border>
+
+                <!--  Busy overlay  -->
+                <Border
+                    Margin="24"
+                    Padding="14,10"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{StaticResource RvCardBrush}"
+                    BorderBrush="{StaticResource RvBorderStrongBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    IsVisible="{Binding IsBusy}">
+                    <StackPanel Width="320" Spacing="8">
+                        <TextBlock
+                            FontSize="12"
+                            Foreground="{StaticResource RvTextPrimaryBrush}"
+                            Text="{Binding StatusText}"
+                            TextAlignment="Center" />
+                        <ProgressBar
+                            Height="6"
+                            IsIndeterminate="{Binding IsIndeterminateProgress}"
+                            Maximum="1"
+                            Minimum="0"
+                            Value="{Binding Progress}" />
+                    </StackPanel>
                 </Border>
             </Grid>
         </Border>
