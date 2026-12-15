@@ -109,6 +109,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _openSettingsText = string.Empty;
 
+    [ObservableProperty]
+    private string _aboutText = string.Empty;
 
     [ObservableProperty]
     private string _cancelBatchText = string.Empty;
@@ -144,7 +146,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private string _openFolderToolTip = string.Empty;
 
     [ObservableProperty]
-    private string _settingsToolTip = string.Empty;
+    private string _optionsToolTip = string.Empty;
 
     [ObservableProperty]
     private string _startBatchToolTip = string.Empty;
@@ -332,18 +334,18 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         QueueHeaderItemText = _localizationService.GetString("MainQueueHeaderItem");
         QueueEmptyText = _localizationService.GetString("MainQueueEmpty");
         OpenSettingsText = _localizationService.GetString("MainOpenSettings");
+        AboutText = _localizationService.GetString("MainAbout");
         PreflightOpenSettingsText = _localizationService.GetString("MainOpenSettings");
-        CancelBatchText = _localizationService.GetString("Batch_Cancel");
-        UpdateBatchActionText();
+        CancelBatchText = _localizationService.GetString("MainCancelBatch");
+        StartBatchText = _localizationService.GetString("MainStartBatch");
         DetailsText = _localizationService.GetString("Batch_Details");
-        ClearQueueText = _localizationService.GetString("Batch_ClearAll");
-        ClearQueueToolTip = _localizationService.GetString("Tooltip_ClearQueue");
-        RemoveItemText = _localizationService.GetString("Batch_Remove");
-        RemoveItemToolTip = _localizationService.GetString("Tooltip_RemoveItem");
-        OpenFolderText = _localizationService.GetString("Main_AddItems");
-        BatchListAutomationName = _localizationService.GetString("Accessibility_BatchList");
+        ClearQueueText = _localizationService.GetString("MainClearQueue");
+        ClearQueueToolTip = _localizationService.GetString("MainClearQueue");
+        RemoveItemText = _localizationService.GetString("MainRemoveItem");
+        RemoveItemToolTip = _localizationService.GetString("MainRemoveItem");
+        OpenFolderText = _localizationService.GetString("MainOpenFolder");
         OpenFolderToolTip = _localizationService.GetString("Tooltip_OpenFolder");
-        SettingsToolTip = _localizationService.GetString("Tooltip_OpenSettings");
+        OptionsToolTip = _localizationService.GetString("MainOptionsToolTip");
         StartBatchToolTip = _localizationService.GetString("Tooltip_StartBatch");
         CancelBatchToolTip = _localizationService.GetString("Tooltip_CancelBatch");
         DetailsToolTip = _localizationService.GetString("Tooltip_Details");

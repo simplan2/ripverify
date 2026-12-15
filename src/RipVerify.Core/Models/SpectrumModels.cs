@@ -38,17 +38,6 @@ public static class SpectrumPalettes
         new(1.0, 240, 238, 222)
     ];
 
-   // private static readonly SpectrumPaletteStop[] AuroraStops =
-   //[
-   //    new(0.0, 7, 10, 24),
-   //     new(1.0 / 6.0, 27, 40, 88),
-   //     new(2.0 / 6.0, 52, 76, 140),
-   //     new(3.0 / 6.0, 80, 128, 152),
-   //     new(4.0 / 6.0, 126, 168, 144),
-   //     new(5.0 / 6.0, 190, 203, 168),
-   //     new(1.0, 240, 238, 222)
-   //];
-
     private static readonly SpectrumPaletteStop[] MakoStops =
     [
         new(0.0, 8, 10, 26),
@@ -60,28 +49,16 @@ public static class SpectrumPalettes
         new(1.0, 240, 232, 197)
     ];
 
-
     private static readonly SpectrumPaletteStop[] PhoenixStops =
-[
-    new(0.0, 6, 8, 20),              // Fondo con más profundidad
-    new(1.0 / 6.0, 12, 6, 86),       // Índigo profundo (sin cambios)
-    new(2.0 / 6.0, 110, 28, 114),    // Púrpura magenta (sin cambios)
-    new(3.0 / 6.0, 225, 35, 40),     // Rojo ligeramente suavizado
-    new(3.5 / 6.0, 228, 70, 52),     // Stop intermedio (opcional)
-    new(4.0 / 6.0, 217, 111, 65),    // Naranja tostado (sin cambios)
-    new(5.0 / 6.0, 232, 186, 96),    // Amarillo dorado (sin cambios)
-    new(1.0, 248, 236, 214)          // Blanco crema (sin cambios)
-];
-    //private static readonly SpectrumPaletteStop[] PhoenixStops =
-    //[
-    //    new(0.0, 6, 8, 20),
-    //    new(1.0 / 6.0, 12, 6, 86),
-    //    new(2.0 / 6.0, 110, 28, 114),
-    //    new(3.0 / 6.0, 225, 35, 40),
-    //    new(4.0 / 6.0, 217, 111, 65),
-    //    new(5.0 / 6.0, 232, 186, 96),
-    //    new(1.0, 248, 236, 214)
-    //];
+    [
+        new(0.0,       6,   6,  16),      // Negro azulado profundo (silencio)
+    new(1.0 / 6.0, 35,  15,  70),     // Índigo oscuro (dither tenue)
+    new(2.0 / 6.0, 110, 25,  85),     // Magenta oscuro (puente hacia el fuego)
+    new(3.0 / 6.0, 190, 45,  65),     // Rojo carmesí (calor)
+    new(4.0 / 6.0, 235, 100, 50),     // Naranja (fuego)
+    new(5.0 / 6.0, 248, 180, 90),     // Amarillo dorado (brasa)
+    new(1.0,       255, 245, 225)     // Blanco crema (llama)
+    ];
 
     private static readonly SpectrumPaletteStop[] InfernoStops =
     [
@@ -109,10 +86,10 @@ public sealed record SpectrumAnalysisOptions
     public int FftSize { get; init; } = 2048;
     public string WindowFunction { get; init; } = "Hann";
     public SpectrumChannelMode Channel { get; init; } = SpectrumChannelMode.Left;
-    public double MinDb { get; init; } = -100.0;
+    public double MinDb { get; init; } = -90.0;
     public double MaxDb { get; init; }
     public double Gamma { get; init; } = 1.0;
-    public SpectrumPalette Palette { get; init; } = SpectrumPalette.Mako;
+    public SpectrumPalette Palette { get; init; } = SpectrumPalette.Phoenix;
 
     public static readonly int[] SupportedFftSizes = [1024, 2048, 4096, 8192];
     public static readonly double[] SupportedMinDbValues = [-120.0, -100.0, -90.0, -80.0, -70.0, -60.0];
@@ -123,9 +100,9 @@ public sealed record SpectrumAnalysisOptions
         var fft = Array.IndexOf(SupportedFftSizes, FftSize) >= 0 ? FftSize : 2048;
         var window = string.Equals(WindowFunction, "Hann", StringComparison.OrdinalIgnoreCase) ? "Hann" : "Hann";
         var channel = availableChannels > 1 ? Channel : SpectrumChannelMode.Mix;
-        var minDb = Array.IndexOf(SupportedMinDbValues, MinDb) >= 0 ? MinDb : -100.0;
+        var minDb = Array.IndexOf(SupportedMinDbValues, MinDb) >= 0 ? MinDb : -90.0;
         var gamma = Array.IndexOf(SupportedGammaValues, Gamma) >= 0 ? Gamma : 1.0;
-        var palette = Array.IndexOf(SpectrumPalettes.Supported, Palette) >= 0 ? Palette : SpectrumPalette.Mako;
+        var palette = Array.IndexOf(SpectrumPalettes.Supported, Palette) >= 0 ? Palette : SpectrumPalette.Phoenix;
         return this with { FftSize = fft, WindowFunction = window, Channel = channel, MinDb = minDb, MaxDb = 0.0, Gamma = gamma, Palette = palette };
     }
 }
@@ -156,7 +133,7 @@ public sealed record SpectrogramData
     public int FftSize { get; init; }
     public string WindowFunction { get; init; } = string.Empty;
     public SpectrumChannelMode ChannelMode { get; init; } = SpectrumChannelMode.Mix;
-    public SpectrumPalette Palette { get; init; } = SpectrumPalette.Mako;
+    public SpectrumPalette Palette { get; init; } = SpectrumPalette.Phoenix;
 }
 
 public sealed record SpectrumAnalysisResult

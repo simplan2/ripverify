@@ -29,6 +29,9 @@ public partial class SettingsViewModel : ViewModelBase
     private string _cueToolsPathLabel = string.Empty;
 
     [ObservableProperty]
+    private string _cueToolsPathHint = string.Empty;
+
+    [ObservableProperty]
     private string _languageLabel = string.Empty;
 
     [ObservableProperty]
@@ -39,9 +42,6 @@ public partial class SettingsViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _saveText = string.Empty;
-
-    [ObservableProperty]
-    private string _resetText = string.Empty;
 
     [ObservableProperty]
     private string _backText = string.Empty;
@@ -92,11 +92,11 @@ public partial class SettingsViewModel : ViewModelBase
     {
         Title = _localizationService.GetString("SettingsTitle");
         CueToolsPathLabel = _localizationService.GetString("SettingsCueToolsPath");
+        CueToolsPathHint = _localizationService.GetString("SettingsCueToolsHint");
         LanguageLabel = _localizationService.GetString("SettingsLanguage");
         BrowseText = _localizationService.GetString("SettingsBrowse");
         CueToolsPathPlaceholder = _localizationService.GetString("SettingsCueToolsPlaceholder");
         SaveText = _localizationService.GetString("SettingsSave");
-        ResetText = _localizationService.GetString("SettingsReset");
         BackText = _localizationService.GetString("SettingsBack");
         EnglishText = _localizationService.GetString("CommonEnglish");
         SpanishText = _localizationService.GetString("CommonSpanish");
@@ -129,12 +129,6 @@ public partial class SettingsViewModel : ViewModelBase
         {
             CueToolsPath = path;
         }
-    }
-
-    [RelayCommand]
-    private void Reset()
-    {
-        Load();
     }
 
     [RelayCommand]

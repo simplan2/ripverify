@@ -110,10 +110,16 @@ public sealed class BatchCoordinator : IBatchCoordinator
             catch (ObjectDisposedException) { }
             catch (AggregateException ex) { Log.Warning(ex, "Batch cancel callbacks failed"); }
         }, CancellationToken.None);
-
-        var finished = await Task.WhenAny(runFinished.Task, Task.Delay(timeout ?? DefaultCancelTimeout)).ConfigureAwait(false);
-        var confirmed = finished == runFinished.Task && await runFinished.Task.ConfigureAwait(false);
-        return new BatchCommandResult(generation, true, confirmed, confirmed ? null : "Cancel confirmation timed out");
+            
+          try
+        {
+            var confirmed = await runFinished.Task.WaitAsync(timeout ?? DefaultCancelTimeout).ConfigureAwait(false);
+            return new BatchCommandResult(generation, true, confirmed, confirmed ? null : "Cancel confirmation timed out");
+        }
+        catch (TimeoutException)
+        {
+            return new BatchCommandResult(generation, true, false, "Cancel confirmation timed out");
+        }
     }
 
     public async Task<BatchCommandResult> CancelItemAsync(string key, TimeSpan? timeout = null)
@@ -152,9 +158,18 @@ public sealed class BatchCoordinator : IBatchCoordinator
             catch (AggregateException ex) { Log.Warning(ex, "Item cancel callbacks failed for {Key}", key); }
         }, CancellationToken.None);
 
-        var finished = await Task.WhenAny(confirmation.Task, Task.Delay(timeout ?? DefaultCancelTimeout)).ConfigureAwait(false);
-        var confirmed = finished == confirmation.Task && await confirmation.Task.ConfigureAwait(false);
-        return new BatchCommandResult(generation, true, confirmed, confirmed ? null : "Item cancel confirmation timed out");
+        try
+        {
+            var confirmed = await confirmation.Task
+                .WaitAsync(timeout ?? DefaultCancelTimeout)
+                .ConfigureAwait(false);
+
+            return new BatchCommandResult(generation, true, confirmed, confirmed ? null : "Item cancel confirmation timed out");
+        }
+        catch (TimeoutException)
+        {
+            return new BatchCommandResult(generation, true, false, "Item cancel confirmation timed out");
+        }
     }
 
     public async Task StopAsync()

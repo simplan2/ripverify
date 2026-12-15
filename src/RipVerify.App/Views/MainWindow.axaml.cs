@@ -15,6 +15,7 @@ namespace RipVerify.App.Views;
 
 public partial class MainWindow : Window
 {
+    //private const double SpectrumModeLabelCollapseWidth = 880;
     private static readonly string[] SpectrumAudioPatterns = { "*.flac", "*.wav", "*.ape", "*.wv", "*.mp3" };
     private static readonly string[] AllFilesPatterns = { "*.*" };
     private MainWindowViewModel? _subscribedViewModel;
@@ -24,11 +25,23 @@ public partial class MainWindow : Window
         InitializeComponent();
         AddHandler(DragDrop.DropEvent, DropHandler);
         AddHandler(DragDrop.DragOverEvent, DragOverHandler);
+        //SizeChanged += (_, _) => UpdateModeSpectrumLabelVisibility();
+        //UpdateModeSpectrumLabelVisibility();
 
         if (this.FindControl<Button>("AddItemsButton") is { } addItems)
         {
             addItems.Click += OpenFolder_Click;
         }
+        if (this.FindControl<MenuItem>("OpenSettingsMenuItem") is { } openSettings)
+        {
+            openSettings.Click += OpenSettings_Click;
+        }
+
+        if (this.FindControl<MenuItem>("OpenAboutMenuItem") is { } openAbout)
+        {
+            openAbout.Click += OpenAbout_Click;
+        }
+
 
         if (this.FindControl<Border>("EmptyDropPlaceholder") is { } empty)
         {
@@ -106,6 +119,14 @@ public partial class MainWindow : Window
         return false;
     }
 
+    //private void UpdateModeSpectrumLabelVisibility()
+    //{
+    //    if (this.FindControl<TextBlock>("ModeSpectrumLabelText") is { } label)
+    //    {
+    //        label.IsVisible = Bounds.Width >= SpectrumModeLabelCollapseWidth;
+    //    }
+    //}
+
     private void DragOverHandler(object? sender, DragEventArgs e)
     {
         if (DataContext is MainWindowViewModel vm && vm.IsVerificationMode && !IsDropInQueueArea(e.Source))
@@ -170,6 +191,11 @@ public partial class MainWindow : Window
     private async void OpenSettings_Click(object? sender, RoutedEventArgs e)
     {
         await OpenSettingsAsync();
+    }
+
+    private async void OpenAbout_Click(object? sender, RoutedEventArgs e)
+    {
+        await OpenAboutAsync();
     }
 
     private void BatchList_KeyDown(object? sender, KeyEventArgs e)
@@ -273,4 +299,19 @@ public partial class MainWindow : Window
             await mainViewModel.RefreshPreflightAsync();
         }
     }
+
+    private async Task OpenAboutAsync()
+    {
+        if (Application.Current is not global::RipVerify.App.App app || app.ServiceProvider is null)
+        {
+            return;
+        }
+
+        var viewModel = app.ServiceProvider.GetRequiredService<AboutViewModel>();
+        var window = new AboutView { DataContext = viewModel };
+        await window.ShowDialog(this);
+    }
 }
+
+
+

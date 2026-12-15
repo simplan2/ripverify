@@ -9,6 +9,9 @@
     d:DesignWidth="1100"
     x:DataType="vm:SpectrumViewModel"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <StreamGeometry x:Key="IconPlus">M12 5v14 M5 12h14</StreamGeometry>
+    </UserControl.Resources>
     <Grid
         Margin="28,20,28,24"
         RowDefinitions="Auto,*"
@@ -17,7 +20,7 @@
         <!--  Top: unified header, actions and metadata  -->
         <Grid
             Grid.Row="0"
-            RowDefinitions="Auto,Auto"
+            RowDefinitions="24,Auto"
             RowSpacing="0">
 
             <!--  Header and actions  -->
@@ -27,16 +30,14 @@
                 ColumnDefinitions="*,Auto"
                 ColumnSpacing="16">
                 <!--  Title  -->
-                <StackPanel
-                    Grid.Column="0"
+                <TextBlock
+                    x:Name="SpectrumHeaderTitleText"
                     VerticalAlignment="Center"
-                    Spacing="8">
-                    <TextBlock
-                        FontSize="22"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource RvTextPrimaryBrush}"
-                        Text="{Binding DropHintTitle}" />
-                </StackPanel>
+                    FontSize="22"
+                    FontWeight="SemiBold"
+                    Foreground="{StaticResource RvTextPrimaryBrush}"
+                    Text="{Binding DropHintTitle}"
+                    TextTrimming="CharacterEllipsis" />
 
                 <!--  Configurations  -->
                 <StackPanel
@@ -168,13 +169,13 @@
                                 </MenuFlyout>
                             </Button.Flyout>
                         </Button>
-                      
+
                         <TextBlock
                             VerticalAlignment="Center"
                             FontSize="11"
                             Foreground="{StaticResource RvTextMutedBrush}"
                             Text="&#x00B7;" />
-                      
+
                         <Button
                             MinHeight="0"
                             Padding="8,2"
@@ -221,6 +222,44 @@
                             FontSize="11"
                             Foreground="{StaticResource RvTextMutedBrush}"
                             Text="&#x00B7;" />
+                        <!--  Presets  -->
+                        <Button
+                            MinHeight="0"
+                            Padding="8,2"
+                            Classes="ghost"
+                            IsEnabled="{Binding HasResult}"
+                            ToolTip.Tip="{Binding ModeToolTip}">
+                            <TextBlock FontSize="11" Foreground="{StaticResource RvTextSecondaryBrush}">
+                                <Run Text="M: " />
+                                <Run Text="{Binding SelectedModeDisplayText}" />
+                                <Run Text=" &#x25BE;" />
+                            </TextBlock>
+                            <Button.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                    <MenuItem
+                                        Command="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).SetModeCommand}"
+                                        CommandParameter="Normal"
+                                        Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).ModeNormalText}" />
+                                    <MenuItem
+                                        Command="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).SetModeCommand}"
+                                        CommandParameter="Detailed"
+                                        Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).ModeDetailedText}" />
+                                    <MenuItem
+                                        Command="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).SetModeCommand}"
+                                        CommandParameter="Fast"
+                                        Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).ModeFastText}" />
+                                    <MenuItem
+                                        Command="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).SetModeCommand}"
+                                        CommandParameter="Custom"
+                                        Header="{Binding $parent[UserControl].((vm:SpectrumViewModel)DataContext).ModeCustomText}" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="11"
+                            Foreground="{StaticResource RvTextMutedBrush}"
+                            Text="&#x00B7;" />
 
                         <!--  Palette colors  -->
                         <Button
@@ -244,7 +283,6 @@
                                     Foreground="{StaticResource RvTextSecondaryBrush}"
                                     Text=" &#x25BE;" />
                             </StackPanel>
-
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                     <MenuItem
@@ -271,6 +309,7 @@
                             FontSize="11"
                             Foreground="{StaticResource RvTextMutedBrush}"
                             Text="&#x00B7;" />
+                        <!--  More actions button  -->
                         <Button
                             Width="34"
                             Height="20"
@@ -282,11 +321,20 @@
                             AutomationProperties.Name="{Binding MoreActionsText}"
                             Classes="ghost"
                             ToolTip.Tip="{Binding MoreActionsText}">
-                            <TextBlock
+                            <Path
+                                Width="7"
+                                Height="7"
+                                VerticalAlignment="Center"
+                                Data="{StaticResource IconPlus}"
+                                Stretch="Uniform"
+                                Stroke="{StaticResource RvTextSecondaryBrush}"
+                                StrokeLineCap="Round"
+                                StrokeThickness="1.8" />
+                            <!--<TextBlock
                                 FontSize="18"
                                 FontWeight="Bold"
                                 Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="&#x22EF;" />
+                                Text="&#x22EF;" />-->
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
                                     <MenuItem Name="OpenFileMenuItem" Header="{Binding OpenFileText}" />
@@ -302,31 +350,10 @@
                             </Button.Flyout>
                         </Button>
                     </StackPanel>
-                    <!--<Button AutomationProperties.Name="{Binding CancelText}" Height="32" MinHeight="0"
-                    Classes="ghost"
-                    Command="{Binding CancelCommand}"
-                    IsVisible="{Binding IsBusy}"
-                    ToolTip.Tip="{Binding CancelToolTip}">
-              <TextBlock Text="{Binding CancelText}" />
-            </Button>
-            <Button Width="32" Height="20" MinHeight="0" Padding="0" Margin="12,0,0,0"
-                    VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
-                    AutomationProperties.Name="{Binding MoreActionsText}"
-                    Classes="ghost"
-                    ToolTip.Tip="{Binding MoreActionsText}">
-              <TextBlock FontSize="18" FontWeight="Bold" Foreground="{StaticResource RvTextSecondaryBrush}" Text="&#x22EF;" />
-              <Button.Flyout>
-                <MenuFlyout Placement="BottomEdgeAlignedRight">
-                  <MenuItem Name="OpenFileMenuItem" Header="{Binding OpenFileText}" />
-                  <MenuItem Name="CopyImageMenuItem" Header="{Binding CopyImageText}" IsEnabled="{Binding HasResult}" />
-                  <MenuItem Name="SaveImageMenuItem" Header="{Binding SaveImageText}" IsEnabled="{Binding HasResult}" />
-                </MenuFlyout>
-              </Button.Flyout>
-            </Button>-->
+
                 </StackPanel>
             </Grid>
 
-           <!--<Border Height="1" Grid.Row="1" VerticalAlignment="Top"  Background="{StaticResource RvBorderBrush}" Opacity="0.7" />-->
             <!--  Information  -->
             <Border
                 Grid.Row="1"
@@ -342,74 +369,92 @@
                     Margin="0,0,0,0"
                     IsVisible="{Binding HasFileLoaded}"
                     Spacing="12">
-                    
-                  <Grid RowDefinitions="Auto, Auto" RowSpacing="4">
-                    
-                      <Grid Grid.Row="0" ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*" ColumnSpacing="16">
-                        <TextBlock Grid.Column="0"
+
+                    <Grid RowDefinitions="Auto, Auto" RowSpacing="4">
+
+                        <Grid
+                            Grid.Row="0"
+                            ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*"
+                            ColumnSpacing="16">
+                            <TextBlock
+                                Grid.Column="0"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding CodecLabel}" />                        
-                       <TextBlock Grid.Column="1"
+                                Text="{Binding CodecLabel}" />
+                            <TextBlock
+                                Grid.Column="1"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
                                 Text="{Binding SampleRateLabel}"
-                                TextTrimming="CharacterEllipsis" />                        
-                         <TextBlock Grid.Column="2"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Grid.Column="2"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
                                 Text="{Binding BitDepthLabel}"
-                                TextTrimming="CharacterEllipsis" />                        
-                        <TextBlock Grid.Column="3"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Grid.Column="3"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding BitrateLabel}" />                        
-                        <TextBlock Grid.Column="4"
+                                Text="{Binding BitrateLabel}" />
+                            <TextBlock
+                                Grid.Column="4"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                Text="{Binding ChannelsLabel}" />                        
-                        <TextBlock Grid.Column="5"
+                                Text="{Binding ChannelsLabel}" />
+                            <TextBlock
+                                Grid.Column="5"
                                 FontSize="11"
                                 Foreground="{StaticResource RvTextMutedBrush}"
                                 Text="{Binding DurationLabel}" />
-                    </Grid>                    
-                   
-                    
-                    <Grid Grid.Row="1" ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*" ColumnSpacing="16">
-                         <TextBlock Grid.Column="0"
+                        </Grid>
+
+
+                        <Grid
+                            Grid.Row="1"
+                            ColumnDefinitions="0.7*,1*,0.9*,0.8*,0.7*,0.5*"
+                            ColumnSpacing="16">
+                            <TextBlock
+                                Grid.Column="0"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding CodecText}"
-                                TextTrimming="CharacterEllipsis" />                      
-                        <TextBlock Grid.Column="1"
+                                TextTrimming="CharacterEllipsis" />
+                            <TextBlock
+                                Grid.Column="1"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding SampleRateText}" />
-                         <TextBlock Grid.Column="2"
+                            <TextBlock
+                                Grid.Column="2"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
-                                Text="{Binding BitDepthText}" />                      
-                        <TextBlock Grid.Column="3"
+                                Text="{Binding BitDepthText}" />
+                            <TextBlock
+                                Grid.Column="3"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding BitrateText}" />
-                         <TextBlock Grid.Column="4"
+                            <TextBlock
+                                Grid.Column="4"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding ChannelsText}" />
-                        <TextBlock Grid.Column="5"
+                            <TextBlock
+                                Grid.Column="5"
                                 FontSize="13"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource RvTextPrimaryBrush}"
                                 Text="{Binding DurationText}" />
+                        </Grid>
                     </Grid>
-                  </Grid>
-       
+
                 </StackPanel>
             </Border>
         </Grid>
@@ -419,8 +464,8 @@
         <Border
             Name="SpectrogramArea"
             Grid.Row="1"
-            Classes="queueWorkspace"
             Margin="0,18,0,0"
+            Classes="queueWorkspace"
             ClipToBounds="True"
             DragDrop.AllowDrop="True">
             <Grid>
@@ -619,7 +664,11 @@
                         Grid.Column="1"
                         Margin="0,4,0,0"
                         RowDefinitions="Auto,Auto">
-                        <Grid x:Name="TimeTicksHost" Grid.Row="0" Height="6" Margin="0,0,0,4">
+                        <Grid
+                            x:Name="TimeTicksHost"
+                            Grid.Row="0"
+                            Height="6"
+                            Margin="0,0,0,4">
                             <Rectangle
                                 x:Name="TimeTickStart"
                                 Width="1"
@@ -662,10 +711,9 @@
                     Margin="24"
                     Padding="16"
                     VerticalAlignment="Top"
-                    Background="{StaticResource RvCardBrush}"
-                    BorderBrush="{StaticResource RvDangerBrush}"
-                    BorderThickness="1"
-                    CornerRadius="10"
+                    Background="{StaticResource RvDangerSurfaceBrush}"
+                    BorderThickness="0"
+                    CornerRadius="0"
                     IsVisible="{Binding HasError}">
                     <TextBlock
                         Foreground="{StaticResource RvDangerBrush}"

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -31,6 +31,8 @@ public partial class SpectrumView : UserControl
     private bool _freqLabelsUpdatePending;
     private string _lastFreqState = string.Empty;
 
+    private const double SpectrumHeaderTitleCollapseWidth = 870;
+
     public SpectrumView()
     {
         InitializeComponent();
@@ -38,6 +40,8 @@ public partial class SpectrumView : UserControl
         AddHandler(DragDrop.DropEvent, DropHandler);
         AddHandler(DragDrop.DragOverEvent, DragOverHandler);
         AddHandler(KeyDownEvent, OnSpectrumKeyDown, RoutingStrategies.Tunnel);
+        SizeChanged += (_, _) => UpdateHeaderTitleVisibility();
+        UpdateHeaderTitleVisibility();
 
         if (this.FindControl<MenuItem>("OpenFileMenuItem") is { } openMenu)
         {
@@ -165,6 +169,14 @@ public partial class SpectrumView : UserControl
         }
 
         return false;
+    }
+
+    private void UpdateHeaderTitleVisibility()
+    {
+        if (this.FindControl<TextBlock>("SpectrumHeaderTitleText") is { } title)
+        {
+            title.IsVisible = Bounds.Width >= SpectrumHeaderTitleCollapseWidth;
+        }
     }
 
     private void DragOverHandler(object? sender, DragEventArgs e)
@@ -452,10 +464,15 @@ public partial class SpectrumView : UserControl
             VerticalAlignment = VerticalAlignment.Center
         };
         imageGrid.Children.Add(image);
+        imageGrid.Children.Add(new Border
+        {
+            BorderBrush = new SolidColorBrush(Color.Parse("#4D6C7086")),
+            BorderThickness = new Thickness(1),
+            IsHitTestVisible = false
+        });
         Grid.SetRow(imageGrid, 1);
         Grid.SetColumn(imageGrid, 1);
         grid.Children.Add(imageGrid);
-
         var legend = BuildExportLevelLegend(vm, textSecondary, borderH);
         Grid.SetRow(legend, 1);
         Grid.SetColumn(legend, 2);
@@ -657,7 +674,12 @@ public partial class SpectrumView : UserControl
                 return;
             }
 
-            await clipboard.SetBitmapAsync(rtb);
+            var data = new DataTransfer();
+            var item = new DataTransferItem();
+            item.Set(DataFormat.Bitmap, rtb);
+            data.Add(item);
+            await clipboard.SetDataAsync(data);
+            await clipboard.FlushAsync();
             vm.SetExportNotice(vm.ImageCopiedText, isError: false);
         }
         catch
@@ -705,7 +727,7 @@ public partial class SpectrumView : UserControl
             if (string.IsNullOrEmpty(path)) return;
 
             await using var stream = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.None);
-            rtb.Save(stream);
+            rtb.Save(stream, PngBitmapEncoderOptions.Default);
             vm.SetExportNotice(vm.ImageSavedText, isError: false);
         }
         catch
@@ -748,6 +770,11 @@ public partial class SpectrumView : UserControl
         {
             e.Handled = true;
             _ = vm.CyclePaletteCommand.ExecuteAsync(null);
+        }
+        else if (e.Key == Key.M)
+        {
+            e.Handled = true;
+            _ = vm.CycleModeCommand.ExecuteAsync(null);
         }
     }
 

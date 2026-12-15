@@ -88,7 +88,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _timeEndLabel = string.Empty;
     [ObservableProperty] private double _spectrogramDurationSeconds;
     [ObservableProperty] private string _dbMaxLabel = "0 dB";
-    [ObservableProperty] private string _dbMinLabel = "-100 dB";
+    [ObservableProperty] private string _dbMinLabel = "-90 dB";
     [ObservableProperty] private string _fftSizeLabel = "W";
     [ObservableProperty] private string _channelLabel = "Canal";
     [ObservableProperty] private string _channelMixText = "Mix";
@@ -96,9 +96,9 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _channelRightText = "R";
     [ObservableProperty] private int _selectedFftSize = 2048;
     [ObservableProperty] private SpectrumChannelMode _selectedChannelMode = SpectrumChannelMode.Left;
-    [ObservableProperty] private double _selectedMinDb = -100.0;
+    [ObservableProperty] private double _selectedMinDb = -90.0;
     [ObservableProperty] private double _selectedGamma = 1.0;
-    [ObservableProperty] private SpectrumPalette _selectedPalette = SpectrumPalette.Mako;
+    [ObservableProperty] private SpectrumPalette _selectedPalette = SpectrumPalette.Phoenix;
     [ObservableProperty] private string _paletteToolTip = string.Empty;
     [ObservableProperty] private string _paletteAuroraText = string.Empty;
     [ObservableProperty] private string _paletteMakoText = string.Empty;
@@ -115,6 +115,16 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     [ObservableProperty] private string _imageSavedText = string.Empty;
     [ObservableProperty] private string _saveImageFailedText = string.Empty;
 
+    private enum SpectrumViewModePreset { Normal, Detailed, Fast, Custom }
+    private SpectrumViewModePreset _selectedModePreset = SpectrumViewModePreset.Custom;
+    private bool _suppressModeTracking;
+    [ObservableProperty] private string _selectedModeDisplayText = "Personalizado";
+    [ObservableProperty] private string _modeToolTip = string.Empty;
+    [ObservableProperty] private string _modeNormalText = "Normal";
+    [ObservableProperty] private string _modeDetailedText = "Detallado";
+    [ObservableProperty] private string _modeFastText = "Rápido";
+    [ObservableProperty] private string _modeCustomText = "Personalizado";
+
     public IReadOnlyList<int> AvailableFftSizes { get; } = SpectrumAnalysisOptions.SupportedFftSizes;
     public IReadOnlyList<double> AvailableMinDbValues { get; } = SpectrumAnalysisOptions.SupportedMinDbValues;
     public IReadOnlyList<double> AvailableGammaValues { get; } = SpectrumAnalysisOptions.SupportedGammaValues;
@@ -129,6 +139,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         UpdateStrings();
         LevelLegendBrush = BuildPaletteGradient(SelectedPalette);
         SelectedPaletteBrush = BuildPaletteSwatchBrush(SelectedPalette);
+        SyncModePresetFromCurrentValues();
         _localizationService.LanguageChanged += (_, _) => UpdateStrings();
     }
 
@@ -190,9 +201,15 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         CopyImageFailedText = _localizationService.GetString("Spectrum_CopyImageFailed");
         ImageSavedText = _localizationService.GetString("Spectrum_ImageSaved");
         SaveImageFailedText = _localizationService.GetString("Spectrum_SaveImageFailed");
+        ModeNormalText = _localizationService.GetString("Spectrum_ModeNormal");
+        ModeDetailedText = _localizationService.GetString("Spectrum_ModeDetailed");
+        ModeFastText = _localizationService.GetString("Spectrum_ModeFast");
+        ModeCustomText = _localizationService.GetString("Spectrum_ModeCustom");
+        ModeToolTip = _localizationService.GetString("Spectrum_ModeTooltip");
         OnPropertyChanged(nameof(SelectedChannelDisplayText));
         OnPropertyChanged(nameof(SelectedRangeDisplayText));
         OnPropertyChanged(nameof(SelectedGammaDisplayText));
+        UpdateModeDisplayText();
         UpdateFftParamsText();
         if (IsBusy)
         {
@@ -231,6 +248,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(SelectedRangeDisplayText));
         DbMinLabel = FormatDb(value) + " dB";
         UpdateFftParamsText();
+        if (!_suppressModeTracking) SyncModePresetFromCurrentValues();
         if (_suppressOptionRecompute) return;
         if (HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
         {
@@ -242,6 +260,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     {
         OnPropertyChanged(nameof(SelectedGammaDisplayText));
         UpdateFftParamsText();
+        if (!_suppressModeTracking) SyncModePresetFromCurrentValues();
         if (_suppressOptionRecompute) return;
         if (HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
         {
@@ -275,6 +294,70 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
             brush.GradientStops.Add(new GradientStop(Color.FromRgb(stop.R, stop.G, stop.B), 1.0 - stop.Offset));
         }
         return brush;
+    }
+
+    private void UpdateModeDisplayText() => SelectedModeDisplayText = GetModeDisplayName(_selectedModePreset);
+
+    private string GetModeDisplayName(SpectrumViewModePreset preset) => preset switch
+    {
+        SpectrumViewModePreset.Normal => ModeNormalText,
+        SpectrumViewModePreset.Detailed => ModeDetailedText,
+        SpectrumViewModePreset.Fast => ModeFastText,
+        _ => ModeCustomText
+    };
+
+    private static (double MinDb, double Gamma) GetModePresetValues(SpectrumViewModePreset preset) => preset switch
+    {
+        SpectrumViewModePreset.Normal => (-90.0, 1.0),
+        SpectrumViewModePreset.Detailed => (-120.0, 1.5),
+        SpectrumViewModePreset.Fast => (-80.0, 1.0),
+        _ => (-100.0, 1.0)
+    };
+
+    private static bool TryParseModePreset(object? value, out SpectrumViewModePreset preset)
+    {
+        if (value is SpectrumViewModePreset p) { preset = p; return true; }
+        return Enum.TryParse(value?.ToString(), ignoreCase: true, out preset);
+    }
+
+    private void SyncModePresetFromCurrentValues()
+    {
+        if (MatchesModePreset(SpectrumViewModePreset.Normal, SelectedMinDb, SelectedGamma)) _selectedModePreset = SpectrumViewModePreset.Normal;
+        else if (MatchesModePreset(SpectrumViewModePreset.Detailed, SelectedMinDb, SelectedGamma)) _selectedModePreset = SpectrumViewModePreset.Detailed;
+        else if (MatchesModePreset(SpectrumViewModePreset.Fast, SelectedMinDb, SelectedGamma)) _selectedModePreset = SpectrumViewModePreset.Fast;
+        else _selectedModePreset = SpectrumViewModePreset.Custom;
+        UpdateModeDisplayText();
+    }
+
+    private static bool MatchesModePreset(SpectrumViewModePreset preset, double minDb, double gamma)
+    {
+        var (pMinDb, pGamma) = GetModePresetValues(preset);
+        return Math.Abs(minDb - pMinDb) < 0.001 && Math.Abs(gamma - pGamma) < 0.001;
+    }
+
+    private void ApplyModePreset(SpectrumViewModePreset preset)
+    {
+        var (minDb, gamma) = GetModePresetValues(preset);
+        var minChanged = Math.Abs(SelectedMinDb - minDb) > 0.001;
+        var gammaChanged = Math.Abs(SelectedGamma - gamma) > 0.001;
+        _suppressModeTracking = true;
+        _suppressOptionRecompute = true;
+        try
+        {
+            if (minChanged) SelectedMinDb = minDb;
+            if (gammaChanged) SelectedGamma = gamma;
+            _selectedModePreset = preset;
+            UpdateModeDisplayText();
+        }
+        finally
+        {
+            _suppressOptionRecompute = false;
+            _suppressModeTracking = false;
+        }
+        if ((minChanged || gammaChanged) && HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
+        {
+            _ = RecomputeAsync();
+        }
     }
 
     private static LinearGradientBrush BuildPaletteSwatchBrush(SpectrumPalette palette)
@@ -314,10 +397,12 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         SetMinDbCommand.NotifyCanExecuteChanged();
         SetGammaCommand.NotifyCanExecuteChanged();
         SetPaletteCommand.NotifyCanExecuteChanged();
+        SetModeCommand.NotifyCanExecuteChanged();
         CycleFftSizeCommand.NotifyCanExecuteChanged();
         CycleChannelCommand.NotifyCanExecuteChanged();
         CycleMinDbCommand.NotifyCanExecuteChanged();
         CycleGammaCommand.NotifyCanExecuteChanged();
+        CycleModeCommand.NotifyCanExecuteChanged();
         CyclePaletteCommand.NotifyCanExecuteChanged();
     }
 
@@ -452,6 +537,29 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         var values = SpectrumAnalysisOptions.SupportedGammaValues;
         var idx = Array.IndexOf(values, SelectedGamma);
         SelectedGamma = values[(idx + 1 + values.Length) % values.Length];
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecompute))]
+    private Task SetModeAsync(object? mode)
+    {
+        if (!TryParseModePreset(mode, out var preset)) return Task.CompletedTask;
+        if (preset == SpectrumViewModePreset.Custom) { _selectedModePreset = SpectrumViewModePreset.Custom; UpdateModeDisplayText(); return Task.CompletedTask; }
+        ApplyModePreset(preset);
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRecompute))]
+    private Task CycleModeAsync()
+    {
+        var next = _selectedModePreset switch
+        {
+            SpectrumViewModePreset.Normal => SpectrumViewModePreset.Detailed,
+            SpectrumViewModePreset.Detailed => SpectrumViewModePreset.Fast,
+            SpectrumViewModePreset.Fast => SpectrumViewModePreset.Normal,
+            _ => SpectrumViewModePreset.Normal
+        };
+        ApplyModePreset(next);
         return Task.CompletedTask;
     }
 
@@ -630,8 +738,13 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
                 SetChannelCommand.NotifyCanExecuteChanged();
                 SetMinDbCommand.NotifyCanExecuteChanged();
                 SetGammaCommand.NotifyCanExecuteChanged();
+                SetModeCommand.NotifyCanExecuteChanged();
                 CycleFftSizeCommand.NotifyCanExecuteChanged();
                 CycleChannelCommand.NotifyCanExecuteChanged();
+                CycleMinDbCommand.NotifyCanExecuteChanged();
+                CycleGammaCommand.NotifyCanExecuteChanged();
+                CycleModeCommand.NotifyCanExecuteChanged();
+                CyclePaletteCommand.NotifyCanExecuteChanged();
             });
         }
         catch (OperationCanceledException)
@@ -913,5 +1026,11 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
         GC.SuppressFinalize(this);
     }
 }
+
+
+
+
+
+
 
 

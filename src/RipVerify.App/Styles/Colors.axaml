@@ -5,12 +5,13 @@
     <SolidColorBrush x:Key="RvSurfaceBrush" Color="#161723" />
     <SolidColorBrush x:Key="RvSurfaceAltBrush" Color="#1A1A2A" />
     <SolidColorBrush x:Key="RvSurfaceHoverBrush" Color="#202033" />
-    <SolidColorBrush x:Key="RvCardBrush" Color="#1d1e2e" />
+    <SolidColorBrush x:Key="RvCardBrush" Color="#1D1E2E" />
     <SolidColorBrush x:Key="RvCardHoverBrush" Color="#252538" />
     <SolidColorBrush x:Key="RvSelectionBrush" Color="#242438" />
     <SolidColorBrush x:Key="RvSelectionPressedBrush" Color="#2B2B40" />
     <SolidColorBrush x:Key="RvInputBrush" Color="#11111B" />
     <SolidColorBrush x:Key="RvInputHoverBrush" Color="#151522" />
+    <SolidColorBrush x:Key="RvBgMenuBrush" Color="#151622" />
 
     <!--  ==================== BORDERS ====================  -->
     <SolidColorBrush x:Key="RvBorderBrush" Color="#313244" />

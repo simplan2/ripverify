@@ -53,6 +53,7 @@ public partial class App : Application
         services.AddSingleton<SpectrumViewModel>();
         services.AddSingleton<MainWindowViewModel>();
         services.AddTransient<SettingsViewModel>();
+        services.AddTransient<AboutViewModel>();
         services.AddSingleton<FirstRunWizardViewModel>();
         ServiceProvider = services.BuildServiceProvider();
 

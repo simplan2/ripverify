@@ -8,15 +8,28 @@
     xmlns:views="using:RipVerify.App.Views"
     xmlns:vm="using:RipVerify.App.ViewModels"
     Title="{Binding Title}"
-    Width="1100"
+    Width="1080"
     Height="720"
-    MinWidth="820"
+    MinWidth="800"
     MinHeight="600"
     d:DesignHeight="720"
-    d:DesignWidth="1100"
+    d:DesignWidth="1080"
     x:DataType="vm:MainWindowViewModel"
     Background="{StaticResource RvBgBrush}"
+    WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
+
+    <Window.Resources>
+        <!--  Escudo con check para Verificación de Audio (RipVerify)  -->
+        <StreamGeometry x:Key="IconAudioVerify">M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4</StreamGeometry>
+        <!--  Barras de frecuencia para Analizador de Espectro  -->
+        <StreamGeometry x:Key="IconSpectrum">M3 18v-5 M7.5 18V9 M12 18V5 M16.5 18v-7 M21 18v-3</StreamGeometry>
+        <!--  Setting  -->
+        <StreamGeometry x:Key="IconSettings">M12 15.5A3.5 3.5 0 1 0 12 8.5A3.5 3.5 0 1 0 12 15.5ZM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z</StreamGeometry>
+        <!--  About  -->
+        <StreamGeometry x:Key="IconInfo">M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16v-4M12 8h.01</StreamGeometry>
+    </Window.Resources>
+
     <Grid RowDefinitions="Auto,*">
         <!--  Header  -->
         <Border
@@ -80,6 +93,7 @@
                         BoxShadow="inset 0 1 3 0 #30000000"
                         CornerRadius="12">
                         <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="2">
+                            <!--  Botón Verificación de Audio  -->
                             <Button
                                 Grid.Column="0"
                                 Height="30"
@@ -88,32 +102,14 @@
                                 Classes.active="{Binding IsVerificationMode}"
                                 Command="{Binding SetVerificationModeCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="7">
-                                    <Viewbox
-                                        Width="14"
-                                        Height="14"
-                                        VerticalAlignment="Center">
-                                        <Canvas Width="24" Height="24">
-                                            <Path
-                                                Data="M12,2.8 L19.2,5.8 V11.6 C19.2,16.8 16.1,20.4 12,22 C7.9,20.4 4.8,16.8 4.8,11.6 V5.8 Z"
-                                                Fill="Transparent"
-                                                Stroke="{Binding $parent[Button].Foreground}"
-                                                StrokeJoin="Round"
-                                                StrokeThickness="2" />
-                                            <Path
-                                                Data="M8.6,12.2 L11,14.6 L15.6,9.8"
-                                                Fill="Transparent"
-                                                Stroke="{Binding $parent[Button].Foreground}"
-                                                StrokeJoin="Round"
-                                                StrokeLineCap="Round"
-                                                StrokeThickness="2" />
-                                        </Canvas>
-                                    </Viewbox>
+                                    <Path Classes="SegmentIcon" Data="{StaticResource IconAudioVerify}" />
                                     <TextBlock
                                         FontSize="12"
                                         FontWeight="SemiBold"
                                         Text="{Binding ModeVerificationText}" />
                                 </StackPanel>
                             </Button>
+                            <!--  Botón Analizador de Espectro  -->
                             <Button
                                 Grid.Column="1"
                                 Height="30"
@@ -122,23 +118,10 @@
                                 Classes.active="{Binding IsSpectrumMode}"
                                 Command="{Binding SetSpectrumModeCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="7">
-                                    <Viewbox
-                                        Width="14"
-                                        Height="14"
-                                        VerticalAlignment="Center">
-                                        <Canvas Width="24" Height="24">
-                                            <Path
-                                                Data="M3,12 C5,7 7,7 9,12 C11,17 13,17 15,12 C17,7 19,7 21,12"
-                                                Fill="Transparent"
-                                                Stroke="{Binding $parent[Button].Foreground}"
-                                                StrokeJoin="Round"
-                                                StrokeLineCap="Round"
-                                                StrokeThickness="2" />
-                                        </Canvas>
-
-                                    </Viewbox>
+                                    <Path Classes="SegmentIcon" Data="{StaticResource IconSpectrum}" />
 
                                     <TextBlock
+                                        x:Name="ModeSpectrumLabelText"
                                         FontSize="12"
                                         FontWeight="SemiBold"
                                         Text="{Binding ModeSpectrumText}" />
@@ -146,17 +129,33 @@
                             </Button>
                         </Grid>
                     </Border>
-                    <!--  Button Settings  -->
+                    <!--  Options menu  -->
                     <Button
                         Width="38"
                         Height="38"
                         Padding="0"
-                        AutomationProperties.Name="{Binding OpenSettingsText}"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        AutomationProperties.Name="{Binding OptionsToolTip}"
                         Classes="nav"
-                        Click="OpenSettings_Click"
-                        Content="&#x2699;"
-                        FontSize="17"
-                        ToolTip.Tip="{Binding SettingsToolTip}" />
+                        Content="&#x2630;"
+                        FontSize="18"
+                        ToolTip.Tip="{Binding OptionsToolTip}">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Name="OpenSettingsMenuItem" Header="{Binding OpenSettingsText}">
+                                    <MenuItem.Icon>
+                                        <Path Classes="MenuIcon" Data="{StaticResource IconSettings}" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Name="OpenAboutMenuItem" Header="{Binding AboutText}">
+                                    <MenuItem.Icon>
+                                        <Path Classes="MenuIcon" Data="{StaticResource IconInfo}" />
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -269,7 +268,7 @@
                                                 Fill="{StaticResource RvTextMutedBrush}"
                                                 Stroke="Transparent"
                                                 StrokeThickness="0" />
-                                        </Viewbox>                                   
+                                        </Viewbox>
                                     </Border>
                                     <TextBlock
                                         HorizontalAlignment="Center"
@@ -295,8 +294,8 @@
                                         Text="{Binding QueueEmptyText}"
                                         TextAlignment="Center"
                                         TextWrapping="Wrap" />
-                                     </StackPanel>
-                                 </Border>
+                                </StackPanel>
+                            </Border>
 
                             <ListBox
                                 Name="BatchList"
@@ -307,13 +306,13 @@
                                 IsVisible="{Binding HasItems}"
                                 ItemsSource="{Binding Items}"
                                 KeyDown="BatchList_KeyDown"
-                                 SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
-                                 <ListBox.ItemsPanel>
-                                     <ItemsPanelTemplate>
-                                         <VirtualizingStackPanel CacheLength="2" />
-                                     </ItemsPanelTemplate>
-                                 </ListBox.ItemsPanel>
-                                 <ListBox.ItemTemplate>
+                                SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel CacheLength="2" />
+                                    </ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BatchItemViewModel">
                                         <Border Classes="queueRow">
                                             <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
@@ -361,25 +360,25 @@
                                                                             VerticalAlignment="Center"
                                                                             Fill="{Binding AccurateRipBrush}" />
                                                                     </StackPanel>
-                                                                     <StackPanel Orientation="Horizontal" Spacing="5">
-                                                                         <TextBlock
-                                                                             FontSize="11"
-                                                                             Foreground="{StaticResource RvTextSecondaryBrush}"
-                                                                             Text="CTDB" />
-                                                                         <Ellipse
-                                                                             Width="8"
-                                                                             Height="8"
-                                                                             VerticalAlignment="Center"
-                                                                             Fill="{Binding CtdbBrush}" />
-                                                                     </StackPanel>
-                                                                     <TextBlock
-                                                                         FontSize="11"
-                                                                         FontWeight="SemiBold"
-                                                                         Foreground="{Binding ResultBrush}"
-                                                                         Text="{Binding ResultSummaryText}"
-                                                                         TextTrimming="CharacterEllipsis" />
-                                                                 </StackPanel>
-                                                             </Border>
+                                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                                        <TextBlock
+                                                                            FontSize="11"
+                                                                            Foreground="{StaticResource RvTextSecondaryBrush}"
+                                                                            Text="CTDB" />
+                                                                        <Ellipse
+                                                                            Width="8"
+                                                                            Height="8"
+                                                                            VerticalAlignment="Center"
+                                                                            Fill="{Binding CtdbBrush}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock
+                                                                        FontSize="11"
+                                                                        FontWeight="SemiBold"
+                                                                        Foreground="{Binding ResultBrush}"
+                                                                        Text="{Binding ResultSummaryText}"
+                                                                        TextTrimming="CharacterEllipsis" />
+                                                                </StackPanel>
+                                                            </Border>
                                                             <TextBlock
                                                                 VerticalAlignment="Center"
                                                                 FontSize="12"
@@ -451,15 +450,18 @@
                             IsVisible="{Binding ShowBatchProgress}"
                             Maximum="{Binding BatchTotal}"
                             Value="{Binding BatchProcessed}" />
+                        <!--
+                            Mensajes de
+                            Advertencias
+                        -->
 
                         <Border
                             Grid.Row="3"
-                            Margin="20,8,20,0"
-                            Padding="12,8"
+                            Margin="1,8,1,0"
+                            Padding="12,10"
                             Background="{StaticResource RvWarningSurfaceBrush}"
-                            BorderBrush="{StaticResource RvWarningBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8"
+                            BorderThickness="0"
+                            CornerRadius="0"
                             IsVisible="{Binding HasPreflightMessage}">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock
@@ -510,6 +512,7 @@
                                     ToolTip.Tip="{Binding CancelBatchToolTip}" />
                                 <Button
                                     Grid.Column="4"
+                                    MinWidth="160"
                                     AutomationProperties.Name="{Binding StartBatchText}"
                                     Classes="accent"
                                     Command="{Binding StartBatchCommand}"

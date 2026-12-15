@@ -48,8 +48,7 @@
                             VerticalAlignment="Center"
                             IsVisible="{Binding !HasCoverImage}"
                             Opacity="0.9">
-                            <PathIcon Data="M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 M12,9.5 A2.5,2.5 0 1 1 12,14.5 A2.5,2.5 0 1 1 12,9.5"
-                                      Foreground="{StaticResource RvTextMutedBrush}" />
+                            <PathIcon Data="M12,2 A10,10 0 1 1 12,22 A10,10 0 1 1 12,2 M12,8 A4,4 0 1 0 12,16 A4,4 0 1 0 12,8 M12,9.5 A2.5,2.5 0 1 1 12,14.5 A2.5,2.5 0 1 1 12,9.5" Foreground="{StaticResource RvTextMutedBrush}" />
                         </Viewbox>
                     </Grid>
                 </Border>
@@ -373,9 +372,8 @@
                     Grid.Row="1"
                     Padding="16,12"
                     Background="{StaticResource RvWarningSurfaceBrush}"
-                    BorderBrush="{StaticResource RvWarningBrush}"
-                    BorderThickness="1"
-                    CornerRadius="12"
+                    BorderThickness="0"
+                    CornerRadius="0"
                     IsVisible="{Binding HasWarnings}">
                     <StackPanel HorizontalAlignment="Stretch" Spacing="6">
                         <TextBlock
@@ -478,8 +476,7 @@
                                         Margin="0,0,0,4"
                                         Padding="8,8"
                                         Background="{StaticResource RvSurfaceBrush}"
-                                        CornerRadius="8"
-                                        ToolTip.Tip="{Binding RawLines}">
+                                        CornerRadius="8">
                                         <Grid ColumnDefinitions="30,2*,56,1.1*,1.4*,48,68" ColumnSpacing="10">
                                             <TextBlock
                                                 Grid.Column="0"
@@ -487,17 +484,17 @@
                                                 FontSize="12"
                                                 Foreground="{StaticResource RvTextMutedBrush}"
                                                 Text="{Binding NumberText}" />
-                                            <TextBlock
-                                                Grid.Column="1"
-                                                VerticalAlignment="Center"
-                                                FontSize="13"
-                                                Foreground="{StaticResource RvTextPrimaryBrush}"
-                                                Text="{Binding Title}"
-                                                TextTrimming="CharacterEllipsis"
-                                                TextWrapping="NoWrap" />
+                                          <TextBlock Grid.Column="1"
+                                                 VerticalAlignment="Center"
+                                                 FontSize="13"
+                                                 Foreground="{StaticResource RvTextPrimaryBrush}"
+                                                 Text="{Binding Title}"
+                                                 TextTrimming="CharacterEllipsis"
+                                                 TextWrapping="NoWrap" ToolTip.Tip="{Binding RawLines}"/>
+
                                             <TextBlock
                                                 Grid.Column="2"
-                                                HorizontalAlignment="Right"
+                                                HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 FontSize="12"
                                                 Foreground="{StaticResource RvTextMutedBrush}"
@@ -513,7 +510,7 @@
                                                 Text="{Binding AccurateRipText}"
                                                 TextTrimming="CharacterEllipsis"
                                                 TextWrapping="NoWrap"
-                                                ToolTip.Tip="{Binding AccurateRipText}" />
+                                                ToolTip.Tip="{Binding AccurateRipToolTip}" />
                                             <TextBlock
                                                 Grid.Column="4"
                                                 VerticalAlignment="Center"
@@ -522,7 +519,7 @@
                                                 Text="{Binding CtdbText}"
                                                 TextTrimming="CharacterEllipsis"
                                                 TextWrapping="NoWrap"
-                                                ToolTip.Tip="{Binding CtdbFullText}" />
+                                                ToolTip.Tip="{Binding CtdbToolTip}" />
                                             <TextBlock
                                                 Grid.Column="5"
                                                 HorizontalAlignment="Right"
@@ -622,7 +619,7 @@
                     Foreground="{StaticResource RvAccentBrush}"
                     IsIndeterminate="True"
                     IsVisible="{Binding IsBusy}" />
-              <!--<Border VerticalAlignment="Top" Grid.Row="1"
+                <!--<Border VerticalAlignment="Top" Grid.Row="1"
                                 Height="1"
                                 Margin="0,0,0,0"
                                 Background="{StaticResource RvBorderBrush}" />-->
@@ -631,7 +628,7 @@
                     Margin="24,12"
                     ColumnDefinitions="Auto,*,Auto,Auto"
                     ColumnSpacing="10">
-                  
+
                     <Button
                         Grid.Column="0"
                         Classes="ghost"

@@ -1,0 +1,134 @@
+<Window
+    x:Class="RipVerify.App.Views.AboutView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:RipVerify.App.ViewModels"
+    Title="{Binding Title}"
+    Width="520"
+    x:DataType="vm:AboutViewModel"
+    Background="{StaticResource RvBgBrush}"
+    CanResize="False"
+    SizeToContent="Height"
+    WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto,Auto">
+
+        <!--  Tarjeta principal  -->
+        <Border
+            Grid.Row="0"
+            Margin="20,20,20,16"
+            Padding="20"
+            Classes="card">
+            <StackPanel Spacing="18">
+
+                <!--  Cabecera centrada con contenedor para el logo  -->
+                <StackPanel
+                    HorizontalAlignment="Left"
+                    Orientation="Horizontal"
+                    Spacing="10">
+                    <Image
+                        Width="32"
+                        Height="32"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Source="/Assets/rv-logo-medium.png"
+                        Stretch="Uniform" />
+
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{StaticResource RvTextPrimaryBrush}"
+                        LetterSpacing="0.3"
+                        Text="{Binding AppName}" />
+                </StackPanel>
+
+                <!--  Caja interna de metadatos  -->
+                <Border
+                    Padding="16,12"
+                    Background="#18FFFFFF"
+                    BorderBrush="#1FFFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                    <Grid
+                        ColumnDefinitions="Auto,*"
+                        ColumnSpacing="20"
+                        RowDefinitions="Auto,Auto,Auto"
+                        RowSpacing="10">
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Classes="fieldLabel"
+                            Text="{Binding VersionLabel}" />
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="12.5"
+                            FontWeight="SemiBold"
+                            Foreground="{StaticResource RvTextPrimaryBrush}"
+                            Text="{Binding VersionValue}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Classes="fieldLabel"
+                            Text="{Binding CompanyLabel}" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="12.5"
+                            Foreground="{StaticResource RvTextPrimaryBrush}"
+                            Text="{Binding CompanyValue}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            VerticalAlignment="Center"
+                            Classes="fieldLabel"
+                            Text="{Binding AuthorLabel}" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            FontSize="12.5"
+                            Foreground="{StaticResource RvTextPrimaryBrush}"
+                            Text="{Binding AuthorValue}" />
+                    </Grid>
+                </Border>
+
+                <!--  Copyright discreto  -->
+                <TextBlock
+                    FontSize="11"
+                    Foreground="{StaticResource RvTextMutedBrush}"
+                    Opacity="0.85"
+                    Text="{Binding CopyrightValue}"
+                    TextAlignment="Right"
+                    TextWrapping="Wrap" />
+
+            </StackPanel>
+        </Border>
+
+        <!--  Barra inferior  -->
+        <Grid Grid.Row="1" Margin="20,0,20,20">
+            <Button
+                MinWidth="104"
+                HorizontalAlignment="Right"
+                HorizontalContentAlignment="Center"
+                Classes="accent"
+                Command="{Binding CloseCommand}"
+                Content="{Binding CloseText}"
+                IsCancel="True"
+                IsDefault="True" />
+        </Grid>
+
+    </Grid>
+
+</Window>

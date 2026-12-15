@@ -989,9 +989,11 @@ public partial class AlbumDetailViewModel : ViewModelBase
                 evidence?.RawAccurateRipLine ?? string.Empty,
                 evidence?.RawCtdbLine ?? string.Empty
             }.Where(line => !string.IsNullOrWhiteSpace(line)).ToList();
+            var noDataText = _localizationService.GetString("AlbumDetail_NoDataValue");
+            var noTrackDataToolTip = _localizationService.GetString("AlbumDetail_NoTrackDataToolTip");
             var accurateRipText = string.IsNullOrWhiteSpace(evidence?.AccurateRipStatusText)
                 ? accurateRipStatus == AccurateRipStatus.Unprocessable
-                    ? "--"
+                    ? noDataText
                     : _localizationService.GetString($"AccurateRip_{accurateRipStatus}")
                 : evidence!.AccurateRipStatusText;
             if (evidence is { AccurateRipStatus: AccurateRipStatus.AccuratelyRipped, AccurateRipTotal: > 0 } &&
@@ -1005,7 +1007,7 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
             var ctdbFullText = string.IsNullOrWhiteSpace(evidence?.CtdbStatusText)
                 ? ctdbStatus == CtdbStatus.Unprocessable
-                    ? "--"
+                    ? noDataText
                     : _localizationService.GetString($"Ctdb_{ctdbStatus}")
                 : evidence!.CtdbStatusText;
             var atIndex = ctdbFullText.IndexOf('@');
@@ -1023,6 +1025,10 @@ public partial class AlbumDetailViewModel : ViewModelBase
                 ctdbFullText += confidenceSuffix;
             }
 
+            var hasArData = !string.Equals(accurateRipText, noDataText, StringComparison.Ordinal);
+            var hasCtdbData = !string.Equals(ctdbText, noDataText, StringComparison.Ordinal) && !string.Equals(ctdbFullText, noDataText, StringComparison.Ordinal);
+            var rawLinesText = string.Join(Environment.NewLine, rawLines);
+
             return new TrackRowViewModel(
                 number,
                 number.ToString("00", CultureInfo.InvariantCulture),
@@ -1033,15 +1039,16 @@ public partial class AlbumDetailViewModel : ViewModelBase
                         : track.Title,
                 track is null ? "--:--" : FormatDuration(track.Duration),
                 accurateRipText,
+                hasArData ? accurateRipText : noTrackDataToolTip,
                 VerificationPresentation.BrushFor(accurateRipStatus),
                 ctdbText,
-                ctdbFullText,
+                hasCtdbData ? ctdbFullText : noTrackDataToolTip,
                 VerificationPresentation.BrushFor(ctdbStatus),
                 evidence?.Peak is double peak
                     ? string.Format(CultureInfo.CurrentCulture, "{0:F1}%", peak)
                     : "--",
                 string.IsNullOrWhiteSpace(evidence?.Crc32) ? "--" : evidence!.Crc32,
-                string.Join(Environment.NewLine, rawLines));
+                string.IsNullOrWhiteSpace(rawLinesText) ? noTrackDataToolTip : rawLinesText);
         }).ToList();
     }
 
@@ -1242,9 +1249,10 @@ public sealed record TrackRowViewModel(
     string Title,
     string DurationText,
     string AccurateRipText,
+    string AccurateRipToolTip,
     IBrush AccurateRipBrush,
     string CtdbText,
-    string CtdbFullText,
+    string CtdbToolTip,
     IBrush CtdbBrush,
     string PeakText,
     string Crc32Text,

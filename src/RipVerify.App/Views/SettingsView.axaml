@@ -1,4 +1,4 @@
-﻿<Window
+<Window
     x:Class="RipVerify.App.Views.SettingsView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -7,6 +7,7 @@
     Width="600"
     Height="420"
     x:DataType="vm:SettingsViewModel"
+    WindowStartupLocation="CenterOwner"
     Background="{StaticResource RvBgBrush}">
 
   <Grid RowDefinitions="*,Auto">
@@ -21,6 +22,7 @@
 
           <StackPanel Spacing="8">
             <TextBlock Classes="fieldLabel" Text="{Binding CueToolsPathLabel}" />
+            <TextBlock FontSize="11" Foreground="{StaticResource RvTextMutedBrush}" Text="{Binding CueToolsPathHint}" TextWrapping="Wrap" />
             <Grid ColumnDefinitions="*,Auto">
               <TextBox
                   Grid.Column="0"
@@ -59,11 +61,6 @@
           Orientation="Horizontal"
           Spacing="12"
           HorizontalAlignment="Right">
-        <Button
-            Classes="ghost"
-            Command="{Binding ResetCommand}"
-            Content="{Binding ResetText}"
-            MinWidth="100" />
         <Button
             Classes="ghost"
             Command="{Binding CloseCommand}"
