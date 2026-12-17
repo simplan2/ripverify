@@ -20,6 +20,8 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
         var dbPowerampTracks = new List<DbPowerampTrackEvidence>();
         string? taggedAlbum = null;
         string artist = string.Empty;
+        int expectedTrackCount = 0;
+        var hasTrackCountConflict = false;
         string? accurateRipDiscId = null;
         string? accurateRipResult = null;
         var hasAccurate = false;
@@ -47,6 +49,17 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                         coverArtSourcePath = filePath;
                     }
                 }
+                var hasTrackNumberTag = file.Tag.Track > 0;
+                var trackNumber = hasTrackNumberTag ? (int)file.Tag.Track : i + 1;
+                var taggedTrackCount = file.Tag.TrackCount;
+                if (taggedTrackCount > 0)
+                {
+                    if (expectedTrackCount == 0)
+                        expectedTrackCount = (int)taggedTrackCount;
+                    else if (expectedTrackCount != (int)taggedTrackCount)
+                        hasTrackCountConflict = true;
+                }
+
                 var discId = ReadTagValue(file, "ACCURATERIPDISCID");
                 var ripResult = ReadTagValue(file, "ACCURATERIPRESULT");
                 if (!string.IsNullOrWhiteSpace(discId) || !string.IsNullOrWhiteSpace(ripResult))
@@ -65,7 +78,7 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
 
                     dbPowerampTracks.Add(new DbPowerampTrackEvidence
                     {
-                        TrackNumber = i + 1,
+                        TrackNumber = trackNumber,
                         AccurateRipResult = ripResult ?? string.Empty,
                         IsAccurate = isAccurate
                     });
@@ -104,8 +117,12 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
 
                 tracks.Add(new TrackMetadata
                 {
-                    Number = i + 1,
+                    Number = trackNumber,
+                    HasTrackNumberTag = hasTrackNumberTag,
                     Title = MetadataFallback.ResolveTrackTitle(taggedTitle, filePath),
+                    Album = MetadataFallback.ResolveAlbum(candidateAlbum, filePath),
+                    Artist = (file.Tag.FirstAlbumArtist ?? file.Tag.FirstPerformer ?? string.Empty).Trim(),
+                    Disc = file.Tag.Disc,
                     Isrc = isrc,
                     Duration = file.Properties.Duration,
                     SampleRateHz = file.Properties.AudioSampleRate,
@@ -119,6 +136,8 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                 tracks.Add(new TrackMetadata
                 {
                     Number = i + 1,
+                    HasTrackNumberTag = false,
+                    Album = MetadataFallback.ResolveAlbum(null, filePath),
                     Title = MetadataFallback.ResolveTrackTitle(null, filePath),
                     Isrc = null,
                     Duration = TimeSpan.Zero,
@@ -159,6 +178,8 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
             Album = album,
             Artist = artist,
             Tracks = tracks,
+            ExpectedTrackCount = hasTrackCountConflict ? 0 : expectedTrackCount,
+            HasTrackCountConflict = hasTrackCountConflict,
             MetadataFallbackUsed = metadataFallbackUsed,
             DbPoweramp = dbPoweramp,
             CoverArtBytes = coverArtBytes,

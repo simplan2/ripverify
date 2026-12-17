@@ -206,14 +206,18 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     private int _batchCompleted;
 
     [ObservableProperty]
+    private int _batchIncomplete;
+
+    [ObservableProperty]
     private int _batchFailed;
 
     [ObservableProperty]
     private int _batchCancelled;
 
-    public int BatchProcessed => BatchCompleted + BatchFailed + BatchCancelled;
+    public int BatchProcessed => BatchCompleted + BatchIncomplete + BatchFailed + BatchCancelled;
 
     partial void OnBatchCompletedChanged(int value) => OnPropertyChanged(nameof(BatchProcessed));
+    partial void OnBatchIncompleteChanged(int value) => OnPropertyChanged(nameof(BatchProcessed));
     partial void OnBatchFailedChanged(int value) => OnPropertyChanged(nameof(BatchProcessed));
     partial void OnBatchCancelledChanged(int value) => OnPropertyChanged(nameof(BatchProcessed));
 
@@ -337,13 +341,13 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         AboutText = _localizationService.GetString("MainAbout");
         PreflightOpenSettingsText = _localizationService.GetString("MainOpenSettings");
         CancelBatchText = _localizationService.GetString("MainCancelBatch");
-        StartBatchText = _localizationService.GetString("MainStartBatch");
+        StartBatchText = _localizationService.GetString("Batch_Start");
         DetailsText = _localizationService.GetString("Batch_Details");
-        ClearQueueText = _localizationService.GetString("MainClearQueue");
-        ClearQueueToolTip = _localizationService.GetString("MainClearQueue");
-        RemoveItemText = _localizationService.GetString("MainRemoveItem");
-        RemoveItemToolTip = _localizationService.GetString("MainRemoveItem");
-        OpenFolderText = _localizationService.GetString("MainOpenFolder");
+        ClearQueueText = _localizationService.GetString("Batch_ClearAll");
+        ClearQueueToolTip = _localizationService.GetString("Tooltip_ClearQueue");
+        RemoveItemText = _localizationService.GetString("Batch_Remove");
+        RemoveItemToolTip = _localizationService.GetString("Tooltip_RemoveItem");
+        OpenFolderText = _localizationService.GetString("Main_AddItems");
         OpenFolderToolTip = _localizationService.GetString("Tooltip_OpenFolder");
         OptionsToolTip = _localizationService.GetString("MainOptionsToolTip");
         StartBatchToolTip = _localizationService.GetString("Tooltip_StartBatch");
@@ -368,20 +372,27 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             item.SetErrors(
                 item.Errors,
                 message => UserMessageLocalizer.Localize(_localizationService, message));
+            item.SetNotices(
+                item.Notices,
+                message => UserMessageLocalizer.Localize(_localizationService, message));
         }
 
 
     }
 
-    private string FormatBatchSummary(int completed, int failed, int cancelled)
+    private string FormatBatchSummary(int completed, int incomplete, int failed, int cancelled)
     {
         static string Key(string baseKey, int count) => count == 1 ? baseKey + "_Singular" : baseKey + "_Plural";
 
         var parts = new List<string>
         {
-            string.Format(CultureInfo.CurrentCulture, _localizationService.GetString(Key("Batch_SummaryCompleted", completed)), completed),
-            string.Format(CultureInfo.CurrentCulture, _localizationService.GetString(Key("Batch_SummaryFailed", failed)), failed)
+            string.Format(CultureInfo.CurrentCulture, _localizationService.GetString(Key("Batch_SummaryCompleted", completed)), completed)
         };
+
+        if (incomplete > 0)
+            parts.Add(string.Format(CultureInfo.CurrentCulture, _localizationService.GetString(Key("Batch_SummaryIncomplete", incomplete)), incomplete));
+
+        parts.Add(string.Format(CultureInfo.CurrentCulture, _localizationService.GetString(Key("Batch_SummaryFailed", failed)), failed));
 
         if (cancelled > 0)
             parts.Add(string.Format(CultureInfo.CurrentCulture, _localizationService.GetString(Key("Batch_SummaryCancelled", cancelled)), cancelled));
@@ -453,12 +464,22 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             Items.SelectMany(i => i.InputPaths is { Count: > 0 } ? i.InputPaths : new[] { i.InputPath }),
             StringComparer.OrdinalIgnoreCase);
 
-        var drafts = await Task.Run(() => PrepareDroppedItems(pathArray, existingPaths)).ConfigureAwait(false);
-        if (drafts.Count == 0) return;
-        PostToUi(() => ApplyPreparedItems(drafts), DispatcherPriority.Background);
+        var prepared = await Task.Run(() => PrepareDroppedItems(pathArray, existingPaths)).ConfigureAwait(false);
+        if (prepared.Drafts.Count == 0)
+        {
+            if (prepared.HasLooseAudio)
+                PostToUi(() => StatusText = _localizationService.GetString("MainLooseAudioNotAccepted"), DispatcherPriority.Background);
+            return;
+        }
+
+        PostToUi(() =>
+        {
+            StatusText = string.Empty;
+            ApplyPreparedItems(prepared.Drafts);
+        }, DispatcherPriority.Background);
     }
 
-    private static List<PendingItemDraft> PrepareDroppedItems(IReadOnlyList<string> paths, HashSet<string> existingPaths)
+    private static DroppedItemsResult PrepareDroppedItems(IReadOnlyList<string> paths, HashSet<string> existingPaths)
     {
         var drafts = new List<PendingItemDraft>();
         var directories = new List<string>();
@@ -517,39 +538,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             existingPaths.Add(dir);
         }
 
-        var fileInfos = audioFiles
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(ReadLooseFileInfo)
-            .ToList();
-
-        var groups = fileInfos
-            .GroupBy(f => new AlbumGroupKey(f.Directory.ToUpperInvariant(), f.AlbumKey, f.Disc))
-            .ToList();
-
-        foreach (var group in groups)
-        {
-            var ordered = group
-                .OrderBy(f => f.TrackNumber > 0 ? 0 : 1)
-                .ThenBy(f => f.TrackNumber)
-                .ThenBy(f => f.FileName, StringComparer.OrdinalIgnoreCase)
-                .Select(f => f.Path)
-                .ToList();
-
-            if (ordered.Count == 0 || ordered.Any(p => existingPaths.Contains(p))) continue;
-
-            var keyPath = ordered[0];
-            var first = group.First();
-            var displayName = !string.IsNullOrWhiteSpace(first.AlbumDisplay)
-                ? first.AlbumDisplay
-                : first.DirectoryName;
-            if (string.IsNullOrWhiteSpace(displayName))
-                displayName = Path.GetFileNameWithoutExtension(keyPath) ?? keyPath;
-
-            drafts.Add(new PendingItemDraft(keyPath, displayName, ordered));
-            foreach (var p in ordered) existingPaths.Add(p);
-        }
-
-        return drafts;
+        return new DroppedItemsResult(drafts, audioFiles.Count > 0);
     }
 
     private void ApplyPreparedItems(IReadOnlyList<PendingItemDraft> drafts)
@@ -610,58 +599,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             RemoveCommand = RemoveItemCommand
         };
 
-    private static LooseFileInfo ReadLooseFileInfo(string path)
-    {
-        var directory = Path.GetDirectoryName(path) ?? string.Empty;
-        var directoryName = MetadataFallback.GetFolderName(path);
-        var fileName = Path.GetFileName(path);
-        string albumRaw = string.Empty;
-        string artist = string.Empty;
-        uint disc = 0;
-        uint track = 0;
-
-        try
-        {
-            using var file = TagLib.File.Create(path);
-            albumRaw = file.Tag.Album ?? string.Empty;
-            artist = file.Tag.FirstAlbumArtist ?? file.Tag.FirstPerformer ?? string.Empty;
-            disc = file.Tag.Disc;
-            track = file.Tag.Track;
-        }
-        catch
-        {
-        }
-
-        var albumResolved = MetadataFallback.ResolveAlbum(albumRaw, path);
-        var albumDisplay = albumResolved;
-        var albumKey = (albumResolved ?? string.Empty).Trim();
-        if (string.IsNullOrWhiteSpace(albumKey))
-        {
-            albumKey = directoryName;
-        }
-
-        var groupingAlbum = albumKey.ToUpperInvariant();
-        if (!MetadataFallback.IsGenericAlbum(albumRaw) && !string.IsNullOrWhiteSpace(artist))
-        {
-            groupingAlbum = groupingAlbum + "|" + artist.Trim().ToUpperInvariant();
-        }
-
-        return new LooseFileInfo(path, directory, directoryName, fileName, groupingAlbum, albumDisplay, disc, track);
-    }
-
     private sealed record PendingItemDraft(string InputPath, string DisplayName, IReadOnlyList<string> InputPaths);
 
-    private sealed record LooseFileInfo(
-        string Path,
-        string Directory,
-        string DirectoryName,
-        string FileName,
-        string AlbumKey,
-        string AlbumDisplay,
-        uint Disc,
-        uint TrackNumber);
-
-    private readonly record struct AlbumGroupKey(string Directory, string Album, uint Disc);
+    private sealed record DroppedItemsResult(IReadOnlyList<PendingItemDraft> Drafts, bool HasLooseAudio);
 
     public void OnItemsDropped(int count)
     {
@@ -681,6 +621,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         StatusText = string.Empty;
         BatchTotal = 0;
         BatchCompleted = 0;
+        BatchIncomplete = 0;
         BatchFailed = 0;
         BatchCancelled = 0;
         HasItems = false;
@@ -745,12 +686,13 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private void UpdateVerificationSummary()
     {
-        var completed = 0; var failed = 0; var cancelled = 0;
+        var completed = 0; var incomplete = 0; var failed = 0; var cancelled = 0;
         foreach (var i in Items)
         {
             switch (i.State)
             {
                 case BatchItemState.Completed: completed++; break;
+                case BatchItemState.Incomplete: incomplete++; break;
                 case BatchItemState.Failed: failed++; break;
                 case BatchItemState.Cancelled: cancelled++; break;
             }
@@ -764,8 +706,8 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         }
 
         VerificationSummaryText = string.Empty;
-        StatusText = (completed + failed + cancelled) > 0
-            ? FormatBatchSummary(completed, failed, cancelled)
+        StatusText = (completed + incomplete + failed + cancelled) > 0
+            ? FormatBatchSummary(completed, incomplete, failed, cancelled)
             : string.Empty;
     }
 
@@ -777,7 +719,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
     }
 
     private static bool IsTerminalState(BatchItemState state) =>
-        state is BatchItemState.Completed or BatchItemState.Failed or BatchItemState.Cancelled;
+        state is BatchItemState.Completed or BatchItemState.Incomplete or BatchItemState.Failed or BatchItemState.Cancelled;
 
     [RelayCommand]
     private void OpenDetail(BatchItemViewModel? item)
@@ -849,7 +791,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         var pendingText = _localizationService.GetString("Batch_State_Pending");
         foreach (var item in Items)
         {
-            if (item.State == BatchItemState.Cancelled)
+            if (item.State is BatchItemState.Cancelled or BatchItemState.Incomplete)
             {
                 item.State = BatchItemState.Pending;
                 if (item.StateText != pendingText) item.StateText = pendingText;
@@ -866,6 +808,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
                 if (!string.IsNullOrEmpty(item.ResultToolTip)) item.ResultToolTip = string.Empty;
                 if (!string.IsNullOrEmpty(item.ResultSummaryText)) item.ResultSummaryText = string.Empty;
                 if (item.HasError || item.Errors.Count > 0) item.SetErrors(Array.Empty<string>());
+                if (item.HasNotice || item.Notices.Count > 0) item.SetNotices(Array.Empty<string>());
             }
             if (item.IsCancelling) item.IsCancelling = false;
             if (!item.IsRemovable) item.IsRemovable = true;
@@ -889,6 +832,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         IsBatchCancelRequested = false;
         IsBatchRunning = true;
         BatchCompleted = 0;
+        BatchIncomplete = 0;
         BatchFailed = 0;
         BatchCancelled = 0;
         BatchTotal = pending.Count;
@@ -972,6 +916,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
             Sequence = incoming.Sequence,
             Total = incoming.Total,
             Completed = incoming.Completed,
+            Incomplete = incoming.Incomplete,
             Failed = incoming.Failed,
             Cancelled = incoming.Cancelled,
             CurrentItem = incoming.CurrentItem,
@@ -1003,6 +948,7 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         if (Interlocked.Read(ref _activeGeneration) < 0 || p.Generation != Interlocked.Read(ref _activeGeneration) || Volatile.Read(ref _runCompleted)) return;
         if (p.Total != BatchTotal) BatchTotal = p.Total;
         if (BatchCompleted != p.Completed) BatchCompleted = p.Completed;
+        if (BatchIncomplete != p.Incomplete) BatchIncomplete = p.Incomplete;
         if (BatchFailed != p.Failed) BatchFailed = p.Failed;
         if (BatchCancelled != p.Cancelled) BatchCancelled = p.Cancelled;
         ApplyChanges(p);
@@ -1014,11 +960,12 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         BatchTotal = p.Total;
         BatchCompleted = p.Completed;
+        BatchIncomplete = p.Incomplete;
         BatchFailed = p.Failed;
         BatchCancelled = p.Cancelled;
         IsBatchRunning = false;
         IsBatchCancelRequested = false;
-        StatusText = FormatBatchSummary(p.Completed, p.Failed, p.Cancelled);
+        StatusText = FormatBatchSummary(p.Completed, p.Incomplete, p.Failed, p.Cancelled);
         UpdateBatchActionText();
         StartBatchCommand.NotifyCanExecuteChanged();
         CancelBatchCommand.NotifyCanExecuteChanged();
@@ -1089,6 +1036,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         var errors = change.Errors ?? Array.Empty<string>();
         if (!ReferenceEquals(vm.Errors, errors) || vm.HasError != errors.Count > 0)
             vm.SetErrors(errors, message => UserMessageLocalizer.Localize(_localizationService, message));
+        var notices = change.Notices ?? Array.Empty<string>();
+        if (!ReferenceEquals(vm.Notices, notices) || vm.HasNotice != notices.Count > 0)
+            vm.SetNotices(notices, message => UserMessageLocalizer.Localize(_localizationService, message));
     }
 
     [RelayCommand(CanExecute = nameof(CanCancelBatch))]
@@ -1266,6 +1216,15 @@ public partial class BatchItemViewModel : ViewModelBase
     [ObservableProperty]
     private string _errorTooltip = string.Empty;
 
+    [ObservableProperty]
+    private string _noticeMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasNotice;
+
+    [ObservableProperty]
+    private string _noticeTooltip = string.Empty;
+
     public IReadOnlyList<string> Errors { get; private set; } = Array.Empty<string>();
 
     public void SetErrors(IReadOnlyList<string> errors, Func<string, string>? localize = null)
@@ -1276,6 +1235,21 @@ public partial class BatchItemViewModel : ViewModelBase
         var inline = localized.Select(e => e.Replace(Environment.NewLine, " ").Replace("\n", " ").Replace("\r", " ").Trim()).Where(e => e.Length > 0).ToArray();
         ErrorMessage = inline.Length == 0 ? string.Empty : inline[0];
         HasError = Errors.Count > 0;
+    }
+
+    public IReadOnlyList<string> Notices { get; private set; } = Array.Empty<string>();
+
+    public void SetNotices(IReadOnlyList<string> notices, Func<string, string>? localize = null)
+    {
+        Notices = notices ?? Array.Empty<string>();
+        var localized = (localize is null ? Notices : Notices.Select(localize)).ToArray();
+        NoticeTooltip = string.Join(Environment.NewLine, localized);
+        var inline = localized
+            .Select(n => n.Replace(Environment.NewLine, " ").Replace("\n", " ").Replace("\r", " ").Trim())
+            .Where(n => n.Length > 0)
+            .ToArray();
+        NoticeMessage = inline.Length == 0 ? string.Empty : inline[0];
+        HasNotice = Notices.Count > 0;
     }
 
     public IRelayCommand? OpenDetailsCommand { get; set; }

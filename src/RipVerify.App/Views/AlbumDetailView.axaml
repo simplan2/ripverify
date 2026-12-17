@@ -484,13 +484,15 @@
                                                 FontSize="12"
                                                 Foreground="{StaticResource RvTextMutedBrush}"
                                                 Text="{Binding NumberText}" />
-                                          <TextBlock Grid.Column="1"
-                                                 VerticalAlignment="Center"
-                                                 FontSize="13"
-                                                 Foreground="{StaticResource RvTextPrimaryBrush}"
-                                                 Text="{Binding Title}"
-                                                 TextTrimming="CharacterEllipsis"
-                                                 TextWrapping="NoWrap" ToolTip.Tip="{Binding RawLines}"/>
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                FontSize="13"
+                                                Foreground="{StaticResource RvTextPrimaryBrush}"
+                                                Text="{Binding Title}"
+                                                TextTrimming="CharacterEllipsis"
+                                                TextWrapping="NoWrap"
+                                                ToolTip.Tip="{Binding RawLines}" />
 
                                             <TextBlock
                                                 Grid.Column="2"

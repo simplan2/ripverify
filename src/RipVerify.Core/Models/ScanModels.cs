@@ -35,4 +35,6 @@ public sealed record CueFixResult
     public IReadOnlyList<string> RepairNotes { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> Warnings { get; init; } = Array.Empty<string>();
     public IReadOnlyList<string> Errors { get; init; } = Array.Empty<string>();
+    public bool IsVerificationReady { get; init; } = true;
+    public IReadOnlyList<string> ReadinessMessages { get; init; } = Array.Empty<string>();
 }

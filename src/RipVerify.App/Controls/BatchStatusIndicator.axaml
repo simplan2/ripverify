@@ -162,6 +162,35 @@
         </Viewbox>
 
         <Viewbox
+            Name="IncompleteIcon"
+            Width="28"
+            Height="28"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            IsVisible="False">
+            <Canvas Width="24" Height="24">
+                <Ellipse
+                    Canvas.Left="2"
+                    Canvas.Top="2"
+                    Width="20"
+                    Height="20"
+                    Stroke="{DynamicResource RvWarningBrush}"
+                    StrokeThickness="1.8" />
+                <Path
+                    Data="M12,7.2 L12,12.8"
+                    Stroke="{DynamicResource RvWarningBrush}"
+                    StrokeLineCap="Round"
+                    StrokeThickness="2" />
+                <Ellipse
+                    Canvas.Left="11"
+                    Canvas.Top="15.2"
+                    Width="2"
+                    Height="2"
+                    Fill="{DynamicResource RvWarningBrush}" />
+            </Canvas>
+        </Viewbox>
+
+        <Viewbox
             Name="FailedIcon"
             Width="28"
             Height="28"

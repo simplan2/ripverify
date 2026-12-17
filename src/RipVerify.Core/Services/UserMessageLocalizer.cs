@@ -78,6 +78,21 @@ public static class UserMessageLocalizer
                     tracks);
             }
 
+            if (key.StartsWith("CueFixer_ReadinessMissingTracks:", StringComparison.Ordinal))
+                return FormatMissingTracks(localization, key, language);
+
+            if (key.StartsWith("CueFixer_ReadinessDuplicateTrack:", StringComparison.Ordinal))
+                return FormatOne(localization, "CueFixer_ReadinessDuplicateTrack", key, language);
+
+            if (key.StartsWith("CueFixer_ReadinessOutOfRange:", StringComparison.Ordinal))
+                return FormatOne(localization, "CueFixer_ReadinessOutOfRange", key, language);
+
+            if (key.StartsWith("CueFixer_ReadinessTotalTracksMismatch:", StringComparison.Ordinal))
+                return FormatTwo(localization, "CueFixer_ReadinessTotalTracksMismatch", key, language);
+
+            if (key.StartsWith("CueFixer_ReadinessTagCountMismatch:", StringComparison.Ordinal))
+                return FormatTwo(localization, "CueFixer_ReadinessTagCountMismatch", key, language);
+
             return Translate(localization, key, language);
         }
 
@@ -109,6 +124,45 @@ public static class UserMessageLocalizer
         }
 
         return message;
+    }
+
+    private static string FormatMissingTracks(ILocalizationService localization, string key, string? language)
+    {
+        const string prefix = "CueFixer_ReadinessMissingTracks:";
+        var payload = key[prefix.Length..];
+        var parts = payload.Split('|');
+        var count = parts.Length > 0 ? parts[0] : "1";
+        var tracks = parts.Length > 1 ? parts[1] : "?";
+        var messageKey = count == "1"
+            ? "CueFixer_ReadinessMissingTrack_Singular"
+            : "CueFixer_ReadinessMissingTracks_Plural";
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            Translate(localization, messageKey, language),
+            tracks);
+    }
+
+    private static string FormatOne(ILocalizationService localization, string messageKey, string key, string? language)
+    {
+        var prefix = messageKey + ":";
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            Translate(localization, messageKey, language),
+            key[prefix.Length..]);
+    }
+
+    private static string FormatTwo(ILocalizationService localization, string messageKey, string key, string? language)
+    {
+        var prefix = messageKey + ":";
+        var payload = key[prefix.Length..];
+        var parts = payload.Split('|');
+        var first = parts.Length > 0 ? parts[0] : payload;
+        var second = parts.Length > 1 ? parts[1] : "?";
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            Translate(localization, messageKey, language),
+            first,
+            second);
     }
 
     private static string? ResolveKey(string message)

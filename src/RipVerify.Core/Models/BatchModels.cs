@@ -9,6 +9,7 @@ public sealed record BatchItem
     public VerificationResult? Result { get; init; }
     public BatchItemState State { get; init; }
     public IReadOnlyList<string> Errors { get; init; } = Array.Empty<string>();
+    public IReadOnlyList<string> Notices { get; init; } = Array.Empty<string>();
     public DateTimeOffset StartedAt { get; init; }
     public DateTimeOffset? CompletedAt { get; init; }
 }
@@ -20,6 +21,7 @@ public enum BatchItemState
     FixingCue,
     VerifyingCueTools,
     Completed,
+    Incomplete,
     Failed,
     Cancelled
 }
@@ -47,6 +49,7 @@ public sealed record BatchProgress
     public long Sequence { get; init; }
     public int Total { get; init; }
     public int Completed { get; init; }
+    public int Incomplete { get; init; }
     public int Failed { get; init; }
     public int Cancelled { get; init; }
     public BatchItem? CurrentItem { get; init; }

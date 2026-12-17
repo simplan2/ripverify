@@ -267,13 +267,20 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
-    <Style Selector="Button.ghost.batchRunning">
+  <Style Selector="Button.ghost.batchRunning">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+  <Style Selector="Button.ghost.batchRunning /template/ ContentPresenter">
+    <Setter Property="BorderBrush" Value="{StaticResource RvDangerSurfaceBrush}" />
+    <Setter Property="Background" Value="{StaticResource RvDangerBrush}" />
+  </Style>
+    <!--<Style Selector="Button.ghost.batchRunning">
         <Setter Property="Foreground" Value="{StaticResource RvDangerBrush}" />
     </Style>
     <Style Selector="Button.ghost.batchRunning /template/ ContentPresenter">
         <Setter Property="BorderBrush" Value="{StaticResource RvDangerBrush}" />
         <Setter Property="Background" Value="{StaticResource RvDangerSurfaceBrush}" />
-    </Style>
+    </Style>-->
 
     <Style Selector="ListBoxItem">
         <Setter Property="Padding" Value="0" />
@@ -468,17 +475,17 @@
     <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Padding" Value="4" />
+    <Setter Property="Padding" Value="0" />
   </Style>
 
   <Style Selector="MenuItem">
     <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Padding" Value="10,2" />
-    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="MinHeight" Value="34" />
     <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Margin" Value="2" />
+    <Setter Property="Margin" Value="0" />
   </Style>
 
   <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot">

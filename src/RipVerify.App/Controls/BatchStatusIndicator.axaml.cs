@@ -31,6 +31,7 @@ public partial class BatchStatusIndicator : UserControl
     private readonly Viewbox _completedMismatchIcon;
     private readonly Viewbox _completedNotFoundIcon;
     private readonly Viewbox _completedNoDataIcon;
+    private readonly Viewbox _incompleteIcon;
     private readonly Viewbox _failedIcon;
     private readonly Viewbox _cancelledIcon;
     private readonly RotateTransform _rotateTransform;
@@ -48,6 +49,7 @@ public partial class BatchStatusIndicator : UserControl
         _completedMismatchIcon = this.FindControl<Viewbox>("CompletedMismatchIcon")!;
         _completedNotFoundIcon = this.FindControl<Viewbox>("CompletedNotFoundIcon")!;
         _completedNoDataIcon = this.FindControl<Viewbox>("CompletedNoDataIcon")!;
+        _incompleteIcon = this.FindControl<Viewbox>("IncompleteIcon")!;
         _failedIcon = this.FindControl<Viewbox>("FailedIcon")!;
         _cancelledIcon = this.FindControl<Viewbox>("CancelledIcon")!;
 
@@ -102,6 +104,7 @@ public partial class BatchStatusIndicator : UserControl
         SetVisible(_completedMismatchIcon, status == BatchItemState.Completed && outcome is VerificationOutcome.Mismatch or VerificationOutcome.Partial);
         SetVisible(_completedNotFoundIcon, status == BatchItemState.Completed && outcome == VerificationOutcome.NotFound);
         SetVisible(_completedNoDataIcon, status == BatchItemState.Completed && outcome == VerificationOutcome.NoData);
+        SetVisible(_incompleteIcon, status == BatchItemState.Incomplete);
         SetVisible(_failedIcon, status == BatchItemState.Failed);
         SetVisible(_cancelledIcon, status == BatchItemState.Cancelled);
 

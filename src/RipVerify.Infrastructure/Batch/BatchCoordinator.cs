@@ -319,6 +319,7 @@ public sealed class BatchCoordinator : IBatchCoordinator
             Sequence = Interlocked.Increment(ref _sequence),
             Total = values.Length,
             Completed = values.Count(i => i.State == BatchItemState.Completed),
+            Incomplete = values.Count(i => i.State == BatchItemState.Incomplete),
             Failed = values.Count(i => i.State == BatchItemState.Failed),
             Cancelled = values.Count(i => i.State == BatchItemState.Cancelled),
             ChangedItems = values,
@@ -334,7 +335,7 @@ public sealed class BatchCoordinator : IBatchCoordinator
     }
 
     private static bool IsTerminal(BatchItemState state) =>
-        state is BatchItemState.Completed or BatchItemState.Failed or BatchItemState.Cancelled;
+        state is BatchItemState.Completed or BatchItemState.Incomplete or BatchItemState.Failed or BatchItemState.Cancelled;
 
     private sealed class CoordinatorProgress(BatchCoordinator owner, long generation, CancellationToken globalToken) : IProgress<BatchProgress>
     {

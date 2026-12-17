@@ -58,6 +58,9 @@ public sealed class CueFixerService : ICueFixerService
                 warnings.Add(UnusualCueStructureWarning);
             }
 
+            var readiness = CueReadinessValidator.Validate(sanitized, scan);
+            warnings.AddRange(readiness.Warnings);
+
             if (errors.Count > 0)
             {
                 return new CueFixResult
@@ -68,7 +71,24 @@ public sealed class CueFixerService : ICueFixerService
                     Origin = sanitized.Origin,
                     RepairNotes = sanitized.RepairNotes,
                     Warnings = warnings,
-                    Errors = errors
+                    Errors = errors,
+                    IsVerificationReady = false,
+                    ReadinessMessages = readiness.Issues
+                };
+            }
+
+            if (!readiness.IsReady)
+            {
+                return new CueFixResult
+                {
+                    Cue = sanitized,
+                    WasRepaired = sanitized.RepairNotes.Count > 0,
+                    WasGenerated = false,
+                    Origin = sanitized.Origin,
+                    RepairNotes = sanitized.RepairNotes,
+                    Warnings = warnings,
+                    IsVerificationReady = false,
+                    ReadinessMessages = readiness.Issues
                 };
             }
 
@@ -109,6 +129,24 @@ public sealed class CueFixerService : ICueFixerService
             var warnings = scan.Warnings.ToList();
             var errors = new List<string>();
             ValidateCuePreflight(generated, scan, warnings, errors);
+            var readiness = CueReadinessValidator.Validate(generated, scan);
+            warnings.AddRange(readiness.Warnings);
+
+            if (errors.Count > 0 || !readiness.IsReady)
+            {
+                return new CueFixResult
+                {
+                    Cue = generated,
+                    WasRepaired = false,
+                    WasGenerated = true,
+                    Origin = generated.Origin,
+                    RepairNotes = generated.RepairNotes,
+                    Warnings = warnings,
+                    Errors = errors,
+                    IsVerificationReady = false,
+                    ReadinessMessages = readiness.Issues
+                };
+            }
 
             var content = CueProvenance.BuildHeader(generated.Origin) + BuildCueContent(scan.Album, generated);
             var utf8 = new UTF8Encoding(false);

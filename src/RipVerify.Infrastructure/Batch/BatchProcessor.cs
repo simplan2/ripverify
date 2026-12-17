@@ -39,6 +39,7 @@ public sealed class BatchProcessor : IBatchProcessor
     {
         var total = inputs.Count;
         var completed = 0;
+        var incomplete = 0;
         var failed = 0;
         var cancelled = 0;
 
@@ -48,6 +49,7 @@ public sealed class BatchProcessor : IBatchProcessor
             {
                 Total = total,
                 Completed = completed,
+                Incomplete = incomplete,
                 Failed = failed,
                 Cancelled = cancelled,
                 CurrentItem = current,
@@ -126,6 +128,19 @@ public sealed class BatchProcessor : IBatchProcessor
                     Log.Warning("CUE preparation failed for {InputPath}: {Errors}", current.InputPath, string.Join(" | ", cueErrors));
                     current = current with { State = BatchItemState.Failed, Errors = cueErrors, CompletedAt = DateTimeOffset.UtcNow };
                     failed++;
+                    Report(current, false);
+                    continue;
+                }
+
+                if (!cueFixResult.IsVerificationReady)
+                {
+                    current = current with
+                    {
+                        State = BatchItemState.Incomplete,
+                        Notices = cueFixResult.ReadinessMessages,
+                        CompletedAt = DateTimeOffset.UtcNow
+                    };
+                    incomplete++;
                     Report(current, false);
                     continue;
                 }

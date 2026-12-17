@@ -30,27 +30,23 @@ public sealed class FolderScanner : IFolderScanner
         var cueFiles = input.Paths.Where(p => File.Exists(p) && IsCueFile(p)).ToList();
         var audioFiles = input.Paths.Where(p => File.Exists(p) && IsAudioFile(p)).ToList();
 
-        if (cueFiles.Count == 1 && directories.Count == 0 && audioFiles.Count == 0)
-        {
-            return await ScanCueFileAsync(cueFiles[0], cancellationToken);
-        }
-
-        if (directories.Count == 1 && cueFiles.Count == 0 && audioFiles.Count == 0)
+        if (directories.Count >= 1)
         {
             return await ScanDirectoryAsync(directories[0], cancellationToken);
         }
 
-        if (directories.Count == 0 && cueFiles.Count == 0 && audioFiles.Count > 0)
+        if (cueFiles.Count == 1)
         {
-            return await ScanLooseFilesAsync(audioFiles, cancellationToken);
+            return await ScanCueFileAsync(cueFiles[0], cancellationToken);
         }
 
-        if (directories.Count >= 1 && audioFiles.Count > 0)
+        if (audioFiles.Count > 0)
         {
-            var result = await ScanDirectoryAsync(directories[0], cancellationToken);
-            var loose = await ScanLooseFilesAsync(audioFiles, cancellationToken);
-            var warnings = result.Warnings.Concat(loose.Warnings).ToList();
-            return result with { Warnings = warnings };
+            return new ScanResult
+            {
+                Kind = ScanInputKind.Unknown,
+                Errors = new[] { "Scanner_LooseAudioNotSupported" }
+            };
         }
 
         if (cueFiles.Count > 1)

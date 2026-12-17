@@ -338,6 +338,7 @@
                                                         TextTrimming="CharacterEllipsis" />
                                                     <Grid Grid.Row="1" VerticalAlignment="Center">
                                                         <Grid IsVisible="{Binding !HasError}">
+                                                            <Grid IsVisible="{Binding !HasNotice}">
                                                             <Border
                                                                 Padding="8,2"
                                                                 HorizontalAlignment="Left"
@@ -383,9 +384,10 @@
                                                                 VerticalAlignment="Center"
                                                                 FontSize="12"
                                                                 Foreground="{StaticResource RvTextMutedBrush}"
-                                                                IsVisible="{Binding !HasResult}"
-                                                                Text="{Binding StateText}"
-                                                                TextTrimming="CharacterEllipsis" />
+                                                                 IsVisible="{Binding !HasResult}"
+                                                                 Text="{Binding StateText}"
+                                                                 TextTrimming="CharacterEllipsis" />
+                                                            </Grid>
                                                         </Grid>
                                                         <TextBlock
                                                             VerticalAlignment="Center"
@@ -399,6 +401,21 @@
                                                                 <TextBlock
                                                                     MaxWidth="520"
                                                                     Text="{Binding ErrorTooltip}"
+                                                                    TextWrapping="Wrap" />
+                                                            </ToolTip.Tip>
+                                                        </TextBlock>
+                                                        <TextBlock
+                                                            VerticalAlignment="Center"
+                                                            FontSize="12"
+                                                            Foreground="{StaticResource RvWarningBrush}"
+                                                            IsVisible="{Binding HasNotice}"
+                                                            MaxLines="1"
+                                                            Text="{Binding NoticeMessage}"
+                                                            TextTrimming="CharacterEllipsis">
+                                                            <ToolTip.Tip>
+                                                                <TextBlock
+                                                                    MaxWidth="520"
+                                                                    Text="{Binding NoticeTooltip}"
                                                                     TextWrapping="Wrap" />
                                                             </ToolTip.Tip>
                                                         </TextBlock>

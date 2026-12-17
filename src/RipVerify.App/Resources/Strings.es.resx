@@ -153,6 +153,12 @@
   <data name="Batch_SummaryCancelled_Plural" xml:space="preserve">
     <value>{0} cancelados</value>
   </data>
+  <data name="Batch_SummaryIncomplete_Singular" xml:space="preserve">
+    <value>{0} incompleto</value>
+  </data>
+  <data name="Batch_SummaryIncomplete_Plural" xml:space="preserve">
+    <value>{0} incompletos</value>
+  </data>
   <data name="AppTitle" xml:space="preserve">
     <value>RipVerify</value>
   </data>
@@ -217,7 +223,10 @@
     <value>Quitar de la cola; cancela primero si se está procesando</value>
   </data>
   <data name="MainDragDropHint" xml:space="preserve">
-    <value>Arrastra carpetas, archivos de audio u hojas CUE aquí</value>
+    <value>Arrastra aquí carpetas de álbumes u hojas CUE</value>
+  </data>
+  <data name="MainLooseAudioNotAccepted" xml:space="preserve">
+    <value>No se aceptan archivos de audio sueltos. Arrastra la carpeta completa del álbum o su hoja CUE.</value>
   </data>
   <data name="MainSubtitle" xml:space="preserve">
     <value>Verificación AccurateRip / CTDB</value>
@@ -238,7 +247,7 @@
     <value>Suelta tus Álbumes aquí</value>
   </data>
   <data name="MainDropZoneSubtitle" xml:space="preserve">
-    <value>Carpetas, hojas CUE o archivos FLAC, WAV, APE y WV</value>
+    <value>Carpetas de álbumes u hojas CUE</value>
   </data>
   <data name="MainQueueTitle" xml:space="preserve">
     <value>Cola de verificación</value>
@@ -380,6 +389,9 @@
   </data>
   <data name="Batch_State_Completed" xml:space="preserve">
     <value>Completado</value>
+  </data>
+  <data name="Batch_State_Incomplete" xml:space="preserve">
+    <value>Incompleto</value>
   </data>
   <data name="Batch_State_Failed" xml:space="preserve">
     <value>Fallido</value>
@@ -771,6 +783,45 @@
   <data name="CueFixer_PreflightDurationCoverage" xml:space="preserve">
     <value>La duración u orden de las pistas puede no cubrir el audio de forma coherente; verifica el CUE y los archivos.</value>
   </data>
+  <data name="CueFixer_ReadinessNoTracks" xml:space="preserve">
+    <value>El CUE no tiene pistas que se puedan verificar.</value>
+  </data>
+  <data name="CueFixer_ReadinessNoMetadata" xml:space="preserve">
+    <value>Faltan los metadatos del álbum; no se puede generar un CUE de forma fiable.</value>
+  </data>
+  <data name="CueFixer_ReadinessOutOfRange" xml:space="preserve">
+    <value>El número de pista {0} está fuera del rango válido del CUE (1-99).</value>
+  </data>
+  <data name="CueFixer_ReadinessDuplicateTrack" xml:space="preserve">
+    <value>La pista {0} está duplicada; revisa los archivos.</value>
+  </data>
+  <data name="CueFixer_ReadinessMissingTrack_Singular" xml:space="preserve">
+    <value>Falta la pista {0}. La verificación AccurateRip/CTDB no está disponible. Arrastra el álbum completo.</value>
+  </data>
+  <data name="CueFixer_ReadinessMissingTracks_Plural" xml:space="preserve">
+    <value>Faltan las pistas {0}. La verificación AccurateRip/CTDB no está disponible. Arrastra el álbum completo.</value>
+  </data>
+  <data name="CueFixer_ReadinessTotalTracksMismatch" xml:space="preserve">
+    <value>Los tags indican {0} pistas, pero el CUE generado contiene {1}. La verificación AccurateRip/CTDB no está disponible. Arrastra el álbum completo.</value>
+  </data>
+  <data name="CueFixer_ReadinessTagCountMismatch" xml:space="preserve">
+    <value>Los tags indican {0} pistas, pero el CUE contiene {1}. La verificación puede no ser fiable.</value>
+  </data>
+  <data name="CueFixer_ReadinessTotalTracksUnknown" xml:space="preserve">
+    <value>No se encontró el tag TOTALTRACKS; se asume que las pistas etiquetadas están completas.</value>
+  </data>
+  <data name="CueFixer_ReadinessTagConflict" xml:space="preserve">
+    <value>Los tags TOTALTRACKS no coinciden; se usará el CUE explícito.</value>
+  </data>
+  <data name="CueFixer_ReadinessTrackCountConflict" xml:space="preserve">
+    <value>TOTALTRACKS no es coherente entre archivos; no se puede generar un CUE de forma fiable.</value>
+  </data>
+  <data name="CueFixer_ReadinessTrackNumberUnknown" xml:space="preserve">
+    <value>Algunos archivos no tienen número de pista; revisa los tags o los nombres de archivo.</value>
+  </data>
+  <data name="CueFixer_ReadinessMultipleAlbums" xml:space="preserve">
+    <value>La carpeta parece contener varios álbumes o discos; AccurateRip/CTDB solo pueden verificar un álbum completo por carpeta.</value>
+  </data>
   <data name="AlbumDetail_HeaderVerified" xml:space="preserve">
     <value>La verificación en bases de datos coincide.</value>
   </data>
@@ -857,6 +908,9 @@
   </data>
   <data name="Scanner_SingleTrackLooseFile" xml:space="preserve">
     <value>Se añadió un único archivo de audio suelto; la verificación puede ser limitada sin un CUE completo del álbum.</value>
+  </data>
+  <data name="Scanner_LooseAudioNotSupported" xml:space="preserve">
+    <value>No se aceptan archivos de audio sueltos. Escanea la carpeta completa del álbum o su hoja CUE.</value>
   </data>
   <data name="Scanner_MultipleAlbumsInLooseFiles" xml:space="preserve">
     <value>Los archivos parecen pertenecer a distintos álbumes o no se pudieron agrupar de forma fiable.</value>
