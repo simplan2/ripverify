@@ -9,6 +9,9 @@
     d:DesignWidth="920"
     x:DataType="vm:AlbumDetailViewModel"
     mc:Ignorable="d">
+    <UserControl.Resources>
+        <StreamGeometry x:Key="IconBack">M19 12H5M12 19l-7-7 7-7</StreamGeometry>
+    </UserControl.Resources>
 
     <Grid RowDefinitions="Auto,*,68">
 
@@ -104,6 +107,15 @@
                             Height="10"
                             VerticalAlignment="Center"
                             Fill="{Binding HeaderSummaryBrush}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{Binding HeaderSummaryPrefixBrush}"
+                            IsVisible="{Binding HasHeaderSummaryPrefix}"
+                            Text="{Binding HeaderSummaryPrefixText}"
+                            TextTrimming="CharacterEllipsis"
+                            TextWrapping="NoWrap" />
                         <TextBlock
                             VerticalAlignment="Center"
                             FontSize="12"
@@ -633,10 +645,36 @@
 
                     <Button
                         Grid.Column="0"
+                        Padding="8,4"
+                        VerticalAlignment="Center"
+                        VerticalContentAlignment="Center"
                         Classes="ghost"
                         Command="{Binding CloseCommand}"
-                        Content="{Binding CloseText}"
-                        ToolTip.Tip="{Binding BackToolTip}" />
+                        Foreground="{StaticResource RvTextSecondaryBrush}"
+                        ToolTip.Tip="{Binding BackToolTip}">
+                        <StackPanel
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Path
+                                Width="12"
+                                Height="12"
+                                VerticalAlignment="Center"
+                                Data="{StaticResource IconBack}"
+                                Fill="Transparent"
+                                Stretch="Uniform"
+                                Stroke="{Binding $parent[Button].Foreground}"
+                                StrokeLineCap="Round"
+                                StrokeThickness="1.8" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="13"
+                                FontWeight="SemiBold"
+                                LineHeight="16"
+                                Text="{Binding CloseText}" />
+                        </StackPanel>
+                    </Button>
+
                     <StackPanel
                         Grid.Column="1"
                         Margin="8,0"

@@ -149,9 +149,15 @@ public sealed class CueToolsOutputParser
                         ctdbTocId = tocIdMatch.Groups[1].Value.Trim();
 
                     if (line.Contains("disk not present", StringComparison.OrdinalIgnoreCase) ||
-                        line.Contains("not found", StringComparison.OrdinalIgnoreCase))
+                        line.Contains("not found in database", StringComparison.OrdinalIgnoreCase))
                     {
                         ctdbMissing = true;
+                    }
+                    else if (line.Contains("database access error", StringComparison.OrdinalIgnoreCase) ||
+                             line.Contains("timed out", StringComparison.OrdinalIgnoreCase) ||
+                             line.Contains("timeout", StringComparison.OrdinalIgnoreCase))
+                    {
+                        parserWarnings.Add("Parser_CtdbAccessError");
                     }
                     else if (line.Contains("found", StringComparison.OrdinalIgnoreCase))
                     {

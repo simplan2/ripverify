@@ -81,6 +81,9 @@ public static class UserMessageLocalizer
             if (key.StartsWith("CueFixer_ReadinessMissingTracks:", StringComparison.Ordinal))
                 return FormatMissingTracks(localization, key, language);
 
+            if (key.StartsWith("CueFixer_ReadinessNonRedBook:", StringComparison.Ordinal))
+                return FormatNonRedBook(localization, key, language);
+
             if (key.StartsWith("CueFixer_ReadinessDuplicateTrack:", StringComparison.Ordinal))
                 return FormatOne(localization, "CueFixer_ReadinessDuplicateTrack", key, language);
 
@@ -140,6 +143,24 @@ public static class UserMessageLocalizer
             CultureInfo.CurrentCulture,
             Translate(localization, messageKey, language),
             tracks);
+    }
+
+    private static string FormatNonRedBook(ILocalizationService localization, string key, string? language)
+    {
+        const string prefix = "CueFixer_ReadinessNonRedBook:";
+        var payload = key[prefix.Length..];
+        var parts = payload.Split('|');
+        var count = parts.Length > 0 ? parts[0] : "1";
+        var tracks = parts.Length > 1 ? parts[1] : "?";
+        var details = parts.Length > 2 ? parts[2] : "?";
+        var messageKey = count == "1"
+            ? "CueFixer_ReadinessNonRedBook_Singular"
+            : "CueFixer_ReadinessNonRedBook_Plural";
+        return string.Format(
+            CultureInfo.CurrentCulture,
+            Translate(localization, messageKey, language),
+            tracks,
+            details);
     }
 
     private static string FormatOne(ILocalizationService localization, string messageKey, string key, string? language)

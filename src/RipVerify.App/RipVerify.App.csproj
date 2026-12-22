@@ -1,21 +1,13 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net11.0</TargetFramework>
     <AssemblyName>RipVerify</AssemblyName>
     <RootNamespace>RipVerify.App</RootNamespace>
-    <Nullable>enable</Nullable>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
-    <Version>1.0.0</Version>
-    <InformationalVersion>1.0.0</InformationalVersion>
-    <Company>Simplan</Company>
-    <Authors>Juan Esteban V.</Authors>
-    <Product>RipVerify</Product>
-    <Copyright>Copyright © 2026 RipVerify</Copyright>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>$(Version)</InformationalVersion>
+    <Company>RipVerify</Company>
   </PropertyGroup>
 
   <ItemGroup>

@@ -10,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using RipVerify.App.Converters;
+using RipVerify.App.Styles;
 using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
 using RipVerify.Core.Services;
@@ -48,7 +49,10 @@ public partial class AlbumDetailViewModel : ViewModelBase
     [ObservableProperty] private string _trackCountText = string.Empty;
     [ObservableProperty] private bool _hasHeaderSummary;
     [ObservableProperty] private string _headerSummaryText = string.Empty;
+    [ObservableProperty] private string _headerSummaryPrefixText = string.Empty;
+    [ObservableProperty] private bool _hasHeaderSummaryPrefix;
     [ObservableProperty] private IBrush _headerSummaryBrush = Brushes.Transparent;
+    [ObservableProperty] private IBrush _headerSummaryPrefixBrush = Brushes.Transparent;
     [ObservableProperty] private bool _hasResultBanner;
     [ObservableProperty] private bool _hasWarnings;
     [ObservableProperty] private IReadOnlyList<string> _warnings = Array.Empty<string>();
@@ -747,7 +751,10 @@ public partial class AlbumDetailViewModel : ViewModelBase
         {
             HasHeaderSummary = false;
             HeaderSummaryText = string.Empty;
+            HeaderSummaryPrefixText = string.Empty;
+            HasHeaderSummaryPrefix = false;
             HeaderSummaryBrush = Brushes.Transparent;
+            HeaderSummaryPrefixBrush = Brushes.Transparent;
             HasResultBanner = false;
             HasWarnings = false;
             Warnings = Array.Empty<string>();
@@ -756,8 +763,26 @@ public partial class AlbumDetailViewModel : ViewModelBase
 
         var outcome = VerificationPresentation.Overall(Result);
         HasHeaderSummary = true;
-        HeaderSummaryBrush = VerificationPresentation.BrushFor(outcome);
         HeaderSummaryText = OverallStatusDisplay;
+
+        if (outcome == VerificationOutcome.Verified)
+        {
+            var arFull = VerificationPresentation.IsFullMatch(Result.AccurateRipStatus, Result.AccurateRipMatches, Result.AccurateRipMismatches);
+            var ctdbFull = VerificationPresentation.IsFullMatch(Result.CtdbStatus, Result.CtdbMatches, Result.CtdbMismatches);
+            HeaderSummaryPrefixText = arFull && ctdbFull ? "AR+CTDB" : arFull ? "AR" : "CTDB";
+            HasHeaderSummaryPrefix = true;
+
+            var verifiedBrush = VerificationPresentation.BrushForVerifiedOutcome(Result);
+            HeaderSummaryBrush = verifiedBrush;
+            HeaderSummaryPrefixBrush = verifiedBrush;
+        }
+        else
+        {
+            HeaderSummaryBrush = VerificationPresentation.BrushFor(outcome);
+            HeaderSummaryPrefixText = string.Empty;
+            HasHeaderSummaryPrefix = false;
+            HeaderSummaryPrefixBrush = Brushes.Transparent;
+        }
 
         var warnings = new List<string>();
         void AddWarning(string? text)

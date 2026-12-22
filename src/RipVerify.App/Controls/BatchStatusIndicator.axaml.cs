@@ -28,6 +28,7 @@ public partial class BatchStatusIndicator : UserControl
     private readonly Ellipse _statusRing;
     private readonly Viewbox _pendingIcon;
     private readonly Viewbox _completedVerifiedIcon;
+    private readonly Avalonia.Controls.Shapes.Path _completedVerifiedPath;
     private readonly Viewbox _completedMismatchIcon;
     private readonly Viewbox _completedNotFoundIcon;
     private readonly Viewbox _completedNoDataIcon;
@@ -46,6 +47,7 @@ public partial class BatchStatusIndicator : UserControl
         _statusRing = this.FindControl<Ellipse>("StatusRing")!;
         _pendingIcon = this.FindControl<Viewbox>("PendingIcon")!;
         _completedVerifiedIcon = this.FindControl<Viewbox>("CompletedVerifiedIcon")!;
+        _completedVerifiedPath = this.FindControl<Avalonia.Controls.Shapes.Path>("CompletedVerifiedPath")!;
         _completedMismatchIcon = this.FindControl<Viewbox>("CompletedMismatchIcon")!;
         _completedNotFoundIcon = this.FindControl<Viewbox>("CompletedNotFoundIcon")!;
         _completedNoDataIcon = this.FindControl<Viewbox>("CompletedNoDataIcon")!;
@@ -100,7 +102,13 @@ public partial class BatchStatusIndicator : UserControl
         SetVisible(_spinnerHost, isActive);
         SetVisible(_statusRing, isActive);
         SetVisible(_pendingIcon, status == BatchItemState.Pending);
-        SetVisible(_completedVerifiedIcon, status == BatchItemState.Completed && outcome == VerificationOutcome.Verified);
+        var isVerified = status == BatchItemState.Completed && outcome == VerificationOutcome.Verified;
+        SetVisible(_completedVerifiedIcon, isVerified);
+        if (isVerified && Result is not null)
+        {
+            var verifiedBrush = VerificationPresentation.BrushForVerifiedOutcome(Result);
+            if (!ReferenceEquals(_completedVerifiedPath.Stroke, verifiedBrush)) _completedVerifiedPath.Stroke = verifiedBrush;
+        }
         SetVisible(_completedMismatchIcon, status == BatchItemState.Completed && outcome is VerificationOutcome.Mismatch or VerificationOutcome.Partial);
         SetVisible(_completedNotFoundIcon, status == BatchItemState.Completed && outcome == VerificationOutcome.NotFound);
         SetVisible(_completedNoDataIcon, status == BatchItemState.Completed && outcome == VerificationOutcome.NoData);

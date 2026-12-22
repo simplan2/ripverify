@@ -17,12 +17,13 @@ public partial class AboutViewModel : ViewModelBase
     [ObservableProperty] private string _companyLabel = string.Empty;
     [ObservableProperty] private string _authorLabel = string.Empty;
     [ObservableProperty] private string _closeText = string.Empty;
+    [ObservableProperty] private string _licenseLabel = string.Empty;
 
     public static string AppName => GetAssemblyMetadata<AssemblyProductAttribute>(a => a.Product) ?? "RipVerify";
     public static string VersionValue => GetVersion();
-    public static string CompanyValue => GetAssemblyMetadata<AssemblyCompanyAttribute>(a => a.Company) ?? "Simplan";
+    public static string CompanyValue => GetAssemblyMetadata<AssemblyCompanyAttribute>(a => a.Company) ?? "RipVerify";
     public static string AuthorValue => GetAuthors();
-    public static string CopyrightValue => GetAssemblyMetadata<AssemblyCopyrightAttribute>(a => a.Copyright) ?? "© 2026 Simplan. All rights reserved.";
+    public static string CopyrightValue => GetAssemblyMetadata<AssemblyCopyrightAttribute>(a => a.Copyright) ?? "© 2026 RipVerify. All rights reserved.";
 
     public AboutViewModel(ILocalizationService localizationService)
     {
@@ -38,6 +39,7 @@ public partial class AboutViewModel : ViewModelBase
         CompanyLabel = _localizationService.GetString("AboutCompanyLabel");
         AuthorLabel = _localizationService.GetString("AboutAuthorLabel");
         CloseText = _localizationService.GetString("AboutClose");
+        LicenseLabel = _localizationService.GetString("AboutLicense");
     }
 
     [RelayCommand]

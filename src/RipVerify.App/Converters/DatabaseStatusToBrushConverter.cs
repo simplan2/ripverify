@@ -73,11 +73,18 @@ public static class VerificationPresentation
         return VerificationOutcome.NoData;
     }
 
-    private static bool IsFullMatch(AccurateRipStatus status, int matches, int mismatches) =>
+    public static bool IsFullMatch(AccurateRipStatus status, int matches, int mismatches) =>
         status == AccurateRipStatus.AccuratelyRipped || (matches > 0 && mismatches == 0);
 
-    private static bool IsFullMatch(CtdbStatus status, int matches, int mismatches) =>
+    public static bool IsFullMatch(CtdbStatus status, int matches, int mismatches) =>
         status == CtdbStatus.AccuratelyRipped || (matches > 0 && mismatches == 0);
+
+    public static bool IsBothSourceVerified(VerificationResult result) =>
+        IsFullMatch(result.AccurateRipStatus, result.AccurateRipMatches, result.AccurateRipMismatches) &&
+        IsFullMatch(result.CtdbStatus, result.CtdbMatches, result.CtdbMismatches);
+
+    public static IBrush BrushForVerifiedOutcome(VerificationResult result) =>
+        IsBothSourceVerified(result) ? AppBrushes.Verified : AppBrushes.Success;
 
     private static bool IsPartialMatch(int matches, int mismatches) => matches > 0 && mismatches > 0;
 }

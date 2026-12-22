@@ -421,7 +421,9 @@ public partial class MainWindowViewModel : ViewModelBase, IDisposable
         item.ResultToolTip = $"{_localizationService.GetString("Result_SourceAccurateRip")}: {GetSourceStatusText(result.AccurateRipStatus)}\n{_localizationService.GetString("Result_SourceCtdb")}: {GetSourceStatusText(result.CtdbStatus)}";
 
         var overall = VerificationPresentation.Overall(result);
-        item.ResultBrush = VerificationPresentation.BrushFor(overall);
+        item.ResultBrush = overall == VerificationOutcome.Verified
+            ? VerificationPresentation.BrushForVerifiedOutcome(result)
+            : VerificationPresentation.BrushFor(overall);
         item.ResultBorderBrush = AppBrushes.Get("RvBorderBrush");
         item.ResultBackgroundBrush = AppBrushes.Get("RvNeutralSurfaceBrush");
         item.ResultSummaryText = _localizationService.GetString(overall switch

@@ -1,10 +1,15 @@
-﻿using RipVerify.Core.Abstractions;
+﻿using System.Text.RegularExpressions;
+using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
 
 namespace RipVerify.Infrastructure.Audio;
 
 public sealed class TagLibMetadataReader : ICueMetadataReader
 {
+    private static readonly Regex LeadingTrackNumberPattern = new(
+        @"^\s*(\d{1,2})(?=[\s.\-_)\]]|$)",
+        RegexOptions.CultureInvariant);
+
     private static readonly string[] TrackIncompleteWarnings = { "TrackIncomplete" };
     private static readonly string[] CoverFileNames =
     {
@@ -50,7 +55,11 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                     }
                 }
                 var hasTrackNumberTag = file.Tag.Track > 0;
-                var trackNumber = hasTrackNumberTag ? (int)file.Tag.Track : i + 1;
+                var inferredTrackNumber = hasTrackNumberTag ? 0 : TryGetTrackNumberFromFileName(filePath);
+                var hasKnownTrackNumber = hasTrackNumberTag || inferredTrackNumber > 0;
+                var trackNumber = hasTrackNumberTag
+                    ? (int)file.Tag.Track
+                    : inferredTrackNumber > 0 ? inferredTrackNumber : i + 1;
                 var taggedTrackCount = file.Tag.TrackCount;
                 if (taggedTrackCount > 0)
                 {
@@ -118,7 +127,7 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                 tracks.Add(new TrackMetadata
                 {
                     Number = trackNumber,
-                    HasTrackNumberTag = hasTrackNumberTag,
+                    HasTrackNumberTag = hasKnownTrackNumber,
                     Title = MetadataFallback.ResolveTrackTitle(taggedTitle, filePath),
                     Album = MetadataFallback.ResolveAlbum(candidateAlbum, filePath),
                     Artist = (file.Tag.FirstAlbumArtist ?? file.Tag.FirstPerformer ?? string.Empty).Trim(),
@@ -127,16 +136,18 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
                     Duration = file.Properties.Duration,
                     SampleRateHz = file.Properties.AudioSampleRate,
                     BitsPerSample = file.Properties.BitsPerSample,
+                    Channels = file.Properties.AudioChannels,
                     FilePath = filePath
                 });
             }
             catch
             {
                 metadataFallbackUsed = true;
+                var inferredTrackNumber = TryGetTrackNumberFromFileName(filePath);
                 tracks.Add(new TrackMetadata
                 {
-                    Number = i + 1,
-                    HasTrackNumberTag = false,
+                    Number = inferredTrackNumber > 0 ? inferredTrackNumber : i + 1,
+                    HasTrackNumberTag = inferredTrackNumber > 0,
                     Album = MetadataFallback.ResolveAlbum(null, filePath),
                     Title = MetadataFallback.ResolveTrackTitle(null, filePath),
                     Isrc = null,
@@ -186,6 +197,17 @@ public sealed class TagLibMetadataReader : ICueMetadataReader
             CoverArtMimeType = coverArtMimeType ?? "image/jpeg",
             CoverArtSourcePath = coverArtSourcePath
         });
+    }
+
+    private static int TryGetTrackNumberFromFileName(string filePath)
+    {
+        var name = Path.GetFileNameWithoutExtension(filePath);
+        if (string.IsNullOrWhiteSpace(name)) return 0;
+
+        var match = LeadingTrackNumberPattern.Match(name);
+        if (!match.Success) return 0;
+        if (!int.TryParse(match.Groups[1].Value, out var number)) return 0;
+        return number is >= 1 and <= 99 ? number : 0;
     }
 
     private static (byte[]? Bytes, string? MimeType, string? SourcePath) ReadFolderCover(

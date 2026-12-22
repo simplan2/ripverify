@@ -25,8 +25,17 @@
     <SolidColorBrush x:Key="RvControlHoverBrush" Color="#45475A" />
     <SolidColorBrush x:Key="RvControlPressedBrush" Color="#585B70" />
     <SolidColorBrush x:Key="RvAccentDisabledSurfaceBrush" Color="#2A2A3C" />
-    <SolidColorBrush x:Key="RvDangerSurfaceBrush" Color="#3A2028" />
+    <SolidColorBrush x:Key="RvDangerSurfaceBrush" Color="#3D222A" />
     <SolidColorBrush x:Key="RvIndicatorMutedBrush" Color="#9399B2" />
+
+  <!-- Brush keys Buton Cancel-->
+  <SolidColorBrush x:Key="CancelButtonBackgroundBrush" Color="#9E3542" />
+  <SolidColorBrush x:Key="CancelButtonHoverBackgroundBrush" Color="#B53E4D" />
+  <SolidColorBrush x:Key="CancelButtonPressedBackgroundBrush" Color="#7C2631" />
+  
+  <SolidColorBrush x:Key="CancelButtonBorderBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="CancelButtonHoverBorderBrush" Color="Transparent" />
+  <SolidColorBrush x:Key="CancelButtonForegroundBrush" Color="#F8FAFC" />
 
     <!--  ==================== ACCENT ====================  -->
     <SolidColorBrush x:Key="AccentFocusBrush" Color="#89B4FA" />
@@ -50,14 +59,14 @@
     <SolidColorBrush x:Key="StatusUndeterminedBrush" Color="#E67E22" />
     <SolidColorBrush x:Key="StatusFakeBrush" Color="#FF7A70" />
     <SolidColorBrush x:Key="StatusUnprocessableBrush" Color="#95A5A6" />
-    <SolidColorBrush x:Key="RvDangerBrush" Color="#FF5C4D" />
+    <SolidColorBrush x:Key="RvDangerBrush" Color="#FF5E4F" />
     <SolidColorBrush x:Key="RvWarningBrush" Color="#F9E2AF" />
-    <SolidColorBrush x:Key="RvSuccessBrush" Color="#A6E3A1" />
+    <SolidColorBrush x:Key="RvSuccessBrush" Color="#A5E39F" />
     <SolidColorBrush x:Key="RvTrackAccentBrush" Color="#CBA6F7" />
     <SolidColorBrush x:Key="RvTrackUnknownBrush" Color="#8A8F98" />
 
     <!--  ==================== SEMANTIC SURFACES ====================  -->
-    <SolidColorBrush x:Key="RvWarningSurfaceBrush" Color="#2B2415" />
+    <SolidColorBrush x:Key="RvWarningSurfaceBrush" Color="#2E2717" />
     <SolidColorBrush x:Key="RvWarningSurfaceStrongBrush" Color="#332612" />
     <SolidColorBrush x:Key="RvSuccessSurfaceBrush" Color="#182920" />
     <SolidColorBrush x:Key="RvNeutralSurfaceBrush" Color="#252733" />

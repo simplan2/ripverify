@@ -329,12 +329,7 @@
                                 Stretch="Uniform"
                                 Stroke="{StaticResource RvTextSecondaryBrush}"
                                 StrokeLineCap="Round"
-                                StrokeThickness="1.8" />
-                            <!--<TextBlock
-                                FontSize="18"
-                                FontWeight="Bold"
-                                Foreground="{StaticResource RvTextSecondaryBrush}"
-                                Text="&#x22EF;" />-->
+                                StrokeThickness="1.8" />                      
                             <Button.Flyout>
                                 <MenuFlyout Placement="BottomEdgeAlignedRight">
                                     <MenuItem Name="OpenFileMenuItem" Header="{Binding OpenFileText}" />
@@ -409,7 +404,6 @@
                                 Foreground="{StaticResource RvTextMutedBrush}"
                                 Text="{Binding DurationLabel}" />
                         </Grid>
-
 
                         <Grid
                             Grid.Row="1"

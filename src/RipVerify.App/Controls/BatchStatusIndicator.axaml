@@ -78,6 +78,7 @@
             IsVisible="False">
             <Canvas Width="26" Height="26">
                 <Path
+                    x:Name="CompletedVerifiedPath"
                     Data="M5,12 L10,17 L19,7"
                     Stroke="{DynamicResource StatusVerifiedBrush}"
                     StrokeJoin="Round"

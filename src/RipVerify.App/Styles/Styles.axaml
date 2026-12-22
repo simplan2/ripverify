@@ -267,21 +267,22 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
-  <Style Selector="Button.ghost.batchRunning">
-    <Setter Property="Foreground" Value="White" />
-  </Style>
-  <Style Selector="Button.ghost.batchRunning /template/ ContentPresenter">
-    <Setter Property="BorderBrush" Value="{StaticResource RvDangerSurfaceBrush}" />
-    <Setter Property="Background" Value="{StaticResource RvDangerBrush}" />
-  </Style>
-    <!--<Style Selector="Button.ghost.batchRunning">
-        <Setter Property="Foreground" Value="{StaticResource RvDangerBrush}" />
+
+    <Style Selector="Button.ghost.batchRunning">
+        <Setter Property="Foreground" Value="{StaticResource CancelButtonForegroundBrush}" />
     </Style>
     <Style Selector="Button.ghost.batchRunning /template/ ContentPresenter">
-        <Setter Property="BorderBrush" Value="{StaticResource RvDangerBrush}" />
-        <Setter Property="Background" Value="{StaticResource RvDangerSurfaceBrush}" />
-    </Style>-->
-
+        <Setter Property="BorderBrush" Value="{StaticResource CancelButtonBorderBrush}" />
+        <Setter Property="Background" Value="{StaticResource CancelButtonBackgroundBrush}" />
+    </Style>
+    <Style Selector="Button.ghost.batchRunning:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CancelButtonHoverBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CancelButtonHoverBorderBrush}" />
+    </Style>
+    <Style Selector="Button.ghost.batchRunning:pressed /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource CancelButtonPressedBackgroundBrush}" />
+    </Style>
+<!--  Style ListBox  -->
     <Style Selector="ListBoxItem">
         <Setter Property="Padding" Value="0" />
         <Setter Property="Margin" Value="0,0,0,6" />
@@ -335,9 +336,9 @@
         <Setter Property="BorderThickness" Value="2" />
     </Style>
 
-  <!-- ========================================== -->
-  <!--  ESTILOS PARA TEXTBOX  -->
-  <!-- ========================================== -->
+    <!--  ==========================================  -->
+    <!--  ESTILOS PARA TEXTBOX  -->
+    <!--  ==========================================  -->
     <Style Selector="TextBox">
         <Setter Property="Background" Value="{StaticResource RvInputBrush}" />
         <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
@@ -360,7 +361,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
     </Style>
 
-    <!--  Estado: Enfocado -->
+    <!--  Estado: Enfocado  -->
     <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
         <Setter Property="Background" Value="{StaticResource RvInputBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
@@ -384,126 +385,134 @@
         <Setter Property="FontWeight" Value="Medium" />
     </Style>
 
-  <!-- ========================================== -->
-  <!--  ESTILOS PARA COMBOBOX (Catppuccin Mocha)  -->
-  <!-- ========================================== -->
-  <Style Selector="ComboBox">
-    <Setter Property="Background" Value="{StaticResource RvInputBrush}" />
-    <!-- Crust -->
-    <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="9" />
-    <Setter Property="Padding" Value="12,0" />
-    <Setter Property="MinHeight" Value="38" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-  </Style>
-  <Style Selector="ComboBox:pointerover /template/ Border#VisualLayer">
-    <Setter Property="Background" Value="{StaticResource RvInputHoverBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
-  </Style>
-  <Style Selector="ComboBox:focus /template/ Border#VisualLayer">
-    <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
-  </Style>
+    <!--  ==========================================  -->
+    <!--  ESTILOS PARA COMBOBOX (Catppuccin Mocha)  -->
+    <!--  ==========================================  -->
+    <Style Selector="ComboBox">
+        <Setter Property="Background" Value="{StaticResource RvInputBrush}" />
+        <!--  Crust  -->
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ComboBox:pointerover /template/ Border#VisualLayer">
+        <Setter Property="Background" Value="{StaticResource RvInputHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderStrongBrush}" />
+    </Style>
+    <Style Selector="ComboBox:focus /template/ Border#VisualLayer">
+        <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
+    </Style>
 
-  <!-- ========================================== -->
-  <!-- ESTILOS PARA NUMERICUPDOWN                 -->
-  <!-- ========================================== -->
-  <Style Selector="NumericUpDown">
-    <Setter Property="Background" Value="{StaticResource RvInputBrush}" />
-    <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="9" />
-    <Setter Property="MinHeight" Value="38" />
-    <Setter Property="HorizontalAlignment" Value="Stretch" />
-  </Style>
-  <Style Selector="NumericUpDown:buttonleft">
-    <Setter Property="Background" Value="{StaticResource RvControlBrush}" />
-  </Style>
-  
-  <!-- Sincronización del TextBox interno del NumericUpDown -->
-  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="MinHeight" Value="36" />
-    <Setter Property="Padding" Value="12,0" />
-  </Style>
-  <Style Selector="NumericUpDown:focus-within">
-    <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
-  </Style>
+    <!--  ==========================================  -->
+    <!--  ESTILOS PARA NUMERICUPDOWN  -->
+    <!--  ==========================================  -->
+    <Style Selector="NumericUpDown">
+        <Setter Property="Background" Value="{StaticResource RvInputBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="NumericUpDown:buttonleft">
+        <Setter Property="Background" Value="{StaticResource RvControlBrush}" />
+    </Style>
 
-  <!--  Path Icon  -->
-  <Style Selector="Button.modeToggle Path.SegmentIcon">
-    <Setter Property="Width" Value="14"/>
-    <Setter Property="Height" Value="14"/>
-    <Setter Property="Margin" Value="1"/>
-    <Setter Property="Stretch" Value="Uniform"/>
-    <Setter Property="Fill" Value="Transparent"/>
-    <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}"/>
-    <Setter Property="StrokeThickness" Value="1.85"/>
-    <Setter Property="StrokeLineCap" Value="Round"/>
-    <Setter Property="StrokeJoin" Value="Round"/>
-  </Style>
-  <!--  ============ Style Menu Path Icon ============  -->
-  <Style Selector="MenuItem Path.MenuIcon">
-    <Setter Property="Width" Value="15"/>
-    <Setter Property="Height" Value="15"/>
-    <Setter Property="Margin" Value="1"/>
-    <Setter Property="Stretch" Value="Uniform"/>
-    <Setter Property="Fill" Value="Transparent"/>
-    <Setter Property="Stroke" Value="{Binding $parent[MenuItem].Foreground}"/>
-    <Setter Property="StrokeThickness" Value="1.8"/>
-    <Setter Property="StrokeLineCap" Value="Round"/>
-    <Setter Property="StrokeJoin" Value="Round"/>
-  </Style>
+    <!--  Sincronización del TextBox interno del NumericUpDown  -->
+    <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <Style Selector="NumericUpDown:focus-within">
+        <Setter Property="BorderBrush" Value="{StaticResource RvAccentBrush}" />
+    </Style>
 
-  <!--  ==================== MENU FLYOUTS ====================  -->
-  <Style Selector="MenuFlyoutPresenter">
-    <Setter Property="Background" Value="{StaticResource RvBgMenuBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Padding" Value="4" />
-    <Setter Property="MinWidth" Value="160" />
-    <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
-  </Style>
+    <!--  Path Icon  -->
+    <Style Selector="Button.modeToggle Path.SegmentIcon">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="Stroke" Value="{Binding $parent[Button].Foreground}" />
+        <Setter Property="StrokeThickness" Value="1.85" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
+    <!--  ============ Style Menu Path Icon ============  -->
+    <Style Selector="MenuItem Path.MenuIcon">
+        <Setter Property="Width" Value="15" />
+        <Setter Property="Height" Value="15" />
+        <Setter Property="Margin" Value="1" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="Stroke" Value="{Binding $parent[MenuItem].Foreground}" />
+        <Setter Property="StrokeThickness" Value="1.8" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+    </Style>
 
-  <Style Selector="ContextMenu">
-    <Setter Property="Background" Value="{StaticResource RvBgMenuBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
-    <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
-    <Setter Property="Padding" Value="0" />
-  </Style>
+    <!--  ==================== MENU FLYOUTS ====================  -->
+    <Style Selector="MenuFlyoutPresenter">
+        <Setter Property="Background" Value="{StaticResource RvBgMenuBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+    </Style>
 
-  <Style Selector="MenuItem">
-    <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="FontSize" Value="13" />
-    <Setter Property="Padding" Value="10,0" />
-    <Setter Property="MinHeight" Value="34" />
-    <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="Margin" Value="0" />
-  </Style>
+    <Style Selector="ContextMenu">
+        <Setter Property="Background" Value="{StaticResource RvBgMenuBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource RvBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
 
-  <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot">
-    <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
-  </Style>
-  <Style Selector="MenuItem:selected /template/ Border#PART_LayoutRoot">
-    <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
-  </Style>
-  <Style Selector="MenuItem:pressed /template/ Border#PART_LayoutRoot">
-    <Setter Property="Background" Value="{StaticResource RvSelectionPressedBrush}" />
-  </Style>
-  <Style Selector="MenuItem:disabled">
-    <Setter Property="Opacity" Value="0.45" />
-  </Style>
+    <Style Selector="MenuItem">
+        <Setter Property="Foreground" Value="{StaticResource RvTextPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Margin" Value="0" />
+    </Style>
 
-  <Style Selector="MenuFlyoutPresenter Separator, ContextMenu Separator">
-    <Setter Property="Background" Value="{StaticResource RvBorderBrush}" />
-    <Setter Property="Height" Value="1" />
-    <Setter Property="Margin" Value="6,4" />
-  </Style>
+    <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
+    </Style>
+    <Style Selector="MenuItem:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{StaticResource RvSelectionBrush}" />
+    </Style>
+    <Style Selector="MenuItem:pressed /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="{StaticResource RvSelectionPressedBrush}" />
+    </Style>
+    <Style Selector="MenuItem:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <Style Selector="MenuFlyoutPresenter Separator, ContextMenu Separator">
+        <Setter Property="Background" Value="{StaticResource RvBorderBrush}" />
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="6,4" />
+    </Style>
+
+    <!--  ==================== TOOLTIPS ====================  -->
+    <Style Selector="ToolTip">
+        <Setter Property="MaxWidth" Value="520" />
+    </Style>
+    <Style Selector="ToolTip TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
 </Styles>

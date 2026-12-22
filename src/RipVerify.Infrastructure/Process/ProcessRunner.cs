@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
@@ -15,6 +16,22 @@ public sealed class ProcessRunner : IProcessRunner
     {
         try { process.StandardOutput.Close(); } catch { }
         try { process.StandardError.Close(); } catch { }
+    }
+
+    private static Encoding GetPreferredConsoleEncoding()
+    {
+        try
+        {
+            var culture = CultureInfo.InstalledUICulture;
+            var codePage = culture.TextInfo.OEMCodePage > 0 ? culture.TextInfo.OEMCodePage : culture.TextInfo.ANSICodePage;
+            if (codePage > 0)
+                return Encoding.GetEncoding(codePage);
+        }
+        catch
+        {
+        }
+
+        return Encoding.UTF8;
     }
 
     private static async Task WaitForPipeReadersAsync(Task outputTask, Task errorTask, TimeSpan timeout)
@@ -96,13 +113,16 @@ public sealed class ProcessRunner : IProcessRunner
         }
 
         using var process = new System.Diagnostics.Process();
+        var outputEncoding = GetPreferredConsoleEncoding();
         var startInfo = new ProcessStartInfo
         {
             FileName = executablePath,
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
-            CreateNoWindow = true
+            CreateNoWindow = true,
+            StandardOutputEncoding = outputEncoding,
+            StandardErrorEncoding = outputEncoding
         };
 
         if (!string.IsNullOrWhiteSpace(workingDirectory))

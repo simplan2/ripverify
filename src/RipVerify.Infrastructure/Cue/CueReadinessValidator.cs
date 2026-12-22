@@ -70,6 +70,12 @@ public static class CueReadinessValidator
             issues.Add("CueFixer_ReadinessMultipleAlbums");
         }
 
+        var nonRedBook = GetNonRedBookTracks(scan);
+        if (nonRedBook.Count > 0)
+        {
+            issues.Add($"CueFixer_ReadinessNonRedBook:{nonRedBook.Count.ToString(CultureInfo.InvariantCulture)}|{FormatRanges(nonRedBook.Select(t => t.Number).Distinct().OrderBy(n => n).ToList())}|{FormatNonRedBookDetails(nonRedBook)}");
+        }
+
         if (cue.WasGenerated)
         {
             if (scan.Album is null || scan.Album.Tracks.Count == 0)
@@ -157,4 +163,44 @@ public static class CueReadinessValidator
         start == end
             ? start.ToString("00", CultureInfo.InvariantCulture)
             : $"{start.ToString("00", CultureInfo.InvariantCulture)}-{end.ToString("00", CultureInfo.InvariantCulture)}";
+
+    private static List<TrackMetadata> GetNonRedBookTracks(ScanResult scan)
+    {
+        var tracks = scan.Album?.Tracks;
+        if (tracks is null || tracks.Count == 0) return [];
+
+        return tracks
+            .Where(t => t.SampleRateHz > 0 || t.BitsPerSample > 0 || t.Channels > 0)
+            .Where(t => t.SampleRateHz != 44100 || t.BitsPerSample != 16 || t.Channels != 2)
+            .ToList();
+    }
+
+    private static string FormatNonRedBookDetails(IReadOnlyList<TrackMetadata> tracks)
+    {
+        var details = tracks
+            .Select(FormatTrackFormat)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        return string.Join("; ", details);
+    }
+
+    private static string FormatTrackFormat(TrackMetadata track)
+    {
+        var rate = track.SampleRateHz > 0
+            ? (track.SampleRateHz % 1000 == 0
+                ? $"{(track.SampleRateHz / 1000).ToString(CultureInfo.InvariantCulture)} kHz"
+                : $"{(track.SampleRateHz / 1000.0).ToString("0.###", CultureInfo.InvariantCulture)} kHz")
+            : "? kHz";
+        var bits = track.BitsPerSample > 0
+            ? $"{track.BitsPerSample.ToString(CultureInfo.InvariantCulture)}-bit"
+            : "?-bit";
+        var channels = track.Channels switch
+        {
+            1 => "mono",
+            2 => "stereo",
+            > 0 => $"{track.Channels.ToString(CultureInfo.InvariantCulture)}ch",
+            _ => "?ch"
+        };
+        return $"{bits}/{rate}/{channels}";
+    }
 }

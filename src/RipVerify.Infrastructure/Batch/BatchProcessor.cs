@@ -60,9 +60,11 @@ public sealed class BatchProcessor : IBatchProcessor
 
         Report(null, false);
 
-        for (var i = 0; i < inputs.Count; i++)
+        using var gate = new SemaphoreSlim(2);
+
+        async Task ProcessOneAsync(int index)
         {
-            var path = inputs[i].Paths.Count > 0 ? inputs[i].Paths[0] : string.Empty;
+            var path = inputs[index].Paths.Count > 0 ? inputs[index].Paths[0] : string.Empty;
             var current = new BatchItem
             {
                 InputPath = path,
@@ -79,27 +81,48 @@ public sealed class BatchProcessor : IBatchProcessor
             using var itemCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, itemToken);
             var linkedToken = itemCts.Token;
 
-            if (cancellationToken.IsCancellationRequested)
+            try
             {
-                cancelled += inputs.Count - i;
-                Report(null, true);
-                return;
+                await gate.WaitAsync(linkedToken).ConfigureAwait(false);
             }
-
-            if (itemToken.IsCancellationRequested)
+            catch (OperationCanceledException)
             {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    current = current with { State = BatchItemState.Cancelled, CompletedAt = DateTimeOffset.UtcNow };
+                    Interlocked.Increment(ref cancelled);
+                    Report(current, false);
+                    return;
+                }
+
                 current = current with { State = BatchItemState.Cancelled, CompletedAt = DateTimeOffset.UtcNow };
-                cancelled++;
+                Interlocked.Increment(ref cancelled);
                 Report(current, false);
-                continue;
+                return;
             }
 
             try
             {
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    current = current with { State = BatchItemState.Cancelled, CompletedAt = DateTimeOffset.UtcNow };
+                    Interlocked.Increment(ref cancelled);
+                    Report(current, false);
+                    return;
+                }
+
+                if (itemToken.IsCancellationRequested)
+                {
+                    current = current with { State = BatchItemState.Cancelled, CompletedAt = DateTimeOffset.UtcNow };
+                    Interlocked.Increment(ref cancelled);
+                    Report(current, false);
+                    return;
+                }
+
                 current = current with { State = BatchItemState.Scanning };
                 Report(current, false);
 
-                var scanResult = await _folderScanner.ScanAsync(inputs[i], linkedToken).ConfigureAwait(false);
+                var scanResult = await _folderScanner.ScanAsync(inputs[index], linkedToken).ConfigureAwait(false);
                 linkedToken.ThrowIfCancellationRequested();
                 current = current with { Scan = scanResult };
 
@@ -110,9 +133,9 @@ public sealed class BatchProcessor : IBatchProcessor
                     IReadOnlyList<string> scanErrors = scanResult.Errors.Count > 0 ? scanResult.Errors : NoAlbumsFound;
                     Log.Warning("Scan failed for {InputPath}: {Errors}", current.InputPath, string.Join(" | ", scanErrors));
                     current = current with { State = BatchItemState.Failed, Errors = scanErrors, CompletedAt = DateTimeOffset.UtcNow };
-                    failed++;
+                    Interlocked.Increment(ref failed);
                     Report(current, false);
-                    continue;
+                    return;
                 }
 
                 current = current with { State = BatchItemState.FixingCue };
@@ -127,9 +150,9 @@ public sealed class BatchProcessor : IBatchProcessor
                     IReadOnlyList<string> cueErrors = cueFixResult.Errors.Count > 0 ? cueFixResult.Errors : CuePreparationFailed;
                     Log.Warning("CUE preparation failed for {InputPath}: {Errors}", current.InputPath, string.Join(" | ", cueErrors));
                     current = current with { State = BatchItemState.Failed, Errors = cueErrors, CompletedAt = DateTimeOffset.UtcNow };
-                    failed++;
+                    Interlocked.Increment(ref failed);
                     Report(current, false);
-                    continue;
+                    return;
                 }
 
                 if (!cueFixResult.IsVerificationReady)
@@ -140,9 +163,9 @@ public sealed class BatchProcessor : IBatchProcessor
                         Notices = cueFixResult.ReadinessMessages,
                         CompletedAt = DateTimeOffset.UtcNow
                     };
-                    incomplete++;
+                    Interlocked.Increment(ref incomplete);
                     Report(current, false);
-                    continue;
+                    return;
                 }
 
                 current = current with { State = BatchItemState.VerifyingCueTools };
@@ -173,9 +196,9 @@ public sealed class BatchProcessor : IBatchProcessor
 
                     Log.Warning("CUETools verification failed for {InputPath}: {Error}", current.InputPath, detail ?? runResult.Process.ExitCode.ToString(CultureInfo.InvariantCulture));
                     current = current with { State = BatchItemState.Failed, Errors = errors, CompletedAt = DateTimeOffset.UtcNow };
-                    failed++;
+                    Interlocked.Increment(ref failed);
                     Report(current, false);
-                    continue;
+                    return;
                 }
 
                 var finalResult = CueToolsOutputParser.Parse(runResult, cueFixResult.Cue, _settingsService.Current) with
@@ -185,30 +208,39 @@ public sealed class BatchProcessor : IBatchProcessor
                 };
 
                 current = current with { Result = finalResult, State = BatchItemState.Completed, CompletedAt = DateTimeOffset.UtcNow };
-                completed++;
+                Interlocked.Increment(ref completed);
                 Report(current, false);
             }
             catch (Exception) when (cancellationToken.IsCancellationRequested)
             {
                 current = current with { State = BatchItemState.Cancelled, CompletedAt = DateTimeOffset.UtcNow };
-                cancelled += inputs.Count - i;
-                Report(current, true);
-                return;
+                Interlocked.Increment(ref cancelled);
+                Report(current, false);
             }
             catch (Exception) when (linkedToken.IsCancellationRequested)
             {
                 current = current with { State = BatchItemState.Cancelled, CompletedAt = DateTimeOffset.UtcNow };
-                cancelled++;
+                Interlocked.Increment(ref cancelled);
                 Report(current, false);
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Batch item failed for {InputPath}", current.InputPath);
                 current = current with { State = BatchItemState.Failed, Errors = UnexpectedError, CompletedAt = DateTimeOffset.UtcNow };
-                failed++;
+                Interlocked.Increment(ref failed);
                 Report(current, false);
             }
+            finally
+            {
+                gate.Release();
+            }
         }
+
+        var workers = new List<Task>(inputs.Count);
+        for (var i = 0; i < inputs.Count; i++)
+            workers.Add(ProcessOneAsync(i));
+
+        await Task.WhenAll(workers).ConfigureAwait(false);
 
         Report(null, true);
     }

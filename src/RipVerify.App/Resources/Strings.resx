@@ -822,6 +822,12 @@
   <data name="CueFixer_ReadinessMultipleAlbums" xml:space="preserve">
     <value>The folder appears to contain multiple albums or discs; AccurateRip/CTDB can only verify one complete album per folder.</value>
   </data>
+  <data name="CueFixer_ReadinessNonRedBook_Singular" xml:space="preserve">
+    <value>Track {0} is not CD audio format ({1}). AccurateRip/CTDB only verify PCM 16-bit/44.1 kHz/stereo.</value>
+  </data>
+  <data name="CueFixer_ReadinessNonRedBook_Plural" xml:space="preserve">
+    <value>Tracks {0} do not have CD audio format ({1}). AccurateRip/CTDB only verify PCM 16-bit/44.1 kHz/stereo.</value>
+  </data>
   <data name="AlbumDetail_HeaderVerified" xml:space="preserve">
     <value>Database verification matched.</value>
   </data>
@@ -1167,6 +1173,9 @@
   <data name="Parser_Cancelled" xml:space="preserve">
     <value>Verification was cancelled.</value>
   </data>
+  <data name="Parser_CtdbAccessError" xml:space="preserve">
+    <value>CTDB could not be queried (network/access error). AccurateRip result is still shown.</value>
+  </data>
   <data name="Parser_TimedOut" xml:space="preserve">
     <value>Verification timed out.</value>
   </data>
@@ -1406,5 +1415,8 @@
   </data>
   <data name="FirstRunLanguageHelp" xml:space="preserve">
     <value>Choose the language used by the application.</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>License</value>
   </data>
 </root>
