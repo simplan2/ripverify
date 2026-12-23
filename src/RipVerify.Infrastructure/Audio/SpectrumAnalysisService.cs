@@ -887,52 +887,33 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
         var invWsum2 = 1.0 / (wsum * wsum);
         var nyquistBin = binCount - 1;
 
-        var complex = new Complex[fftSize];
-        var columnPower = new double[binCount];
-
-        for (var col = 0; col < width; col++)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            Array.Clear(columnPower, 0, columnPower.Length);
-            var startFrame = col * framesPerColumn;
-            var endFrame = Math.Min(frameCount, startFrame + framesPerColumn);
-            var framesInCol = Math.Max(1, endFrame - startFrame);
-
-            for (var f = startFrame; f < endFrame; f++)
+        var workerCount = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+        var completedColumns = 0;
+        Parallel.For(
+            0,
+            width,
+            new ParallelOptions
             {
-                var start = f * hop;
-                for (var i = 0; i < fftSize; i++)
+                MaxDegreeOfParallelism = workerCount,
+                CancellationToken = cancellationToken
+            },
+            () => new ColumnBuffers(fftSize, binCount),
+            (col, _, buffers) =>
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                ComputeColumn(
+                    col, samples, width, height, frameCount, framesPerColumn, hop,
+                    fftSize, binCount, nyquistBin, window, invWsum2, rowBin, dbValues, buffers);
+
+                var completed = Interlocked.Increment(ref completedColumns);
+                if ((completed & 31) == 0)
                 {
-                    var idx = start + i;
-                    var sample = idx < samples.Length ? samples[idx] : 0f;
-                    complex[i] = new Complex(sample * window[i], 0);
+                    progress?.Report(0.58 + 0.42 * completed / (double)width);
                 }
 
-                FFT.Forward(complex);
-                for (var b = 1; b < binCount; b++)
-                {
-                    var re = complex[b].Real;
-                    var im = complex[b].Imaginary;
-                    var m2 = (re * re + im * im) * invWsum2;
-                    var pw = b == nyquistBin ? m2 : 2.0 * m2;
-                    columnPower[b] += pw;
-                }
-            }
-
-            for (var y = 0; y < height; y++)
-            {
-                var srcBin = rowBin[y];
-                var p = columnPower[srcBin] / framesInCol;
-                var db = 10.0 * Math.Log10(p + 1e-12);
-                var imgY = height - 1 - y;
-                dbValues[imgY * width + col] = (float)db;
-            }
-
-            if ((col & 31) == 0)
-            {
-                progress?.Report(0.58 + 0.42 * (col + 1) / (double)width);
-            }
-        }
+                return buffers;
+            },
+            _ => { });
 
         _spectrogramCache = new CachedSpectrogram
         {
@@ -948,6 +929,61 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
         };
 
         return ColorizeSpectrogram(_spectrogramCache, options, cancellationToken);
+    }
+
+    private static void ComputeColumn(
+        int col,
+        float[] samples,
+        int width,
+        int height,
+        int frameCount,
+        int framesPerColumn,
+        int hop,
+        int fftSize,
+        int binCount,
+        int nyquistBin,
+        double[] window,
+        double invWsum2,
+        int[] rowBin,
+        float[] dbValues,
+        ColumnBuffers buffers)
+    {
+        var complex = buffers.ComplexValues;
+        var columnPower = buffers.Power;
+        Array.Clear(columnPower, 0, columnPower.Length);
+        var startFrame = col * framesPerColumn;
+        var endFrame = Math.Min(frameCount, startFrame + framesPerColumn);
+        var framesInCol = Math.Max(1, endFrame - startFrame);
+
+        for (var f = startFrame; f < endFrame; f++)
+        {
+            var start = f * hop;
+            for (var i = 0; i < fftSize; i++)
+            {
+                var idx = start + i;
+                var sample = idx < samples.Length ? samples[idx] : 0f;
+                complex[i] = new Complex(sample * window[i], 0);
+            }
+
+            FFT.Forward(complex);
+            for (var b = 1; b < binCount; b++)
+            {
+                var re = complex[b].Real;
+                var im = complex[b].Imaginary;
+                var m2 = (re * re + im * im) * invWsum2;
+                var pw = b == nyquistBin ? m2 : 2.0 * m2;
+                columnPower[b] += pw;
+            }
+        }
+
+        for (var y = 0; y < height; y++)
+        {
+            var srcBin = rowBin[y];
+            var p = columnPower[srcBin] / framesInCol;
+            var db = 10.0 * Math.Log10(p + 1e-12);
+            var imgY = height - 1 - y;
+            dbValues[imgY * width + col] = (float)db;
+        }
     }
 
     private static SpectrogramData ColorizeSpectrogram(
@@ -1149,4 +1185,10 @@ public sealed class SpectrumAnalysisService : ISpectrumAnalysisService, IDisposa
     }
 
     private readonly record struct DecodedAudio(float[]? Samples, int SampleCount, int Channels);
+
+    private sealed class ColumnBuffers(int fftSize, int binCount)
+    {
+        public Complex[] ComplexValues { get; } = new Complex[fftSize];
+        public double[] Power { get; } = new double[binCount];
+    }
 }
