@@ -478,7 +478,7 @@
                         <Border
                             Grid.Row="3"
                             Margin="1,8,1,0"
-                            Padding="12,10"
+                            Padding="12,6"
                             Background="{StaticResource RvWarningSurfaceBrush}"
                             BorderThickness="0"
                             CornerRadius="0"
