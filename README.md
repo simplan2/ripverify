@@ -8,10 +8,8 @@ Aplicación de escritorio para Windows que verifica rips de audio CD y analiza e
 
 ## Descargas
 
-> Pendiente de publicación en Releases. Los enlaces se actualizarán cuando el primer release esté disponible.
-
-- Instalador EXE para Windows: `TODO: reemplazar por URL del instalador .exe`
-- Versión portátil (ZIP): `TODO: reemplazar por URL del paquete portátil`
+- Instalador EXE para Windows: https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64.exe
+- Versión portátil (ZIP): https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64-portable.zip
 
 ## Funciones
 
