@@ -823,10 +823,10 @@
     <value>La carpeta parece contener varios álbumes o discos; AccurateRip/CTDB solo pueden verificar un álbum completo por carpeta.</value>
   </data>
   <data name="CueFixer_ReadinessNonRedBook_Singular" xml:space="preserve">
-    <value>La pista {0} no tiene formato de CD de audio ({1}). AccurateRip/CTDB solo verifican PCM 16-bit/44.1 kHz/estéreo.</value>
+    <value>La pista {0} tiene formato {1}. Este formato no es compatible con CD de audio; AccurateRip y CTDB solo verifican archivos PCM 16-bit / 44.1 kHz / estéreo.</value>
   </data>
   <data name="CueFixer_ReadinessNonRedBook_Plural" xml:space="preserve">
-    <value>Las pistas {0} no tienen formato de CD de audio ({1}). AccurateRip/CTDB solo verifican PCM 16-bit/44.1 kHz/estéreo.</value>
+    <value>Las pistas {0} tienen formato {1}. Este formato no es compatible con CD de audio; AccurateRip y CTDB solo verifican archivos PCM 16-bit / 44.1 kHz / estéreo.</value>
   </data>
   <data name="AlbumDetail_HeaderVerified" xml:space="preserve">
     <value>La verificación en bases de datos coincide.</value>
@@ -1418,5 +1418,29 @@
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>Licencia</value>
+  </data>
+  <data name="SettingsSectionGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsSectionVerification" xml:space="preserve">
+    <value>Verificación</value>
+  </data>
+  <data name="SettingsSectionSpectrum" xml:space="preserve">
+    <value>Espectro</value>
+  </data>
+  <data name="SettingsConcurrency" xml:space="preserve">
+    <value>Verificaciones en paralelo</value>
+  </data>
+  <data name="SettingsConcurrencyHint" xml:space="preserve">
+    <value>Cantidad de álbumes verificados al mismo tiempo (1 a 4).</value>
+  </data>
+  <data name="SettingsSpectrumPalette" xml:space="preserve">
+    <value>Paleta de colores</value>
+  </data>
+  <data name="SettingsSpectrumMode" xml:space="preserve">
+    <value>Modo de análisis</value>
+  </data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve">
+    <value>Restaurar valores por defecto</value>
   </data>
 </root>

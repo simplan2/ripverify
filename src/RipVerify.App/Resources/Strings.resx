@@ -823,10 +823,10 @@
     <value>The folder appears to contain multiple albums or discs; AccurateRip/CTDB can only verify one complete album per folder.</value>
   </data>
   <data name="CueFixer_ReadinessNonRedBook_Singular" xml:space="preserve">
-    <value>Track {0} is not CD audio format ({1}). AccurateRip/CTDB only verify PCM 16-bit/44.1 kHz/stereo.</value>
+    <value>Track {0} is in {1} format. This format is not compatible with audio CDs; AccurateRip and CTDB only verify PCM 16-bit / 44.1 kHz / stereo files.</value>
   </data>
   <data name="CueFixer_ReadinessNonRedBook_Plural" xml:space="preserve">
-    <value>Tracks {0} do not have CD audio format ({1}). AccurateRip/CTDB only verify PCM 16-bit/44.1 kHz/stereo.</value>
+    <value>Tracks {0} are in {1} format. This format is not compatible with audio CDs; AccurateRip and CTDB only verify PCM 16-bit / 44.1 kHz / stereo files.</value>
   </data>
   <data name="AlbumDetail_HeaderVerified" xml:space="preserve">
     <value>Database verification matched.</value>
@@ -1418,5 +1418,29 @@
   </data>
   <data name="AboutLicense" xml:space="preserve">
     <value>License</value>
+  </data>
+  <data name="SettingsSectionGeneral" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SettingsSectionVerification" xml:space="preserve">
+    <value>Verification</value>
+  </data>
+  <data name="SettingsSectionSpectrum" xml:space="preserve">
+    <value>Spectrum</value>
+  </data>
+  <data name="SettingsConcurrency" xml:space="preserve">
+    <value>Concurrent verifications</value>
+  </data>
+  <data name="SettingsConcurrencyHint" xml:space="preserve">
+    <value>Number of albums verified at the same time (1 to 4).</value>
+  </data>
+  <data name="SettingsSpectrumPalette" xml:space="preserve">
+    <value>Color palette</value>
+  </data>
+  <data name="SettingsSpectrumMode" xml:space="preserve">
+    <value>Analysis mode</value>
+  </data>
+  <data name="SettingsRestoreDefaults" xml:space="preserve">
+    <value>Restore defaults</value>
   </data>
 </root>

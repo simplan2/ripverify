@@ -160,12 +160,16 @@ public partial class FirstRunWizardViewModel : ViewModelBase
 
         _localizationService.SetLanguage(SelectedLanguage);
 
+        var current = _settingsService.Current;
         var settings = new AppSettings
         {
             CueToolsPath = CueToolsPath?.Trim() ?? string.Empty,
             DefaultLanguage = SelectedLanguage == "es" ? "es" : "en",
             FirstRunCompleted = true,
-            LastMode = _settingsService.Current.LastMode
+            LastMode = current.LastMode,
+            VerificationConcurrency = current.VerificationConcurrency,
+            SpectrumPalette = current.SpectrumPalette,
+            SpectrumMode = current.SpectrumMode
         };
 
         try

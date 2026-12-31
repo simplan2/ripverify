@@ -379,7 +379,7 @@ public partial class SpectrumView : UserControl
 
         var graph = BuildExportSpectrogramPanel(vm, vm.SpectrogramImage, widthReduction);
 
-        var content = new StackPanel { Spacing = 12 };
+        var content = new StackPanel { Spacing = 22 };
         content.Children.Add(headerPanel);
         content.Children.Add(graph);
 
@@ -426,24 +426,11 @@ public partial class SpectrumView : UserControl
         var grid = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
-            RowDefinitions = new RowDefinitions("Auto,Auto,Auto")
+            RowDefinitions = new RowDefinitions("Auto,Auto")
         };
-
-        var levelLabel = new TextBlock
-        {
-            Text = vm.LevelAxisLabel,
-            Foreground = textSecondary,
-            FontSize = 11,
-            Margin = new Thickness(8, 0, 0, 6),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        Grid.SetRow(levelLabel, 0);
-        Grid.SetColumn(levelLabel, 2);
-        grid.Children.Add(levelLabel);
 
         var freqAxis = BuildExportFreqAxis(vm, borderH, displayH, textSecondary);
-        Grid.SetRow(freqAxis, 1);
+        Grid.SetRow(freqAxis, 0);
         Grid.SetColumn(freqAxis, 0);
         grid.Children.Add(freqAxis);
 
@@ -470,17 +457,17 @@ public partial class SpectrumView : UserControl
             BorderThickness = new Thickness(1),
             IsHitTestVisible = false
         });
-        Grid.SetRow(imageGrid, 1);
+        Grid.SetRow(imageGrid, 0);
         Grid.SetColumn(imageGrid, 1);
         grid.Children.Add(imageGrid);
         var legend = BuildExportLevelLegend(vm, textSecondary, borderH);
-        Grid.SetRow(legend, 1);
+        Grid.SetRow(legend, 0);
         Grid.SetColumn(legend, 2);
         grid.Children.Add(legend);
 
         var timeAxis = BuildExportTimeAxis(vm, textSecondary, displayW);
         timeAxis.Margin = new Thickness(0, 4, 0, 0);
-        Grid.SetRow(timeAxis, 2);
+        Grid.SetRow(timeAxis, 1);
         Grid.SetColumn(timeAxis, 1);
         grid.Children.Add(timeAxis);
 
@@ -659,7 +646,8 @@ public partial class SpectrumView : UserControl
 
         try
         {
-            using var rtb = RenderExportBitmap();
+            // Render the export bitmap at 2x scale for better quality when copying to clipboard
+            using var rtb = RenderExportBitmap(140.0);
             if (rtb is null)
             {
                 vm.SetExportNotice(vm.CopyImageFailedText, isError: true);
@@ -695,7 +683,8 @@ public partial class SpectrumView : UserControl
 
         try
         {
-            using var rtb = RenderExportBitmap(100.0);
+            // Apliccar reducción de ancho para exportación de imagen, si es necesario
+            using var rtb = RenderExportBitmap(140.0);
             if (rtb is null)
             {
                 vm.SetExportNotice(vm.SaveImageFailedText, isError: true);

@@ -61,7 +61,7 @@
     <SolidColorBrush x:Key="StatusUnprocessableBrush" Color="#95A5A6" />
     <SolidColorBrush x:Key="RvDangerBrush" Color="#FF5E4F" />
     <SolidColorBrush x:Key="RvWarningBrush" Color="#F9E2AF" />
-    <SolidColorBrush x:Key="RvSuccessBrush" Color="#A5E39F" />
+    <SolidColorBrush x:Key="RvSuccessBrush" Color="#96DE92" />
     <SolidColorBrush x:Key="RvTrackAccentBrush" Color="#CBA6F7" />
     <SolidColorBrush x:Key="RvTrackUnknownBrush" Color="#8A8F98" />
 

@@ -38,6 +38,8 @@ public class SettingsService : ISettingsService
 
     public AppSettings Current { get; private set; } = new();
 
+    public event EventHandler<AppSettings>? SettingsChanged;
+
     public AppSettings GetDefaults()
     {
         var culture = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -46,7 +48,36 @@ public class SettingsService : ISettingsService
             CueToolsPath = string.Empty,
             DefaultLanguage = culture == "es" ? "es" : "en",
             FirstRunCompleted = false,
-            LastMode = "verification"
+            LastMode = "verification",
+            VerificationConcurrency = 3,
+            SpectrumPalette = "Phoenix",
+            SpectrumMode = "Normal"
+        };
+    }
+
+    private static void NormalizeAppSettings(AppSettings settings)
+    {
+        if (settings.VerificationConcurrency < 1 || settings.VerificationConcurrency > 4)
+        {
+            settings.VerificationConcurrency = 3;
+        }
+
+        if (!Enum.TryParse<RipVerify.Core.Models.SpectrumPalette>(settings.SpectrumPalette, ignoreCase: true, out var palette) ||
+            !Array.Exists(RipVerify.Core.Models.SpectrumPalettes.Supported, p => p == palette))
+        {
+            settings.SpectrumPalette = "Phoenix";
+        }
+        else
+        {
+            settings.SpectrumPalette = palette.ToString();
+        }
+
+        settings.SpectrumMode = settings.SpectrumMode switch
+        {
+            "Normal" => "Normal",
+            "Detailed" => "Detailed",
+            "Fast" => "Fast",
+            _ => "Normal"
         };
     }
 
@@ -83,6 +114,7 @@ public class SettingsService : ISettingsService
             }
 
             settings.LastMode = settings.LastMode == "spectrum" ? "spectrum" : "verification";
+            NormalizeAppSettings(settings);
 
             Current = settings;
             return Current;
@@ -108,6 +140,7 @@ public class SettingsService : ISettingsService
             await using var stream = File.Create(SettingsFilePath);
             await JsonSerializer.SerializeAsync(stream, settings, JsonOptions, cancellationToken).ConfigureAwait(false);
             Current = settings;
+            SettingsChanged?.Invoke(this, settings);
         }
         catch (Exception ex)
         {

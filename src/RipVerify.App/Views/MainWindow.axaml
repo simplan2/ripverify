@@ -8,10 +8,10 @@
     xmlns:views="using:RipVerify.App.Views"
     xmlns:vm="using:RipVerify.App.ViewModels"
     Title="{Binding Title}"
-    Width="1080"
-    Height="768"
-    MinWidth="800"
-    MinHeight="600"
+    Width="1000"
+    Height="704"
+    MinWidth="780"
+    MinHeight="580"
     d:DesignHeight="720"
     d:DesignWidth="1080"
     x:DataType="vm:MainWindowViewModel"
@@ -20,10 +20,10 @@
     mc:Ignorable="d">
 
     <Window.Resources>
-        <!--  Escudo con check para Verificación de Audio (RipVerify)  -->
+        <!--  Escudo con check para Verificación de Audio (icono Verificación)  -->
         <StreamGeometry x:Key="IconAudioVerify">M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z M9 12l2 2 4-4</StreamGeometry>
-        <!--  Barras de frecuencia para Analizador de Espectro  -->
-        <StreamGeometry x:Key="IconSpectrum">M3 18v-5 M7.5 18V9 M12 18V5 M16.5 18v-7 M21 18v-3</StreamGeometry>
+        <!--  Barras de frecuencia (icono Espectro)  -->
+        <StreamGeometry x:Key="IconSpectrum">M3 18v-3 M7.5 18v-7 M12 18V5 M16.5 18V9 M21 18v-5</StreamGeometry>
         <!--  Setting  -->
         <StreamGeometry x:Key="IconSettings">M12 15.5A3.5 3.5 0 1 0 12 8.5A3.5 3.5 0 1 0 12 15.5ZM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z</StreamGeometry>
         <!--  About  -->

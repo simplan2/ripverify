@@ -18,12 +18,13 @@
         <!--  Header  -->
         <Border
             Grid.Row="0"
-            Padding="28,16"
+            Padding="28,12"
             Background="{StaticResource RvSurfaceBrush}"
             BorderBrush="{StaticResource RvBorderBrush}"
             BorderThickness="0,0,0,1">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-                <Border
+              <!--  Cover  -->
+                <Border Margin="10,0,0,0"
                     Grid.Column="0"
                     Width="56"
                     Height="56"

@@ -25,6 +25,7 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
 
     private readonly ISpectrumAnalysisService _spectrumService;
     private readonly ILocalizationService _localizationService;
+    private readonly ISettingsService _settingsService;
     private CancellationTokenSource? _analysisCts;
     private CancellationTokenSource? _computeCts;
     private readonly object _computeLock = new();
@@ -132,15 +133,69 @@ public partial class SpectrumViewModel : ViewModelBase, IDisposable
     public string SelectedRangeDisplayText => FormatDb(SelectedMinDb) + " dB";
     public string SelectedGammaDisplayText => FormatGamma(SelectedGamma);
 
-    public SpectrumViewModel(ISpectrumAnalysisService spectrumService, ILocalizationService localizationService)
+    public SpectrumViewModel(ISpectrumAnalysisService spectrumService, ILocalizationService localizationService, ISettingsService settingsService)
     {
         _spectrumService = spectrumService;
         _localizationService = localizationService;
+        _settingsService = settingsService;
+        ApplyDefaultsFromSettings(_settingsService.Current);
         UpdateStrings();
         LevelLegendBrush = BuildPaletteGradient(SelectedPalette);
         SelectedPaletteBrush = BuildPaletteSwatchBrush(SelectedPalette);
         SyncModePresetFromCurrentValues();
         _localizationService.LanguageChanged += (_, _) => UpdateStrings();
+        _settingsService.SettingsChanged += OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged(object? sender, AppSettings settings)
+    {
+        Dispatcher.UIThread.Post(() => ApplyDefaultsFromSettings(settings));
+    }
+
+    private void ApplyDefaultsFromSettings(AppSettings settings)
+    {
+        var changed = false;
+        _suppressOptionRecompute = true;
+        try
+        {
+            if (Enum.TryParse<SpectrumPalette>(settings.SpectrumPalette, ignoreCase: true, out var palette) &&
+                Array.Exists(SpectrumPalettes.Supported, p => p == palette) &&
+                SelectedPalette != palette)
+            {
+                SelectedPalette = palette;
+                changed = true;
+            }
+
+            var mode = settings.SpectrumMode switch
+            {
+                "Normal" => SpectrumViewModePreset.Normal,
+                "Detailed" => SpectrumViewModePreset.Detailed,
+                "Fast" => SpectrumViewModePreset.Fast,
+                _ => SpectrumViewModePreset.Normal
+            };
+            var (minDb, gamma) = GetModePresetValues(mode);
+            if (_selectedModePreset != mode ||
+                Math.Abs(SelectedMinDb - minDb) > 0.001 ||
+                Math.Abs(SelectedGamma - gamma) > 0.001)
+            {
+                changed = true;
+            }
+            ApplyModePreset(mode);
+        }
+        finally
+        {
+            _suppressOptionRecompute = false;
+        }
+
+        LevelLegendBrush = BuildPaletteGradient(SelectedPalette);
+        SelectedPaletteBrush = BuildPaletteSwatchBrush(SelectedPalette);
+        UpdateModeDisplayText();
+        UpdateFftParamsText();
+
+        if (changed && HasFileLoaded && !string.IsNullOrWhiteSpace(_currentFilePath))
+        {
+            _ = RecomputeAsync();
+        }
     }
 
     public static bool IsSupportedAudioFile(string path)

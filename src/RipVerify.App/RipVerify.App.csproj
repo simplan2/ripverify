@@ -6,7 +6,11 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
+    <Company>RipVerify</Company>
   </PropertyGroup>
 
   <ItemGroup>
@@ -42,4 +46,12 @@
     <ProjectReference Include="..\RipVerify.Core\RipVerify.Core.csproj" />
     <ProjectReference Include="..\RipVerify.Infrastructure\RipVerify.Infrastructure.csproj" />
   </ItemGroup>
+
+  <Target Name="RemoveNativePdbs" AfterTargets="Publish">
+    <ItemGroup>
+      <PdbFilesToDelete Include="$(PublishDir)**\*.pdb" />
+    </ItemGroup>
+    <Delete Files="@(PdbFilesToDelete)" />
+  </Target>
+
 </Project>

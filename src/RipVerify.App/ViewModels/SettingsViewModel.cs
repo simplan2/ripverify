@@ -52,6 +52,67 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     private string _spanishText = string.Empty;
 
+    [ObservableProperty]
+    private string _generalSectionText = string.Empty;
+
+    [ObservableProperty]
+    private string _verificationSectionText = string.Empty;
+
+    [ObservableProperty]
+    private string _spectrumSectionText = string.Empty;
+
+    [ObservableProperty]
+    private string _concurrencyLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _concurrencyHint = string.Empty;
+
+    [ObservableProperty]
+    private string _spectrumPaletteLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _spectrumModeLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _restoreDefaultsText = string.Empty;
+
+    [ObservableProperty]
+    private int _concurrency = 3;
+
+    [ObservableProperty]
+    private SpectrumPalette _selectedPalette = SpectrumPalette.Phoenix;
+
+    [ObservableProperty]
+    private string _selectedMode = "Normal";
+
+    public bool IsConcurrency1
+    {
+        get => Concurrency == 1;
+        set { if (value) Concurrency = 1; }
+    }
+
+    public bool IsConcurrency2
+    {
+        get => Concurrency == 2;
+        set { if (value) Concurrency = 2; }
+    }
+
+    public bool IsConcurrency3
+    {
+        get => Concurrency == 3;
+        set { if (value) Concurrency = 3; }
+    }
+
+    public bool IsConcurrency4
+    {
+        get => Concurrency == 4;
+        set { if (value) Concurrency = 4; }
+    }
+
+    public List<OptionItem<SpectrumPalette>> PaletteOptions { get; private set; } = new();
+
+    public List<OptionItem<string>> ModeOptions { get; private set; } = new();
+
     public List<LanguageOption> Languagaes { get; } = new()
     {
         new LanguageOption { Code = "en", DisplayName = "English" },
@@ -86,6 +147,12 @@ public partial class SettingsViewModel : ViewModelBase
         var s = _settingsService.Current;
         CueToolsPath = s.CueToolsPath;
         DefaultLanguage = s.DefaultLanguage;
+        Concurrency = Math.Clamp(s.VerificationConcurrency, 1, 4);
+        SelectedPalette = Enum.TryParse<SpectrumPalette>(s.SpectrumPalette, ignoreCase: true, out var palette) &&
+                          Array.Exists(SpectrumPalettes.Supported, p => p == palette)
+            ? palette
+            : SpectrumPalette.Phoenix;
+        SelectedMode = s.SpectrumMode is "Normal" or "Detailed" or "Fast" ? s.SpectrumMode : "Normal";
     }
 
     private void UpdateStrings()
@@ -100,6 +167,26 @@ public partial class SettingsViewModel : ViewModelBase
         BackText = _localizationService.GetString("SettingsBack");
         EnglishText = _localizationService.GetString("CommonEnglish");
         SpanishText = _localizationService.GetString("CommonSpanish");
+        GeneralSectionText = _localizationService.GetString("SettingsSectionGeneral");
+        VerificationSectionText = _localizationService.GetString("SettingsSectionVerification");
+        SpectrumSectionText = _localizationService.GetString("SettingsSectionSpectrum");
+        ConcurrencyLabel = _localizationService.GetString("SettingsConcurrency");
+        ConcurrencyHint = _localizationService.GetString("SettingsConcurrencyHint");
+        SpectrumPaletteLabel = _localizationService.GetString("SettingsSpectrumPalette");
+        SpectrumModeLabel = _localizationService.GetString("SettingsSpectrumMode");
+        RestoreDefaultsText = _localizationService.GetString("SettingsRestoreDefaults");
+
+        PaletteOptions = SpectrumPalettes.Supported.Select(p => new OptionItem<SpectrumPalette>(
+            p,
+            _localizationService.GetString($"Spectrum_Palette{p}"))).ToList();
+        ModeOptions = new List<OptionItem<string>>
+        {
+            new("Normal", _localizationService.GetString("Spectrum_ModeNormal")),
+            new("Detailed", _localizationService.GetString("Spectrum_ModeDetailed")),
+            new("Fast", _localizationService.GetString("Spectrum_ModeFast"))
+        };
+        OnPropertyChanged(nameof(PaletteOptions));
+        OnPropertyChanged(nameof(ModeOptions));
     }
 
     [RelayCommand]
@@ -110,7 +197,10 @@ public partial class SettingsViewModel : ViewModelBase
             CueToolsPath = CueToolsPath?.Trim() ?? string.Empty,
             DefaultLanguage = DefaultLanguage,
             FirstRunCompleted = _settingsService.Current.FirstRunCompleted,
-            LastMode = _settingsService.Current.LastMode
+            LastMode = _settingsService.Current.LastMode,
+            VerificationConcurrency = Math.Clamp(Concurrency, 1, 4),
+            SpectrumPalette = SelectedPalette.ToString(),
+            SpectrumMode = SelectedMode is "Normal" or "Detailed" or "Fast" ? SelectedMode : "Normal"
         };
 
         await _settingsService.SaveAsync(settings);
@@ -119,6 +209,35 @@ public partial class SettingsViewModel : ViewModelBase
             _localizationService.SetLanguage(settings.DefaultLanguage);
             CloseWindow();
         }, DispatcherPriority.Background);
+    }
+
+    [RelayCommand]
+    private async Task RestoreDefaultsAsync()
+    {
+        var defaults = _settingsService.GetDefaults();
+        var current = _settingsService.Current;
+
+        CueToolsPath = current.CueToolsPath;
+        DefaultLanguage = defaults.DefaultLanguage;
+        Concurrency = defaults.VerificationConcurrency;
+        SelectedPalette = Enum.TryParse<SpectrumPalette>(defaults.SpectrumPalette, ignoreCase: true, out var palette)
+            ? palette
+            : SpectrumPalette.Phoenix;
+        SelectedMode = defaults.SpectrumMode is "Normal" or "Detailed" or "Fast" ? defaults.SpectrumMode : "Normal";
+
+        var settings = new AppSettings
+        {
+            CueToolsPath = current.CueToolsPath,
+            DefaultLanguage = defaults.DefaultLanguage,
+            FirstRunCompleted = current.FirstRunCompleted,
+            LastMode = current.LastMode,
+            VerificationConcurrency = defaults.VerificationConcurrency,
+            SpectrumPalette = SelectedPalette.ToString(),
+            SpectrumMode = SelectedMode
+        };
+
+        await _settingsService.SaveAsync(settings);
+        Dispatcher.UIThread.Post(() => _localizationService.SetLanguage(settings.DefaultLanguage), DispatcherPriority.Background);
     }
 
     [RelayCommand]
@@ -148,6 +267,14 @@ public partial class SettingsViewModel : ViewModelBase
     partial void OnDefaultLanguageChanged(string value)
     {
         OnPropertyChanged(nameof(SelectedLanguage));
+    }
+
+    partial void OnConcurrencyChanged(int value)
+    {
+        OnPropertyChanged(nameof(IsConcurrency1));
+        OnPropertyChanged(nameof(IsConcurrency2));
+        OnPropertyChanged(nameof(IsConcurrency3));
+        OnPropertyChanged(nameof(IsConcurrency4));
     }
 
     private async Task<string?> PromptUserForExecutableAsync()
@@ -181,3 +308,5 @@ public partial class SettingsViewModel : ViewModelBase
             : null;
     }
 }
+
+public sealed record OptionItem<T>(T Value, string DisplayName);

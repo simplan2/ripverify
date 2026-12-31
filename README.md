@@ -1,15 +1,11 @@
-﻿# RipVerify
+# RipVerify
 
 Aplicación de escritorio para Windows que verifica rips de audio CD y analiza espectros.
 
-## Versión
-
-**1.0.0** — misma versión que muestra **Acerca de** y la de `RipVerify.App.csproj`. La versión autoritativa es la del `.csproj`; este README solo la refleja.
-
 ## Descargas
 
-- Instalador EXE para Windows: https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64.exe
-- Versión portátil (ZIP): https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64-portable.zip
+- Instalador EXE para Windows: [ripverify-1.0.0-x64.exe](https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64.exe)
+- Versión portátil (ZIP): [ripverify-1.0.0-x64-portable.zip](https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64-portable.zip)
 
 ## Funciones
 
@@ -40,16 +36,21 @@ AccurateRip y CTDB solo verifican audio con formato de CD (PCM 16-bit/44.1 kHz/e
 
 ## Requisitos
 
-- Windows
-- [.NET SDK 11.0.100](https://dotnet.microsoft.com/) o superior dentro de la serie 11.0.x (ver `global.json`)
+Para **usar** RipVerify:
+
+- Windows (x64)
 - `CUETools.ARCUE.exe` (incluido en [CUETools](https://github.com/gchudov/cuetools.net/releases)), configurable desde Ajustes. Probado con CUETools 2.2.6.
+
+Para **compilar**:
+
+- [.NET SDK 11.0.100](https://dotnet.microsoft.com/) o superior dentro de la serie 11.0.x (ver `global.json`)
 
 ## Estructura
 
 - `src/RipVerify.App` — aplicación Avalonia (UI)
 - `src/RipVerify.Core` — modelos y contratos
 - `src/RipVerify.Infrastructure` — servicios de verificación, análisis y soporte
-- `global.json` — fija el SDK mínimo (`11.0.100`, `rollForward: latestMajor`)
+- `global.json` — fija el SDK mínimo (`11.0.100`, `rollForward: latestFeature`)
 - `Directory.Build.props` — TFM (`net11.0`), versión, analyzers y `TreatWarningsAsErrors`
 
 ## Compilar y ejecutar
@@ -57,12 +58,3 @@ AccurateRip y CTDB solo verifican audio con formato de CD (PCM 16-bit/44.1 kHz/e
 ```powershell
 dotnet build RipVerify.sln -c Debug
 dotnet run --project src/RipVerify.App/RipVerify.App.csproj
-```
-
-## Configuración
-
-En la primera ejecución (o desde **Opciones > Configuración**) selecciona la ruta a `CUETools.ARCUE.exe` (no `CUETools.exe`).
-
-## Licencia
-
-MIT. Ver [LICENSE.txt](LICENSE.txt).

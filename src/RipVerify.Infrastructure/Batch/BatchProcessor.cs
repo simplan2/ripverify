@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using RipVerify.Core.Abstractions;
 using RipVerify.Core.Models;
 using RipVerify.Core.Services;
@@ -59,8 +59,9 @@ public sealed class BatchProcessor : IBatchProcessor
         }
 
         Report(null, false);
-
-        using var gate = new SemaphoreSlim(2);
+        // Limit the number of concurrent tasks to avoid overwhelming the system and to manage resources effectively.
+        var concurrency = Math.Clamp(_settingsService.Current.VerificationConcurrency, 1, 4);
+        using var gate = new SemaphoreSlim(concurrency);
 
         async Task ProcessOneAsync(int index)
         {
