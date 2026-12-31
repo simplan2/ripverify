@@ -107,7 +107,7 @@
                     StrokeThickness="2" />
                 <Ellipse
                     Canvas.Left="11"
-                    Canvas.Top="15.3"
+                    Canvas.Top="15.2"
                     Width="2"
                     Height="2"
                     Fill="{DynamicResource RvWarningBrush}" />
@@ -135,7 +135,7 @@
                     Stroke="{DynamicResource RvIndicatorMutedBrush}"
                     StrokeJoin="Round"
                     StrokeLineCap="Round"
-                    StrokeThickness="1.5" />
+                    StrokeThickness="1.4" />
             </Canvas>
         </Viewbox>
 
@@ -234,12 +234,12 @@
                     Width="20"
                     Height="20"
                     Stroke="{DynamicResource RvTextMutedBrush}"
-                    StrokeThickness="1.8" />
+                    StrokeThickness="1.6" />
                 <Path
                     Data="M8.5,8.5 L15.5,15.5 M15.5,8.5 L8.5,15.5"
                     Stroke="{DynamicResource RvTextMutedBrush}"
                     StrokeLineCap="Round"
-                    StrokeThickness="1.8" />
+                    StrokeThickness="1.6" />
             </Canvas>
         </Viewbox>
     </Grid>
