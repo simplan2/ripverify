@@ -4,17 +4,17 @@ Aplicación de escritorio para Windows que verifica rips de audio CD y analiza e
 
 ## Descargas
 
-- Instalador EXE para Windows: [ripverify-1.0.0-x64.exe](https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64.exe)
-- Versión portátil (ZIP): [ripverify-1.0.0-x64-portable.zip](https://github.com/simplan2/ripverify/releases/download/v1.0.0/ripverify-1.0.0-x64-portable.zip)
+- **Instalador (EXE):** [ripverify-1.0.1-x64.exe](https://github.com/simplan2/ripverify/releases/download/v1.0.1/ripverify-1.0.1-x64.exe)
+- **Versión portátil (ZIP):** [ripverify-1.0.1-x64-portable.zip](https://github.com/simplan2/ripverify/releases/download/v1.0.1/ripverify-1.0.1-x64-portable.zip)
 
 ## Funciones
 
 - **Verificación de audio**: cola por carpetas/álbumes u hojas CUE, lectura de metadatos, verificación con AccurateRip y consulta CTDB (ambas a partir de la salida de `CUETools.ARCUE.exe`).
-- **Entradas admitidas**: carpetas de álbum y hojas CUE. Las pistas sueltas se rechazan para evitar TOCs parciales; la UI muestra un mensaje claro indicando que se arrastre la carpeta del álbum o el CUE.
+- **Entradas admitidas**: carpetas de álbum y hojas CUE. Las pistas sueltas se rechazan para evitar TOCs parciales.
 - **Detalle por álbum**: resultado por pista (AR/CTDB), CRC, cobertura, confianza, advertencias y log técnico.
 - **Analizador de espectro**: visualización de espectrograma para archivos de audio, con controles de FFT/canal/rango/gamma/paleta/modo y exportación/copia de imagen.
 - **Interfaz bilingüe**: español e inglés.
-- **Ajustes y acerca de**: configuración de ruta de CUETools e idioma.
+- **Ajustes**: ruta de CUETools, idioma, verificaciones en paralelo configurables (1–4, por defecto 3), paleta/modo por defecto del espectro y restaurar valores por defecto.
 
 ## Sistema de resultado del análisis
 
